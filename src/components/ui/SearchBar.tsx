@@ -10,6 +10,8 @@ interface SearchBarProps {
   locationPlaceholder?: string;
   /** Pre-filled values, e.g. from the current URL. */
   defaults?: { q?: string; tech?: string; location?: string };
+  /** Other URL params to keep on submit (e.g. Find Jobs sidebar filters). */
+  hidden?: Record<string, string>;
   className?: string;
 }
 
@@ -24,6 +26,7 @@ export function SearchBar({
   technologyPlaceholder = 'Technology',
   locationPlaceholder = 'Location',
   defaults = {},
+  hidden = {},
   className,
 }: SearchBarProps) {
   const cell = 'flex h-12 items-center gap-2.5 rounded-xl bg-page px-4 text-sm text-ink';
@@ -36,6 +39,9 @@ export function SearchBar({
         className,
       )}
     >
+      {Object.entries(hidden).map(([k, v]) => (
+        <input key={k} type="hidden" name={k} value={v} />
+      ))}
       <label className={cn(cell, 'md:flex-[1.4]')}>
         <Search className="h-4 w-4 shrink-0 text-ink-subtle" aria-hidden />
         <span className="sr-only">Keyword</span>
@@ -46,7 +52,7 @@ export function SearchBar({
           className="w-full bg-transparent placeholder:text-ink-subtle focus:outline-none"
         />
       </label>
-      <label className={cn(cell, 'relative md:flex-1')}>
+      <label className={cn(cell, 'relative md:min-w-[170px] md:flex-1')}>
         <GraduationCap className="h-4 w-4 shrink-0 text-ink-subtle" aria-hidden />
         <span className="sr-only">Technology</span>
         <select

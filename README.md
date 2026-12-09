@@ -2,7 +2,7 @@
 
 Bangladesh-er diploma o polytechnic engineer-der jonno job platform. Design-er sob screen [design/](design/) folder-e ase (36ta PNG). Ei README ta oi design theke **step by step** code korar plan.
 
-> Rule: protita step shesh hole `npm run build` pass korte hobe, tarpor commit. Ek step-e ekta kaj.
+> Rule: protita step shesh hole `npm run build` pass korte hobe, tarpor commit. Ek step-e ekta kaj. Step 8 theke protita step-e **frontend + backend eksathe** (server-e API, ei repo-te UI) — dekho [2.2](#22-backend--jobfy-server-mongodb).
 
 ---
 
@@ -11,16 +11,18 @@ Bangladesh-er diploma o polytechnic engineer-der jonno job platform. Design-er s
 | Ki ase | Kothay | Note |
 |---|---|---|
 | Next.js 14 (App Router) + Tailwind 3 + TS | [package.json](package.json) | Thakbe |
-| Mock in-memory DB | [src/lib/db.ts](src/lib/db.ts) | Data shape purono (generic freelance job). Diploma job shape-e change korte hobe |
+| Mock in-memory DB | [src/lib/db.ts](src/lib/db.ts) | Diploma shape-e notun kora hoyeche (Step 2.1). Step 8-e bhitore `jobfy-server` API call boshbe |
+| Backend server (MongoDB) | `../jobfy-server` (alada repo) | Express 5 + Mongoose + Cloudinary. Auth, RBAC (Menu/Role), Users, Blogs, Images, Activity already ase. Real DB eitai — notun DB/ORM lagbe na. Details [2.2](#22-backend--jobfy-server-mongodb) |
 | JWT cookie auth | [src/lib/auth.ts](src/lib/auth.ts), [src/app/api/auth/](src/app/api/auth/) | Reuse korbo |
 | AI chat | [src/app/api/ai/chat/route.ts](src/app/api/ai/chat/route.ts) | Ekhon shudhu keyword diye mock reply dey. `@google/genai` install kora ase kintu use hoy na — Ask AI-r jonno real call boshate hobe |
-| Purono admin dashboard | [src/app/(DashboardLayout)/](src/app/(DashboardLayout)/) | External API (`NEXT_PUBLIC_API_URL`) use kore. Blog editor component gulo ([src/components/blogs/](src/components/blogs/)) admin-e reuse kora jabe |
+| Admin dashboard UI | [src/app/(DashboardLayout)/](src/app/(DashboardLayout)/) | `jobfy-server` use kore (`NEXT_PUBLIC_API_URL`). **Eitai admin panel thakbe** — notun banabo na, ei UI edit kore design (30–39) moto korbo. Dekho [Section 6](#6-admin-panel--dashboard) |
 | Purono public pages | `src/app/jobs`, `feed`, `chat`, `profile`... | Design onujayi rewrite hobe |
 
 **Age fix korte hobe:**
 - [vercel.json](vercel.json) e `"/(.*)" → "/"` rewrite ase — eta SPA-r jonno, Next.js-e deploy korle sob route home page dekhabe. File ta delete koro.
 - Brand name `Jobfy` → `jobpi` ([src/app/layout.tsx](src/app/layout.tsx) metadata, Navbar, Footer).
-- `JWT_SECRET` [.env](.env)-e set koro (code-e hardcoded fallback ase).
+- ~~`JWT_SECRET` frontend `.env`-e~~ — Step 9-e auth server-e, frontend-e ar lage na.
+- [.env](.env)-e `NEXT_PUBLIC_API_URL=http://localhost:3000/api` — eta Next nijer port. Server `5000`-e chole, tai `http://localhost:5000/api` hobe.
 
 ---
 
@@ -49,7 +51,7 @@ Design theke ber kora token. Exact hex Figma/eyedropper diye ekbar mile nio.
 
 ### Step 1.2 — Base UI components (`src/components/ui/`)
 ✅ Done. Import: `import { Button, Card, ... } from '@/components/ui'`. Sob component live dekhte: `npm run dev` → `/dev/ui` (production-e 404).
-Purono component gula (`Button.jsx`, `PageHeader.jsx`…) shudhu purono admin dashboard use kore, oigula ekhon [src/components/legacy/ui/](src/components/legacy/ui/)-e. Step 6-e admin migrate korar por `legacy/` delete korbe.
+Purono component gula (`Button.jsx`, `PageHeader.jsx`…) shudhu admin dashboard use kore, oigula ekhon [src/components/legacy/ui/](src/components/legacy/ui/)-e. Section 6-e dashboard page restyle korar por `legacy/` delete korbe.
 
 - [x] `Button` — variants: `primary` (green), `dark` (forest), `lime`, `outline`, `ghost`; sizes `sm/md/lg`; icon slot
 - [x] `Badge` — `urgent`, `fresher`, `featured`, `govt`, `internship`, `remote`, `shortlisted`, `rejected`
@@ -68,7 +70,7 @@ Purono component gula (`Button.jsx`, `PageHeader.jsx`…) shudhu purono admin da
 > Tip: `src/app/dev/ui/page.tsx` e ekta showcase page banao, sob component ek jaygay dekhe design-er sathe milao. Production-e eta remove/guard korbe.
 
 ### Step 1.3 — Layout
-✅ Done. Component: [src/components/site/](src/components/site/) (`Navbar`, `Footer`, `PageHero`, `Logo`, `Container`). Current user: `getCurrentUser()` in [src/lib/session.ts](src/lib/session.ts). Ekhon role shob somoy `student`, Step 2-e real role/subtitle ashbe. `(app)`-er login guard Step 2/4-e.
+✅ Done. Component: [src/components/site/](src/components/site/) (`Navbar`, `Footer`, `PageHero`, `Logo`, `Container`). Current user: `getCurrentUser()` in [src/lib/session.ts](src/lib/session.ts). Role/subtitle Step 2 theke real. `(app)`-er login guard Step 2/4-e.
 Route change: purono admin login `/login` → `/dashboard-login`, admin API `/api/auth/*` → `/api/admin-auth/*` (candidate `/login` ar `/api/auth/*`-er sathe clash chilo). `/chat` → `/messages`, `/chat/ai` → `/ai`.
 
 - [x] `Navbar` — logo, Find Jobs / Govt Circular (NEW) / Internship / Social Feed / Ask AI (green dot), message + notification icon (badge count), logged-out: Login + Sign Up, logged-in: avatar + name + "Diploma · Civil" + dropdown, employer hole "Employer" pill. Active link = green pill. Mobile-e hamburger.
@@ -85,7 +87,7 @@ Route change: purono admin login `/login` → `/dashboard-login`, admin API `/ap
 
 ## 2. Data model (mock data diye shuru)
 
-Age UI, pore real DB. Tai `src/lib/db.ts` er shape design onujayi notun kore likho, ar seed data `src/data/*.ts` e rakho (design-e je naam/sonkha ase oigulo diyei).
+Shuru-te UI mock data diye (Step 2.1). Step 8 theke data MongoDB-te, `jobfy-server`-er maddhome (dekho 2.2). Niche-r type-i server-er Mongoose model-er shape hobe.
 
 ```ts
 type Technology = 'civil' | 'electrical' | 'mechanical' | 'computer' | 'electronics'
@@ -128,12 +130,71 @@ BlogPost     { slug, title, cover, body, category, author, publishedAt }
 ```
 
 ### Step 2.1
-- [ ] `src/lib/types.ts` — upore-r type
-- [ ] `src/lib/constants.ts` — technology list (icon + rong + label), division, polytechnic institute list
-- [ ] `src/data/` — seed: jobs, companies, circulars, internships, posts, users
-- [ ] `src/lib/db.ts` — seed theke load, CRUD helper
-- [ ] `src/lib/match.ts` — profile match % (technology, CGPA, passing year, skills) — Find Jobs, Job Details Eligibility Check, AI tool sob jaygay eitai use hobe
-- [ ] `src/lib/format.ts` — `formatBDT(22000)` → "BDT 22k", `daysLeft(deadline)`, `timeAgo()`, Bangla number helper
+✅ Done.
+
+- [x] [src/lib/types.ts](src/lib/types.ts) — upore-r type (+ `PublicUser`, `Swatch`, `slug`/`createdAt` jekhane lage)
+- [x] [src/lib/constants.ts](src/lib/constants.ts) — `TECHNOLOGIES` (icon + tile rong + label + বাংলা), `DIVISIONS`, `POLYTECHNICS`, job kind / experience / perk / circular stage label
+- [x] [src/data/](src/data/) — seed (design-er naam/sonkha): 12 job, 10 company, 8 circular (sob stage), 6 internship, 8 user + 4 profile, applications (sob tracker stage), posts + report, messages, notifications, ads, plans, blog, site settings. Date gulo server start-er relative ("5 days left" shob somoy 5 din)
+- [x] [src/lib/db.ts](src/lib/db.ts) — in-memory store + async helper (`searchJobs`, `jobFacets`, `getJobBySlug`, `createApplication`, `listPosts`, `unreadCounts`, `getActiveAd`…). Signature async, Step 8-e bhitore `jobfy-server` call boshale page code change lagbe na. Page/route shudhu `db.ts` import korbe, `@/data` na
+- [x] [src/lib/match.ts](src/lib/match.ts) — `matchProfile(profile, job)` → `{ score, eligible, checks[], matchedSkills, missingSkills }`. Weight: technology 40, CGPA 20, passing year 15, skills 25; age/experience row dekhay, score-e na
+- [x] [src/lib/format.ts](src/lib/format.ts) — `formatBDT`, `formatSalaryRange`, `daysLeft`, `deadlineLabel`, `deadlineTone`, `timeAgo`, `dayMonth`, `countdown`, `toBanglaDigits`
+- [x] [src/lib/jobQuery.ts](src/lib/jobQuery.ts) — Find Jobs URL ⇄ filter (`?tech=civil&div=dhaka&exp=fresher&page=2`)
+- [x] Auth: JWT-e `role`, `getCurrentUser()` ekhon async ar real subtitle dey ("Diploma · Civil" / company name / Admin). Login email ba mobile duita-i ney. Register `role: student|employer` ney
+- [x] API: `/api/jobs` (filter + facets + match), `/api/jobs/[slug]`, `/api/applications`, `/api/me/counts`, `/api/posts`, `/api/users/[username]`. `/api/proposals` delete
+
+**Demo login** (sob password `jobpi1234`, server-e `npm run seed`-er por): `rakib@jobpi.test` ba `01711000001` (student), `hr@abcbuilders.test` ba `01911000001` (employer). Admin seed hoy na — `npm run admin:create`.
+
+> Purono jobs list ar feed page notun API-r sathe [src/lib/legacy.ts](src/lib/legacy.ts) adapter diye cholche — Step 3.2 / 4.6-e page rewrite korar somoy adapter delete korbe.
+
+### 2.2 Backend — `jobfy-server` (MongoDB)
+
+Backend alada repo: `../jobfy-server` (Express 5 + Mongoose 9 + MongoDB, Cloudinary, JWT). Ei repo (Next.js) frontend; sob real data oi server theke ashbe. Prisma/Postgres lagbe na.
+
+**Server-e ja already ase (reuse korbo):**
+
+| Ki | Kothay (`jobfy-server/`) |
+|---|---|
+| Auth: login, me, update me, change password, logout (`tokenVersion` diye session revoke) | `routes/authRoutes.js`, `controllers/authController.js` |
+| RBAC: Menu + Role + permission (`view/create/edit/delete`), `requirePermission(menuSlug, action)`, sidebar `/api/rbac/sidebar` | `models/Menu.js`, `models/Role.js`, `middleware/permissionMiddleware.js` |
+| Users (admin CRUD), Blogs (CRUD + `/public`), Images (Cloudinary upload), Activity log | `routes/` |
+| Helmet, CORS (`CLIENT_URL`), login rate limit, `sanitize-html` | `server.js`, `utils/` |
+
+**Kaj korar niyom:**
+- Protita step-e frontend + backend eksathe: server-e model → controller → route, tarpor ei repo-te page. Step shesh = duita repo run kore flow check, duitatei build pass.
+- Page / server component shudhu [src/lib/db.ts](src/lib/db.ts) call korbe. `db.ts`-er bhitore mock store-er bodole server-e `fetch` hobe (notun helper `src/lib/server.ts`: base URL + cookie theke `Authorization: Bearer`). Function signature same, tai Home / Jobs / Job Details page change lagbe na. Ek ek resource kore migrate; je resource server-e chole gese, seta mock theke muche felo. Shob migrate hole `src/data/` shudhu seed-er jonno thakbe.
+- Token httpOnly cookie-te thakbe (browser JS token dekhbe na). Tai client component (bookmark, apply, like) Next-er `src/app/api/*` route-e jay, oi route cookie → Bearer kore server-e forward kore. Mock logic-wala route gulo ek ek kore ei thin proxy hoye jabe.
+- Response shape server-er moto: `{ success, message, data }`.
+
+**Auth plan (Step 9):**
+- Sobar jonno ek `User` collection. `role` enum: `student | employer | admin | manager`. `admin`/`manager` = staff (dashboard, RBAC `accessRole` shudhu staff-er); `student`/`employer` = site user.
+- Notun field ([types.ts](src/lib/types.ts) er `User` moto): `username` (unique), `nameBn`, `phoneVerified`, `dob`, `gender`, `division`, `twoFactor`, `status`. `phone` unique (sparse).
+- Notun public `POST /api/auth/register` — shudhu `student`/`employer` role nibe, `admin` kokhono na.
+- Login email **ba** mobile duita-i nibe (ekhon shudhu email).
+- Dashboard ekhon token `sessionStorage`-e rakhe ar `/dashboard-login` alada. Step 10-e eta-o same httpOnly cookie-te anbo, jate ek login pattern thake.
+
+**Step 9 ✅ Done (Login / Sign up + role).**
+- Server: `User.role` = `student | employer | admin | manager`; notun field `username`, `nameBn`, `phoneVerified`, `dob`, `gender`, `division`, `twoFactor`, `companyId` (avatar = purono `image`, banned = `isActive: false`). `phone` unique (shudhu khali na hole). `POST /api/auth/register` (shudhu student/employer; `role: admin` pathaleo student, 20/hour/IP limit). Login `login` (email ba mobile, `+880` / dash shoho) ba purono `email` field ney; site user-er token 7 din, Remember me 30 din; staff-er `JWT_EXPIRES_IN`. `GET /api/auth/me` puro nijer account dey. `GET /api/people/:idOrUsername` public card (contact info chara; staff / suspended 404). Dashboard Users list shudhu staff.
+- Bug fix: `tokenVersion` `select: false` chilo bole login/authenticate-e undefined ashto, tai logout / password change purono token baatil korto na. Ekhon kore (purono token gulo 0 dhore valid thake, kauke abar login korte hobe na).
+- Frontend: token httpOnly cookie `jobpi_token`-e ([auth.ts](src/lib/auth.ts)), browser token dekhe na. [session.ts](src/lib/session.ts) `getSessionUser()` protita request-e server `/auth/me` diye check kore (ban / logout shathe shathe lage); `getMatchProfile()` match-er jonno profile + dob. `/api/auth/login|register` server-e proxy ([_proxy.ts](src/app/api/auth/_proxy.ts)), `/logout` server-e token revoke kore cookie muche. Frontend-e ar `JWT_SECRET`, bcrypt, jsonwebtoken lage na.
+- Guard: [middleware.ts](src/middleware.ts) cookie na thakle `/login?next=…`; `(app)` layout token invalid hole `/login`. `/dashboard-login` student/employer-ke 403 dey.
+- Page: `/login` ar `/register` design 19 moto ([components/auth/](src/components/auth/)) — left panel stats server theke, Job Seeker / Employer toggle, `?role=employer`, `?next=` (shudhu same-site). Login thakle `/login` → `next` ba home. OTP, Google, Facebook, Forgot password button ase kintu "শীঘ্রই আসছে" (SMS gateway Step 24).
+- Mock data-r user id gulo fixed ObjectId (`65f…01` Rakib … `65f…08` admin), `npm run seed` demo student/employer Mongo-te banay (production-e na, admin kokhono na). Feed author / chat participant ekhon server `/people` theke.
+
+**Server-e notun model (Step 8 theke, je step-e lage):** `CandidateProfile`, `Company`, `CompanyReview`, `Job`, `GovtCircular`, `Internship`, `Application`, `SavedItem`, `Post`, `Report`, `Conversation`, `Message`, `Notification`, `Ad`, `Plan`, `SiteSettings`. Blog-er jonno server-er `Blogs` model-i use hobe (alada `BlogPost` model na). Index: `Job { status, technology, division, deadline }`, `slug` unique, `Application { userId, jobId }` unique.
+
+**Seed:** server-e `scripts/seed.js` — `src/data/*`-er data (design-er naam/sonkha) + demo login Mongo-te dhukabe. `npm run seed` diye abar chalano jabe.
+
+**Step 8 ✅ Done (backend connect).**
+- Server: model `Company`, `Job`, `GovtCircular`, `Internship`, `SiteSettings` (marketing `stats` shoho). Id string (`j-1`, `c-abc`, notun gulo 24-char hex), jate mock-e thaka application / saved / post same job-ke point kore. Public route ([routes/jobpiRoutes.js](../jobfy-server/routes/jobpiRoutes.js)): `POST /api/jobs/search`, `POST /api/listings/search` + `/facets`, `GET /api/jobs/:id`, `/jobs/slug/:slug`, `/jobs/:id/similar`, `POST /jobs/:id/view`, `GET /api/circulars` (+ `/deadlines`, `/slug/:slug`), `/api/internships`, `/api/companies` (+ `/:id`, `/slug/:slug`), `/api/site/settings`, `/api/site/stats`. Pending job public na; company `documents` ar `blockedKeywords` public response-e ashe na.
+- Search: filter Mongo-te (index), match / featured sort ar paging server-e JS-e (job + circular duita collection mile). Match sort-er score [utils/matchScore.js](../jobfy-server/utils/matchScore.js) — frontend [match.ts](src/lib/match.ts)-er sathe weight same rakhte hobe. Viewer profile ekhon request body-te ashe; Step 11-e server nije login user-er profile porbe.
+- Seed: `npm run seed` (demo record upsert; site settings shudhu na thakle, `-- --force` dile overwrite). `npm run seed:menus` jobpi sidebar banay; na-bana page `isActive: false`. `-- --prune` dile list-er baire menu lukay — **shared DB hole eta chalabe na**.
+- Frontend: [src/lib/server.ts](src/lib/server.ts) (`api` / `apiOrNull`, `API_URL` ba `NEXT_PUBLIC_API_URL`). [db.ts](src/lib/db.ts)-er company/job/listing/circular/internship/site function server call kore; application/feed join-e `getJob` / `getCompany` (request-e cached). Unused `createJob`/`updateJob`/`deleteJob`/`updateCompany`/`updateSiteSettings` muche dewa — Step 10/16-e server route hisebe ashbe.
+- `MONGODB_URI`-te database name dao (jemon `.../jobpi`), na hole sob `test` DB-te jabe.
+
+**Server-e age thik korte hobe:**
+- ~~`scripts/seedMenus.js`-e onno project-er menu~~ — Step 8-e jobpi menu diye replace kora hoyeche.
+- `express.json` limit `20kb` — job description, blog body, post-er jonno kom; oi route gulote limit barate hobe.
+- `dashboardRoutes.js` `/overview` placeholder data dey — Admin Overview (6.1)-er real KPI query lagbe.
 
 ---
 
@@ -155,6 +216,12 @@ Protita page: design dekhe → static UI with seed data → API connect → load
 | 3.10 | Contact | `/contact` | [20](design/20%20Contact.png) | PageHero · left: 3 info card (phone, email, office) + map embed · right card overlap kore: "Send us a message" — type chips (Job Seeker/Employer/Advertise/Report a job), name, phone, email, subject select, message, Send · FAQ accordion (+ icon) |
 | 3.11 | Company Profile | `/company/[slug]` | [21](design/21%20Company%20Profile.png) | Gradient cover + boro logo overlap · name + Verified + Premium badge · meta (industry, location, size, rating) · Follow / Message HR · tabs (Overview, Open Jobs, Internship, Reviews, Posts) · About + 3 photo · Open Positions list (Apply) · What employees say · right: Company Info, "Hiring now 6 open jobs" dark card + Get job alerts, C-01 |
 | 3.12 | Login / Sign up | `/login`, `/register` | [19](design/19%20Login.png) | **Navbar/Footer chara** split screen. Left dark: logo, "Your diploma. Your career." (2nd line lime), Bangla sub, 3 stat, testimonial card. Right: "Welcome back", Job Seeker / Employer segmented toggle, mobile/email, password, Remember me, Forgot password, Login, Login with OTP (mint), Google / Facebook, "Create free account". Existing auth API reuse; role field add koro |
+
+**3.1 Home ✅ Done.** Section gulo [src/components/home/](src/components/home/)-e alada component; [page.tsx](src/app/(site)/page.tsx) `siteSettings.homeSections` er order/visible onujayi render kore (admin Homepage builder 6.10 ready). `JobCard` + view-model `jobToCard` / `circularToCard` [src/components/jobs/](src/components/jobs/)-e. Stats strip-er sonkha `siteStats` (marketing), department count ar "View All N Jobs" real DB theke. Purono `components/pages/home/` delete. Link gulo `/govt-circular/[slug]`, `/employer/jobs/new` ekhono 404 — checklist 14 / 16-e ashbe.
+
+**3.2 Find Jobs ✅ Done.** List-e private job + open govt circular eksathe (`searchListings()`, `Listing` union); facet count-o duitar upor. Filter state URL-e ([jobQuery.ts](src/lib/jobQuery.ts)), `FilterNavProvider` URL push kore ar update-er somoy list dim kore; back button kaj kore. Desktop-e left filter column, mobile-e "Filters" button + modal. [JobListCard](src/components/jobs/JobListCard.tsx) (match ring, bookmark, Ask AI, Apply), J-01 protita 5ta listing-er por, J-02 sidebar. Bookmark: `SavedItem` model + `/api/saved`. Login page ekhon `?next=` mane (shudhu same-site path). Typed location dile circular baad (nationwide); division checkbox-e circular thake. `/jobs/[slug]/apply`, `/ai?job=`, `/company/[slug]`, `/notifications#settings` link gulo porer step-e ashbe.
+
+**3.3 Job Details ✅ Done.** Route `[id]` → `[slug]` ([page.tsx](src/app/(site)/jobs/[slug]/page.tsx)); `generateMetadata` + JobPosting JSON-LD; protita load-e `recordJobView` (views barbe). [EligibilityCard](src/components/jobs/EligibilityCard.tsx) `matchProfile()` theke row-wise Match / No match, missing skill-e "Add to profile"; logged-out hole login CTA, profile na thakle onboarding, employer/admin-e lukano. How to Apply stepper profile + application onujayi; Apply / Applied / Closed button; mobile-e niche sticky Apply bar. [ShareButton](src/components/jobs/ShareButton.tsx) native share / copy. Pending ba na-thaka slug → real 404 (status code) — ejonno list page `jobs/(list)/`-e ar root `loading.tsx` `(app)` / `(DashboardLayout)`-e sorano hoyeche (streaming 200 dicchilo). D-01 ad seed nei, tai faka.
 
 **Reusable card gulo ekbar banao, sob page-e use koro:** `JobCard` (grid, Home), `JobListCard` (wide, Find Jobs), `CircularCard`, `InternshipCard`, `PostCard`.
 
@@ -195,26 +262,32 @@ Chart: halka library lagle `recharts`, na hole plain div bar (design-er chart si
 
 ---
 
-## 6. Admin panel — `/admin`
+## 6. Admin panel — `/dashboard`
 
-Layout: dark forest sidebar (MAIN: Overview, Analytics · CONTENT: Jobs, Govt Circulars, Internships, Companies, Candidates, Blog & Pages, Social Feed · MONETIZE: Ads & Sponsors, Plans & Payments · SYSTEM: Notifications, Ask AI Settings, Site Settings, Admins & Roles), red count badge, top bar (search, View Site, notification, admin avatar).
+**Notun `/admin` banabo na — existing dashboard UI ([src/app/(DashboardLayout)/dashboard/](src/app/(DashboardLayout)/dashboard/)) edit kore design (30–39) moto korbo.** Backend `jobfy-server` (2.2).
 
-Purono `(DashboardLayout)/dashboard` er blog editor, roles, users page gulo notun layout-e move kore reuse koro; baki purono dashboard delete.
+- Layout: [Sidebar](src/components/layout/Sidebar.jsx) / [Topbar](src/components/layout/Topbar.jsx) restyle (niche-r design). Sidebar menu server-er RBAC (`/api/rbac/sidebar`) theke ashe, tai notun page = server-e `seedMenus.js`-e menu entry + ei repo-te page file + server route-e `requirePermission(slug, action)`.
+- Already ase, rakhbo (shudhu restyle): Users, Roles, Menu management, Blogs (CKEditor `BlogEditor`), Activity, Profile, `/dashboard-login`.
+- Page restyle korar somoy `legacy/ui` → `components/ui`. Shob page shesh hole `src/components/legacy/` delete.
+- Niche-r table-e route `/dashboard/*`.
+
+Design layout: dark forest sidebar (MAIN: Overview, Analytics · CONTENT: Jobs, Govt Circulars, Internships, Companies, Candidates, Blog & Pages, Social Feed · MONETIZE: Ads & Sponsors, Plans & Payments · SYSTEM: Notifications, Ask AI Settings, Site Settings, Admins & Roles), red count badge, top bar (search, View Site, notification, admin avatar).
+
 
 | # | Page | Route | Design |
 |---|---|---|---|
-| 6.1 | Overview | `/admin` | [30](design/30%20Admin%20Overview.png) — 4 KPI (vs last month), Applications & new jobs dual bar, Needs your action, Jobs by technology, Recent activity, Top divisions |
-| 6.2 | Jobs | `/admin/jobs` | [31](design/31%20Admin%20Jobs.png) — Import CSV / Add Job · status tabs (All, Live, Pending, Flagged, Expired + count) · **bulk action bar** ("2 selected" → Approve / Feature / Delete) · table (checkbox, job+company, technology chip, type, location, status, boost, applied, deadline, row action: Edit / Approve+Reject / Renew) · "Diploma-only rule" mint banner: technology khali ba B.Sc/BBA keyword thakle auto-Flagged |
-| 6.3 | Companies | `/admin/companies` | [32](design/32%20Admin%20Companies.png) — tabs (All, Verified, Pending, Premium, Suspended) · table (company, plan chip, jobs, applicants, status, plan expires, View / Verify+Reject / Restore) · right **Verification request** panel: documents (Trade License, TIN, office photo — View), admin note, Approve & Verify / Request more |
-| 6.4 | Candidates | `/admin/candidates` | [33](design/33%20Admin%20Candidates.png) — Export / Send notice · 4 KPI (total, BTEB verified, students, job-ready 80%+) · tabs (All, Verification queue, Job-ready, Students, Banned) · search name/phone/roll + technology + institute filter · table (name+phone, technology, institute, CGPA/year, BTEB status, profile %, applied, View / Verify / Unban) |
-| 6.5 | Govt Circulars | `/admin/circulars/new` | [34](design/34%20Admin%20Govt%20Circular.png) — Save draft / Publish · Circular details (post name, organization, total posts, eligible technology chips, grade, salary scale, age, apply start, deadline, fee, official link, PDF upload, Bangla apply guide) · Exam timeline (Admit card / MCQ / Result stage, Add stage) · right: Publish settings (homepage big card, Urgent, Push + SMS to technology users with "SMS পাবে ≈ N জন · খরচ ≈ ৳X" estimate, Facebook auto-post), Reminders (3 days / 1 day / same day), SEO (slug, meta) |
-| 6.6 | Blog & Pages | `/admin/blog` | [35](design/35%20Admin%20Blog%20and%20Pages.png) — tabs (Blog posts, Pages, Categories, Comments) · editor: title, slug URL, toolbar (H2, H3, B, I, U, list, quote, link, table, image) + "AI assist", **custom block**: Ad block (B-03 auto-insert after paragraph 3), Govt circular card embed, Add block (text/image/table/job card/circular card/FAQ/CTA) · right: Publish (status, schedule, author), Featured image, Category & tags, SEO score + meta title. Existing CKEditor `BlogEditor` reuse kora jay, kintu custom block lagbe — CKEditor widget na banate chaile Tiptap bhalo option |
-| 6.7 | Feed Moderation | `/admin/feed` | [36](design/36%20Admin%20Feed%20Moderation.png) — 4 KPI (posts, active posters, reported, auto-removed by AI) · tabs (Reported, AI flagged, All posts, Comments, Hashtags) · reported post card (user, report count, content, reason chip + "AI: 94% spam", Remove post / Warn user / Ban / Dismiss) · right: Moderation rules toggles (AI spam filter, block phone, block links for new users, auto-hide after 5 reports, poll approval), Blocked keywords (chip + Add), Pinned / Trending hashtag |
-| 6.8 | Ads & Sponsors | `/admin/ads` | [37](design/37%20Admin%20Ads%20and%20Sponsors.png) — Slot map / New Campaign · 8 slot card (ID, size, "2 of 2 filled" + fill bar, full hole red) · Campaigns table (advertiser, slots, target, duration, status Running/Expires/Awaiting payment, views/clicks, paid, Edit/Pause/Renew/Remind/Approve) · Auto-expiry banner (7/3/1 din age reminder) · right **New campaign** form (advertiser, slot multi-select, start/end, target technology + area chips, creative upload, click URL, price, Create & Schedule) |
-| 6.9 | Plans & Payments | `/admin/payments` | [38](design/38%20Admin%20Plans%20and%20Payments.png) — month select + Export · 4 KPI (revenue, paying companies, ad revenue, unpaid) · Transactions table (invoice, customer, type Subscription/Advertising/Boost, amount, method chip bKash/Nagad/Bank, status Paid/Unpaid/Failed, date) · right: Employer plans (Free/Starter/Premium/Enterprise + company count + Edit, New plan), Payment gateways toggle (bKash, Nagad, SSLCommerz, Bank transfer) |
-| 6.10 | Site Settings | `/admin/settings` | [39](design/39%20Admin%20Site%20Settings.png) — Preview home / Save changes · left nav (Homepage builder, General & branding, Technologies, Locations, Polytechnic list, Menus & footer, SEO & sitemap, SMS & email, Ask AI, Admins & roles) · **Homepage builder**: drag diye section order, Visible/Hidden toggle, Edit/Slot · right: Hero section edit (headline, highlight words, Bangla sub, popular tags), Branding (color swatch, logo, favicon). Mane Home page (3.1) er section gulo DB config theke render hobe — Home banano-r somoy-i section gulo alada component + config array hisebe banao |
+| 6.1 | Overview | `/dashboard` | [30](design/30%20Admin%20Overview.png) — 4 KPI (vs last month), Applications & new jobs dual bar, Needs your action, Jobs by technology, Recent activity, Top divisions |
+| 6.2 | Jobs | `/dashboard/jobs` | [31](design/31%20Admin%20Jobs.png) — Import CSV / Add Job · status tabs (All, Live, Pending, Flagged, Expired + count) · **bulk action bar** ("2 selected" → Approve / Feature / Delete) · table (checkbox, job+company, technology chip, type, location, status, boost, applied, deadline, row action: Edit / Approve+Reject / Renew) · "Diploma-only rule" mint banner: technology khali ba B.Sc/BBA keyword thakle auto-Flagged |
+| 6.3 | Companies | `/dashboard/companies` | [32](design/32%20Admin%20Companies.png) — tabs (All, Verified, Pending, Premium, Suspended) · table (company, plan chip, jobs, applicants, status, plan expires, View / Verify+Reject / Restore) · right **Verification request** panel: documents (Trade License, TIN, office photo — View), admin note, Approve & Verify / Request more |
+| 6.4 | Candidates | `/dashboard/candidates` | [33](design/33%20Admin%20Candidates.png) — Export / Send notice · 4 KPI (total, BTEB verified, students, job-ready 80%+) · tabs (All, Verification queue, Job-ready, Students, Banned) · search name/phone/roll + technology + institute filter · table (name+phone, technology, institute, CGPA/year, BTEB status, profile %, applied, View / Verify / Unban) |
+| 6.5 | Govt Circulars | `/dashboard/circulars/new` | [34](design/34%20Admin%20Govt%20Circular.png) — Save draft / Publish · Circular details (post name, organization, total posts, eligible technology chips, grade, salary scale, age, apply start, deadline, fee, official link, PDF upload, Bangla apply guide) · Exam timeline (Admit card / MCQ / Result stage, Add stage) · right: Publish settings (homepage big card, Urgent, Push + SMS to technology users with "SMS পাবে ≈ N জন · খরচ ≈ ৳X" estimate, Facebook auto-post), Reminders (3 days / 1 day / same day), SEO (slug, meta) |
+| 6.6 | Blog & Pages | `/dashboard/blog` | [35](design/35%20Admin%20Blog%20and%20Pages.png) — tabs (Blog posts, Pages, Categories, Comments) · editor: title, slug URL, toolbar (H2, H3, B, I, U, list, quote, link, table, image) + "AI assist", **custom block**: Ad block (B-03 auto-insert after paragraph 3), Govt circular card embed, Add block (text/image/table/job card/circular card/FAQ/CTA) · right: Publish (status, schedule, author), Featured image, Category & tags, SEO score + meta title. Existing CKEditor `BlogEditor` reuse kora jay, kintu custom block lagbe — CKEditor widget na banate chaile Tiptap bhalo option |
+| 6.7 | Feed Moderation | `/dashboard/feed` | [36](design/36%20Admin%20Feed%20Moderation.png) — 4 KPI (posts, active posters, reported, auto-removed by AI) · tabs (Reported, AI flagged, All posts, Comments, Hashtags) · reported post card (user, report count, content, reason chip + "AI: 94% spam", Remove post / Warn user / Ban / Dismiss) · right: Moderation rules toggles (AI spam filter, block phone, block links for new users, auto-hide after 5 reports, poll approval), Blocked keywords (chip + Add), Pinned / Trending hashtag |
+| 6.8 | Ads & Sponsors | `/dashboard/ads` | [37](design/37%20Admin%20Ads%20and%20Sponsors.png) — Slot map / New Campaign · 8 slot card (ID, size, "2 of 2 filled" + fill bar, full hole red) · Campaigns table (advertiser, slots, target, duration, status Running/Expires/Awaiting payment, views/clicks, paid, Edit/Pause/Renew/Remind/Approve) · Auto-expiry banner (7/3/1 din age reminder) · right **New campaign** form (advertiser, slot multi-select, start/end, target technology + area chips, creative upload, click URL, price, Create & Schedule) |
+| 6.9 | Plans & Payments | `/dashboard/payments` | [38](design/38%20Admin%20Plans%20and%20Payments.png) — month select + Export · 4 KPI (revenue, paying companies, ad revenue, unpaid) · Transactions table (invoice, customer, type Subscription/Advertising/Boost, amount, method chip bKash/Nagad/Bank, status Paid/Unpaid/Failed, date) · right: Employer plans (Free/Starter/Premium/Enterprise + company count + Edit, New plan), Payment gateways toggle (bKash, Nagad, SSLCommerz, Bank transfer) |
+| 6.10 | Site Settings | `/dashboard/settings` | [39](design/39%20Admin%20Site%20Settings.png) — Preview home / Save changes · left nav (Homepage builder, General & branding, Technologies, Locations, Polytechnic list, Menus & footer, SEO & sitemap, SMS & email, Ask AI, Admins & roles) · **Homepage builder**: drag diye section order, Visible/Hidden toggle, Edit/Slot · right: Hero section edit (headline, highlight words, Bangla sub, popular tags), Branding (color swatch, logo, favicon). Mane Home page (3.1) er section gulo DB config theke render hobe — Home banano-r somoy-i section gulo alada component + config array hisebe banao |
 
-**Protection:** `middleware.ts` e `/admin/*` → role `admin`, `/employer/*` → role `employer`, `(app)` routes → logged in. Na hole `/login?next=...`.
+**Protection:** `middleware.ts` e `/dashboard/*` → role `admin`/`manager` (page-level permission server RBAC dekhe), `/employer/*` → role `employer`, `(app)` routes → logged in. Na hole `/login?next=...`.
 
 ---
 
@@ -231,10 +304,10 @@ Purono `(DashboardLayout)/dashboard` er blog editor, roles, users page gulo notu
 
 ## 8. Backend o production
 
-Sob UI mock data-e kaj korar por:
+Real DB ar API protita step-e eksathe hobe (2.2, checklist 8 theke). Ei list-e shudhu external service ar production-er kaj:
 
-1. [ ] Real DB — PostgreSQL + Prisma (relation beshi: job ↔ company ↔ application). `src/lib/db.ts` er function signature same rekhe vitore Prisma boshao, tahole page code change lagbe na
-2. [ ] File upload (CV, certificate, circular PDF, post photo) — S3 / Cloudflare R2
+1. [ ] Real DB — MongoDB, `jobfy-server` diye (2.2). Alada step nei; protita step nijer model banabe
+2. [ ] File upload (CV, certificate, circular PDF, post photo) — server-e Cloudinary already ase (`utils/cloudinaryUpload.js`); PDF/CV-r jonno `raw` resource type lagbe
 3. [ ] SMS / WhatsApp alert — BD SMS gateway; job alert + deadline reminder cron job
 4. [ ] Payment — SSLCommerz / bKash (Plans)
 5. [ ] BTEB roll verify — official source/API thakle connect, na hole admin manual verify queue (6.4)
@@ -251,28 +324,35 @@ Sob UI mock data-e kaj korar por:
 [x] 1  Tailwind tokens + fonts
 [x] 2  UI components + /dev/ui showcase
 [x] 3  Navbar, Footer, PageHero, route groups
-[ ] 4  Types + seed data + db helpers + match.ts
-[ ] 5  Home
-[ ] 6  Find Jobs (filters + URL state)
-[ ] 7  Job Details
-[ ] 8  Login / Sign up + role
-[ ] 9  Setup Profile (onboarding)
-[ ] 10 Job Apply
-[ ] 11 My Applications
-[ ] 12 Govt Circular
-[ ] 13 Internship
-[ ] 14 Employer: Dashboard → Post a Job → Applicants
-[ ] 15 Messages + Notifications
-[ ] 16 Social Feed
-[ ] 17 Ask AI
-[ ] 18 Profile, Edit Profile, Settings
-[ ] 19 Pricing, About, Contact, Blog, Company Profile
-[ ] 20 Admin panel (Overview → Jobs → Companies → Candidates → baki)
-[ ] 21 Ad system
-[ ] 22 Real DB, upload, SMS, payment, SEO
+[x] 4  Types + seed data + db helpers + match.ts
+[x] 5  Home
+[x] 6  Find Jobs (filters + URL state)
+[x] 7  Job Details
+[x] 8  Backend connect: server-e Company/Job/GovtCircular/Internship/SiteSettings model
+       + seed.js + jobpi menu seed · ei repo-te src/lib/server.ts + db.ts → server
+       (Home, Find Jobs, Job Details real Mongo data-e)
+[x] 9  Login / Sign up + role (server register, email/mobile login, httpOnly cookie)
+[ ] 10 Dashboard slice: layout restyle + cookie login + Jobs (6.2 approve/reject)
+       + Site Settings Homepage builder (6.10)
+[ ] 11 Setup Profile (onboarding)
+[ ] 12 Job Apply
+[ ] 13 My Applications
+[ ] 14 Govt Circular
+[ ] 15 Internship
+[ ] 16 Employer: Dashboard → Post a Job → Applicants
+[ ] 17 Messages + Notifications
+[ ] 18 Social Feed
+[ ] 19 Ask AI
+[ ] 20 Profile, Edit Profile, Settings
+[ ] 21 Pricing, About, Contact, Blog, Company Profile
+[ ] 22 Dashboard baki (Overview → Companies → Candidates → Circulars → Blog → Feed → Ads → Payments)
+[ ] 23 Ad system
+[ ] 24 SMS, payment, BTEB verify, realtime, production SEO (Section 8)
 ```
 
-Keno ei order: age core flow (job khoja → dekha → profile → apply → track) shesh hoy, tarpor employer side (jeta oi application gulo receive kore), tarpor engagement feature (feed, AI, messages), shesh-e admin o monetization.
+Step 8 theke protita step = server (model + route) + ei repo (page), eksathe.
+
+Keno ei order: age read-only page gulo real data-e (8), tarpor login (9), karon baki sob kaj login-er upor. Dashboard-er Jobs approve ar Homepage builder age (10), jate employer job post korle approve kora jay ar home content dashboard theke control hoy. Tarpor core flow (profile → apply → track), employer side, engagement feature (feed, AI, messages), shesh-e baki admin o monetization.
 
 ---
 
@@ -289,15 +369,26 @@ Protita page shesh bolar age:
 
 ## Run
 
+Duita terminal-e duita repo:
+
 ```bash
+# 1. backend — ../jobfy-server
 npm install
-npm run dev      # http://localhost:3000
+npm run dev          # http://localhost:5000
+npm run seed         # (Step 8-er por) demo data Mongo-te
+npm run admin:create # prothom admin user
+
+# 2. frontend — ei repo
+npm install
+npm run dev          # http://localhost:3000
 npm run build
 ```
 
-`.env`:
+Frontend `.env`:
 ```
-JWT_SECRET=...
+NEXT_PUBLIC_API_URL=http://localhost:5000/api   # jobfy-server
 GEMINI_API_KEY=...        # Ask AI (real AI call boshanor por)
-NEXT_PUBLIC_API_URL=...   # purono admin dashboard (migrate korar por remove)
 ```
+`JWT_SECRET` shudhu server-e (`jobfy-server/.env.local`); frontend-e lage na.
+
+Server `.env.local`: `PORT`, `MONGODB_URI`, `JWT_SECRET` (64+ char), `JWT_EXPIRES_IN`, `CLIENT_URL=http://localhost:3000`, `CLOUDINARY_*`, `BOOTSTRAP_ADMIN_*`.

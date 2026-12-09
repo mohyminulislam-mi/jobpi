@@ -4,6 +4,8 @@ import React, { useState, useEffect } from 'react';
 import { MoreHorizontal, ThumbsUp, MessageCircle, Share2, Send, Loader2 } from 'lucide-react';
 import FeedFrofile from '@/components/pages/feed/profile/Profile';
 import TrendingJobs from '@/components/pages/feed/Trending/TrendingJobs';
+import type { Page, PostWithAuthor } from '@/lib/db';
+import { toLegacyPost } from '@/lib/legacy';
 
 interface Post {
   id: string;
@@ -40,7 +42,7 @@ export default function SocialFeedPage() {
     setLoading(true);
     fetch('/api/posts')
       .then((r) => r.json())
-      .then((data: Post[]) => setPosts(data))
+      .then((data: Page<PostWithAuthor>) => setPosts(data.items.map(toLegacyPost)))
       .catch(() => setError('Failed to load posts. Please refresh.'))
       .finally(() => setLoading(false));
   }, []);
@@ -72,7 +74,8 @@ export default function SocialFeedPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ content: savedContent }),
       });
-      const confirmed: Post = await res.json();
+      if (!res.ok) throw new Error('Post failed');
+      const confirmed: Post = toLegacyPost(await res.json());
       setPosts((prev) =>
         prev.map((p) => (p.id === optimisticPost.id ? confirmed : p))
       );

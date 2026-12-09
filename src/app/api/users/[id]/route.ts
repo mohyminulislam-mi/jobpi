@@ -1,46 +1,38 @@
-import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import { NextRequest, NextResponse } from "next/server";
+import { getSessionUser } from "@/lib/session";
+import { getProfile, getUserById, upsertProfile } from "@/lib/db";
+import type { CandidateProfile } from "@/lib/types";
 
-export async function GET(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
-  const { id } = await params;
-  
-  const user = db.profiles.find((p) => p.id === id);
-
+/** Public profile by username (or id): { user, profile }. */
+export async function GET(_request: NextRequest, { params }: { params: { id: string } }) {
+  // jobfy-server looks up username or id and hides suspended / staff accounts.
+  const user = await getUserById(params.id);
   if (!user) {
     return NextResponse.json({ error: "User not found" }, { status: 404 });
   }
-
-  return NextResponse.json(user);
+  return NextResponse.json({ user, profile: await getProfile(user.id) });
 }
 
-export async function PUT(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
+/** Fields a candidate may edit themselves. BTEB verification and completeness are set by the server. */
+const EDITABLE: (keyof CandidateProfile)[] = [
+  "btebRoll", "regNo", "technology", "institute", "session", "status", "semester", "passingYear",
+  "cgpa", "bscOngoing", "experience", "skills", "certificates", "education", "headline", "about",
+  "openToWork", "links", "cvUrl", "preferences",
+];
+
+/** Update own candidate profile. */
+export async function PUT(request: NextRequest, { params }: { params: { id: string } }) {
+  const session = await getSessionUser();
+  if (!session) return NextResponse.json({ error: "Login required." }, { status: 401 });
+  if (session.id !== params.id) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+
   try {
-    const { id } = await params;
-    const updateData = await request.json();
-
-    const userIndex = db.profiles.findIndex((p) => p.id === id);
-
-    if (userIndex === -1) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 });
-    }
-
-    // Update the mock user profile
-    db.profiles[userIndex] = {
-      ...db.profiles[userIndex],
-      ...updateData,
-    };
-
-    // Simulate delay
-    await new Promise(resolve => setTimeout(resolve, 600));
-
-    return NextResponse.json(db.profiles[userIndex]);
-  } catch (error) {
+    const body = await request.json();
+    const patch = Object.fromEntries(
+      Object.entries(body).filter(([k]) => (EDITABLE as string[]).includes(k))
+    ) as Partial<CandidateProfile>;
+    return NextResponse.json(await upsertProfile(session.id, patch));
+  } catch {
     return NextResponse.json({ error: "Server Error" }, { status: 500 });
   }
 }

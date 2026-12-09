@@ -1,18 +1,9 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import { bumpPost } from "@/lib/db";
 
-export async function POST(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
-  const { id } = await params;
-  const post = db.posts.find((p) => p.id === id);
-
-  if (!post) {
-    return NextResponse.json({ error: "Post not found" }, { status: 404 });
-  }
-
-  post.comments += 1; 
-
+/** Comment count only for now; comment bodies come with the Social Feed page (Step 4.6). */
+export async function POST(_request: Request, { params }: { params: { id: string } }) {
+  const post = await bumpPost(params.id, "comments");
+  if (!post) return NextResponse.json({ error: "Post not found" }, { status: 404 });
   return NextResponse.json({ success: true, comments: post.comments });
 }

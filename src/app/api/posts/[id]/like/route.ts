@@ -1,18 +1,10 @@
-import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import { NextRequest, NextResponse } from "next/server";
+import { bumpPost } from "@/lib/db";
 
-export async function POST(
-  request: Request,
-  { params }: { params: { id: string } }
-) {
-  const { id } = await params;
-  const post = db.posts.find((p) => p.id === id);
-
-  if (!post) {
-    return NextResponse.json({ error: "Post not found" }, { status: 404 });
-  }
-
-  post.likes += 1;
-
-  return NextResponse.json({ success: true, likes: post.likes });
+/** React to a post. Body (optional): { undo: true } to remove the reaction. */
+export async function POST(request: NextRequest, { params }: { params: { id: string } }) {
+  const body = await request.json().catch(() => ({}));
+  const post = await bumpPost(params.id, "reactions", body?.undo ? -1 : 1);
+  if (!post) return NextResponse.json({ error: "Post not found" }, { status: 404 });
+  return NextResponse.json({ success: true, reactions: post.reactions });
 }

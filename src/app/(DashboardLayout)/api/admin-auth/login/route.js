@@ -73,6 +73,14 @@ export async function POST(request) {
     );
   }
 
+  // Students and employers share the user collection but not the dashboard.
+  if (!["admin", "manager"].includes(result.user.role)) {
+    return NextResponse.json(
+      { message: "This account can't sign in to the dashboard. Use the site login." },
+      { status: 403 },
+    );
+  }
+
   // Extract JWT expiration
   let expiresAt;
 

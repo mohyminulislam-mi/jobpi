@@ -1,13 +1,16 @@
+import { redirect } from 'next/navigation';
 import { Navbar } from '@/components/site/Navbar';
 import { getCurrentUser } from '@/lib/session';
 
 /**
  * Logged-in tool pages (Messages, Ask AI, Notifications, Applications, Profile, Settings):
  * Navbar only, no footer — matches design 05, 06, 07, 14, 17, 18.
- * Login redirect is added with middleware in Step 6 ("Protection").
+ * middleware.ts sends visitors without a session cookie to /login?next=…;
+ * here an expired or revoked token also ends at /login.
  */
-export default function AppLayout({ children }: { children: React.ReactNode }) {
-  const user = getCurrentUser();
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  const user = await getCurrentUser();
+  if (!user) redirect('/login');
   return (
     <>
       <Navbar user={user} />

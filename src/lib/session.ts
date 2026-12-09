@@ -1,24 +1,80 @@
 import 'server-only';
-import { cookies } from 'next/headers';
-import { COOKIE_NAME, verifyToken } from '@/lib/auth';
+import { cache } from 'react';
+import { getSessionToken } from '@/lib/auth';
+import { TECHNOLOGY_BY_KEY } from '@/lib/constants';
+import { getCompany, getProfile } from '@/lib/db';
+import { ApiError, apiJson } from '@/lib/server';
+import type { CandidateProfile, PublicUser, Role } from '@/lib/types';
 
-export type Role = 'student' | 'employer' | 'admin';
+export type { Role };
 
 /** What the Navbar needs to know about the logged-in user. */
 export interface NavUser {
   id: string;
   name: string;
   role: Role;
-  /** "Diploma · Civil" under the name. Filled from the profile in Step 2. */
+  /** Under the name: "Diploma · Civil" (student), company name (employer), "Admin". */
   subtitle?: string;
 }
 
-/** Reads the auth cookie in a Server Component / layout. Null when logged out. */
-export function getCurrentUser(): NavUser | null {
-  const token = cookies().get(COOKIE_NAME)?.value;
+/** `/api/auth/me` user → PublicUser (server sends null where the type has optional). */
+type MeUser = Omit<PublicUser, 'companyId' | 'username'> & { companyId: string | null; username: string | null };
+const toPublicUser = (u: MeUser): PublicUser => ({
+  ...u,
+  username: u.username ?? '',
+  companyId: u.companyId ?? undefined,
+});
+
+/**
+ * The logged-in user, checked by jobfy-server on every request (so a banned
+ * account or a logout on another device takes effect at once). Null when
+ * logged out or the token is no longer valid. Cached per request.
+ */
+export const getSessionUser = cache(async (): Promise<PublicUser | null> => {
+  const token = getSessionToken();
   if (!token) return null;
-  const payload = verifyToken(token);
-  if (!payload) return null;
-  // Role is not in the JWT yet; Step 2 (data model) adds it.
-  return { id: payload.id, name: payload.name, role: 'student' };
+  try {
+    const { user } = await apiJson<{ user: MeUser }>('/auth/me', { token });
+    return user.status === 'banned' ? null : toPublicUser(user);
+  } catch (e) {
+    if (e instanceof ApiError && [401, 403, 404].includes(e.status)) return null;
+    throw e;
+  }
+});
+
+export interface Viewer {
+  user: PublicUser;
+  /** Students only, null before onboarding. */
+  profile: CandidateProfile | null;
+}
+
+/** For pages that personalise content (match %, saved jobs, profile card). */
+export async function getViewer(): Promise<Viewer | null> {
+  const user = await getSessionUser();
+  if (!user) return null;
+  return { user, profile: user.role === 'student' ? await getProfile(user.id) : null };
+}
+
+/** The viewer's profile with dob, as matchProfile() wants it. Null for non-students. */
+export async function getMatchProfile(): Promise<(CandidateProfile & { dob: string | null }) | null> {
+  const viewer = await getViewer();
+  return viewer?.profile ? { ...viewer.profile, dob: viewer.user.dob } : null;
+}
+
+/** Reads the auth cookie in a Server Component / layout. Null when logged out. */
+export async function getCurrentUser(): Promise<NavUser | null> {
+  const user = await getSessionUser();
+  if (!user) return null;
+
+  let subtitle: string | undefined;
+  if (user.role === 'student') {
+    const profile = await getProfile(user.id);
+    subtitle = profile ? `Diploma · ${TECHNOLOGY_BY_KEY[profile.technology].label}` : 'Diploma';
+  } else if (user.role === 'employer') {
+    subtitle = user.companyId ? (await getCompany(user.companyId))?.name : undefined;
+  } else {
+    subtitle = user.role === 'admin' ? 'Admin' : 'Staff';
+  }
+
+  return { id: user.id, name: user.name, role: user.role, subtitle };
 }

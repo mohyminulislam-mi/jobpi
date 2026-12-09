@@ -1,38 +1,32 @@
-import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { randomUUID } from "crypto";
+import { NextRequest, NextResponse } from "next/server";
+import { getSessionUser } from "@/lib/session";
+import { createPost, listPosts } from "@/lib/db";
 
-export async function GET() {
-  await new Promise((resolve) => setTimeout(resolve, 500));
-  const sortedPosts = [...db.posts].sort(
-    (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+/** Feed. Query: hashtag?, author?, page? → Page<PostWithAuthor>. */
+export async function GET(request: NextRequest) {
+  const sp = request.nextUrl.searchParams;
+  return NextResponse.json(
+    await listPosts({
+      hashtag: sp.get("hashtag") ?? undefined,
+      authorId: sp.get("author") ?? undefined,
+      page: Number(sp.get("page")) || 1,
+    })
   );
-  return NextResponse.json(sortedPosts);
 }
 
-export async function POST(request: Request) {
+/** New post. Body: { content }. Hashtags are read from the text. */
+export async function POST(request: NextRequest) {
+  const session = await getSessionUser();
+  if (!session) return NextResponse.json({ error: "Login required." }, { status: 401 });
+
   try {
     const { content } = await request.json();
-
-    if (!content) {
+    if (typeof content !== "string" || !content.trim()) {
       return NextResponse.json({ error: "Content is required" }, { status: 400 });
     }
-
-    const newPost = {
-      id: randomUUID(),
-      authorId: "1",
-      authorName: db.profiles[0].name,
-      authorAvatar: db.profiles[0].avatar,
-      content,
-      likes: 0,
-      comments: 0,
-      createdAt: new Date().toISOString(),
-    };
-
-    db.posts.push(newPost);
-
-    return NextResponse.json(newPost, { status: 201 });
-  } catch (error) {
+    const post = await createPost({ authorId: session.id, content: content.trim() });
+    return NextResponse.json(post, { status: 201 });
+  } catch {
     return NextResponse.json({ error: "Server Error" }, { status: 500 });
   }
 }

@@ -1,19 +1,15 @@
-import { NextResponse } from "next/server";
-import { COOKIE_NAME } from "@/lib/auth";
+import { NextResponse } from 'next/server';
+import { clearSessionCookie, getSessionToken } from '@/lib/auth';
+import { apiJson } from '@/lib/server';
 
+/** Revokes the token on the server (all devices of this account), then clears the cookie. */
 export async function POST() {
-  const response = NextResponse.json({
-    success: true,
-    message: "Logged out successfully.",
-  });
-
-  response.cookies.set(COOKIE_NAME, "", {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    maxAge: 0,
-    path: "/",
-  });
-
-  return response;
+  const token = getSessionToken();
+  if (token) {
+    // Already-invalid tokens fail here; the cookie is cleared either way.
+    await apiJson('/auth/logout', { method: 'POST', token }).catch(() => undefined);
+  }
+  const res = NextResponse.json({ success: true, message: 'Logged out successfully.' });
+  clearSessionCookie(res);
+  return res;
 }

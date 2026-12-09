@@ -1,45 +1,35 @@
-import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
-import { NextRequest } from "next/server";
+import 'server-only';
+import { cookies } from 'next/headers';
+import type { NextResponse } from 'next/server';
 
-const JWT_SECRET = process.env.JWT_SECRET || "jobfy_super_secret_dev_key_2025";
-const COOKIE_NAME = "jobfy_token";
+/**
+ * Site session = the jobfy-server token in an httpOnly cookie. The browser
+ * never sees the token; Next reads it and sends it as `Authorization: Bearer`.
+ * Login, register, logout and token checks all happen on the server.
+ */
+export const COOKIE_NAME = 'jobpi_token';
 
-export async function hashPassword(plain: string): Promise<string> {
-  return bcrypt.hash(plain, 12);
+export function getSessionToken(): string | null {
+  return cookies().get(COOKIE_NAME)?.value ?? null;
 }
 
-export async function verifyPassword(
-  plain: string,
-  hash: string
-): Promise<boolean> {
-  return bcrypt.compare(plain, hash);
-}
-
-export interface JwtPayload {
-  id: string;
-  email: string;
-  name: string;
-}
-
-export function signToken(payload: JwtPayload, rememberMe = false): string {
-  return jwt.sign(payload, JWT_SECRET, {
-    expiresIn: rememberMe ? "30d" : "7d",
+/** `expiresAt` (ms) comes from the server, so the cookie dies with the token. */
+export function setSessionCookie(res: NextResponse, token: string, expiresAt: number): void {
+  res.cookies.set(COOKIE_NAME, token, {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+    expires: new Date(expiresAt),
   });
 }
 
-export function verifyToken(token: string): JwtPayload | null {
-  try {
-    return jwt.verify(token, JWT_SECRET) as JwtPayload;
-  } catch {
-    return null;
-  }
+export function clearSessionCookie(res: NextResponse): void {
+  res.cookies.set(COOKIE_NAME, '', {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'lax',
+    path: '/',
+    maxAge: 0,
+  });
 }
-
-export function getSession(request: NextRequest): JwtPayload | null {
-  const token = request.cookies.get(COOKIE_NAME)?.value;
-  if (!token) return null;
-  return verifyToken(token);
-}
-
-export { COOKIE_NAME };
