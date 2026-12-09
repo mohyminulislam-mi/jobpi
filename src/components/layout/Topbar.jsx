@@ -52,11 +52,11 @@ export function Topbar({ onOpenMobile }) {
       // Always clear the local session.
       sessionStorage.removeItem("accessToken");
       sessionStorage.removeItem("authUser");
-      await fetch("/api/auth/logout", { method: "POST" }).catch((error) => {
+      await fetch("/api/admin-auth/logout", { method: "POST" }).catch((error) => {
         console.error("Local logout failed:", error);
       });
 
-      navigate("/login");
+      navigate("/dashboard-login");
     }
   }
 

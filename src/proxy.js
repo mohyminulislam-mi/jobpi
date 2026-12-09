@@ -5,10 +5,10 @@ export function proxy(request) {
   const hasSession = Boolean(request.cookies.get("accessToken")?.value);
 
   if (pathname.startsWith("/dashboard") && !hasSession) {
-    return NextResponse.redirect(new URL("/login", request.url));
+    return NextResponse.redirect(new URL("/dashboard-login", request.url));
   }
 
-  if (pathname === "/login" && hasSession) {
+  if (pathname === "/dashboard-login" && hasSession) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
@@ -16,5 +16,5 @@ export function proxy(request) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/login"],
+  matcher: ["/dashboard/:path*", "/dashboard-login"],
 };

@@ -33,13 +33,13 @@ export async function logout() {
   sessionStorage.removeItem("tokenExpiresAt");
 
   try {
-    await fetch("/api/auth/logout", {
+    await fetch("/api/admin-auth/logout", {
       method: "POST",
       cache: "no-store",
     });
   } finally {
-    if (window.location.pathname !== "/login") {
-      window.location.replace("/login");
+    if (window.location.pathname !== "/dashboard-login") {
+      window.location.replace("/dashboard-login");
     }
   }
 }

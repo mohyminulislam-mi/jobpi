@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useEffectEvent, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -189,18 +189,21 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
   };
 
   // Ctrl+S / Cmd+S: save without changing the status (new blogs → draft)
-  const onSaveShortcut = useEffectEvent((event) => {
+  // useEffectEvent is React 19-only; a ref that always holds the latest handler does the same on React 18.
+  const onSaveShortcutRef = useRef(null);
+  onSaveShortcutRef.current = (event) => {
     if (!(event.ctrlKey || event.metaKey) || event.key?.toLowerCase() !== "s") {
       return;
     }
     event.preventDefault();
     if (!saving) submit(wasPublished ? "published" : "draft", { stay: true });
-  });
+  };
 
   useEffect(() => {
     // window (not the form) so it also works in editor fullscreen mode
-    window.addEventListener("keydown", onSaveShortcut);
-    return () => window.removeEventListener("keydown", onSaveShortcut);
+    const onKeyDown = (event) => onSaveShortcutRef.current(event);
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
   }, []);
 
   // Warn before closing/reloading the tab with unsaved changes

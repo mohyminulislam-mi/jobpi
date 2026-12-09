@@ -14,7 +14,7 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader } from "@/components/legacy/ui/PageHeader";
 import { deleteBlog, getBlogs } from "@/lib/api/blogs";
 import { useToast } from "@/lib/toastContext";
 

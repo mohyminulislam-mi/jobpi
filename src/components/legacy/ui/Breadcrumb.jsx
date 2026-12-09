@@ -1,6 +1,6 @@
 import React from 'react';
 import { ChevronRight, Home } from 'lucide-react';
-import { useRouter } from '../../lib/routerContext';
+import { useRouter } from '@/lib/routerContext';
 
 export function Breadcrumb({ items = [] }) {
   const { navigate } = useRouter();

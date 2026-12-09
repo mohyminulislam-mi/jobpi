@@ -16,11 +16,11 @@ import {
 } from "lucide-react";
 import { getAuthUser } from "@/lib/api";
 import { activityApi } from "@/lib/api/activity";
-import { Breadcrumb } from "@/components/ui/Breadcrumb";
-import { Button } from "@/components/ui/Button";
-import { EmptyState, LoadingState } from "@/components/ui/EmptyState";
-import { Input, Select } from "@/components/ui/Input";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { Breadcrumb } from "@/components/legacy/ui/Breadcrumb";
+import { Button } from "@/components/legacy/ui/Button";
+import { EmptyState, LoadingState } from "@/components/legacy/ui/EmptyState";
+import { Input, Select } from "@/components/legacy/ui/Input";
+import { PageHeader } from "@/components/legacy/ui/PageHeader";
 
 const REFRESH_INTERVAL = 5000;
 

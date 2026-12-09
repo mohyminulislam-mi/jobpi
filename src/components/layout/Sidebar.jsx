@@ -203,13 +203,13 @@ export function Sidebar({ mobileOpen, onCloseMobile }) {
       sessionStorage.removeItem("accessToken");
       sessionStorage.removeItem("authUser");
 
-      await fetch("/api/auth/logout", {
+      await fetch("/api/admin-auth/logout", {
         method: "POST",
       }).catch((error) => {
         console.error("Local logout failed:", error);
       });
 
-      router.replace("/login");
+      router.replace("/dashboard-login");
       router.refresh();
     }
   }

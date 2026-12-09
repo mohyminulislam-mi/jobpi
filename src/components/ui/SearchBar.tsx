@@ -1,0 +1,84 @@
+import { ChevronDown, GraduationCap, MapPin, Search } from 'lucide-react';
+import { cn } from '@/lib/cn';
+
+interface SearchBarProps {
+  /** Form submits as GET to this path, e.g. "/jobs". */
+  action: string;
+  keywordPlaceholder?: string;
+  technologyOptions: { value: string; label: string }[];
+  technologyPlaceholder?: string;
+  locationPlaceholder?: string;
+  /** Pre-filled values, e.g. from the current URL. */
+  defaults?: { q?: string; tech?: string; location?: string };
+  className?: string;
+}
+
+/**
+ * Keyword + technology + location + Search. Used on Home, Find Jobs and Internship.
+ * Plain GET form: works without JS and keeps filters in the URL.
+ */
+export function SearchBar({
+  action,
+  keywordPlaceholder = 'Job title or keyword',
+  technologyOptions,
+  technologyPlaceholder = 'Technology',
+  locationPlaceholder = 'Location',
+  defaults = {},
+  className,
+}: SearchBarProps) {
+  const cell = 'flex h-12 items-center gap-2.5 rounded-xl bg-page px-4 text-sm text-ink';
+  return (
+    <form
+      action={action}
+      role="search"
+      className={cn(
+        'flex flex-col gap-2 rounded-2xl border border-line bg-white p-2 shadow-soft md:flex-row md:items-center',
+        className,
+      )}
+    >
+      <label className={cn(cell, 'md:flex-[1.4]')}>
+        <Search className="h-4 w-4 shrink-0 text-ink-subtle" aria-hidden />
+        <span className="sr-only">Keyword</span>
+        <input
+          name="q"
+          defaultValue={defaults.q}
+          placeholder={keywordPlaceholder}
+          className="w-full bg-transparent placeholder:text-ink-subtle focus:outline-none"
+        />
+      </label>
+      <label className={cn(cell, 'relative md:flex-1')}>
+        <GraduationCap className="h-4 w-4 shrink-0 text-ink-subtle" aria-hidden />
+        <span className="sr-only">Technology</span>
+        <select
+          name="tech"
+          defaultValue={defaults.tech ?? ''}
+          className="w-full appearance-none bg-transparent pr-6 focus:outline-none"
+        >
+          <option value="">{technologyPlaceholder}</option>
+          {technologyOptions.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+        <ChevronDown className="pointer-events-none absolute right-4 h-4 w-4 text-ink-subtle" aria-hidden />
+      </label>
+      <label className={cn(cell, 'md:flex-1')}>
+        <MapPin className="h-4 w-4 shrink-0 text-ink-subtle" aria-hidden />
+        <span className="sr-only">Location</span>
+        <input
+          name="location"
+          defaultValue={defaults.location}
+          placeholder={locationPlaceholder}
+          className="w-full bg-transparent placeholder:text-ink-subtle focus:outline-none"
+        />
+      </label>
+      <button
+        type="submit"
+        className="h-12 rounded-xl bg-brand-600 px-7 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
+      >
+        Search
+      </button>
+    </form>
+  );
+}

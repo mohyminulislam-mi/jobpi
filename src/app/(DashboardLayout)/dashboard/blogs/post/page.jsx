@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader } from "@/components/legacy/ui/PageHeader";
 import BlogPostForm from "@/components/blogs/BlogPostForm";
 
 export const metadata = {

@@ -1,30 +1,38 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Inter, Hind_Siliguri } from 'next/font/google';
 import './globals.css';
-import Navbar from '@/components/Navbar';
-import Footer from '@/components/Footer';
 
-const inter = Inter({ subsets: ['latin'] });
+const inter = Inter({
+  subsets: ['latin'],
+  variable: '--font-inter',
+  display: 'swap',
+});
+
+// Bangla text. Inter has no Bengali glyphs, so the browser falls back to this.
+const bangla = Hind_Siliguri({
+  subsets: ['bengali', 'latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-bangla',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
-  title: 'Jobfy - Find Jobs & Hire Talent Faster',
-  description: 'A modern job marketplace platform with built-in AI assistant and real-time social networking features.',
+  title: {
+    default: 'jobpi.com.bd — Diploma Job in Bangladesh',
+    template: '%s | jobpi.com.bd',
+  },
+  description:
+    'Bangladesh-এর diploma ও polytechnic engineer-দের জন্য job platform — private job, govt circular, industrial attachment আর Ask AI।',
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+/**
+ * Only <html>/<body> and fonts here. Page chrome lives in the route groups:
+ * (site) Navbar + Footer · (app) Navbar · (auth) bare · (DashboardLayout) old admin.
+ */
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body className={`${inter.className} min-h-screen bg-slate-50 flex flex-col text-slate-900`}>
-        <Navbar />
-        <main className="flex-grow flex flex-col items-stretch">
-          {children}
-        </main>
-        <Footer />
-      </body>
+    <html lang="bn" className={`${inter.variable} ${bangla.variable}`}>
+      <body className="flex min-h-screen flex-col bg-page font-sans text-ink">{children}</body>
     </html>
   );
 }

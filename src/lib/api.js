@@ -25,11 +25,11 @@ export async function logoutAndRedirect() {
   sessionStorage.removeItem("accessToken");
   sessionStorage.removeItem("authUser");
 
-  await fetch("/api/auth/logout", {
+  await fetch("/api/admin-auth/logout", {
     method: "POST",
   }).catch(() => {});
 
-  window.location.replace("/login");
+  window.location.replace("/dashboard-login");
 }
 
 // Check authentication errors

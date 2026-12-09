@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Copy, Check } from 'lucide-react';
-import { useToast } from '../../lib/toastContext';
+import { useToast } from '@/lib/toastContext';
 
 export function CopyButton({ text, label, className = '' }) {
   const [copied, setCopied] = useState(false);

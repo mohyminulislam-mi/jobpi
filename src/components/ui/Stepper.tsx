@@ -1,0 +1,108 @@
+import type { ReactNode } from 'react';
+import { Check, X } from 'lucide-react';
+import { cn } from '@/lib/cn';
+
+export type StepStatus = 'done' | 'current' | 'upcoming' | 'failed';
+
+export interface Step {
+  label: ReactNode;
+  description?: ReactNode;
+  status: StepStatus;
+}
+
+function Dot({ index, status, small }: { index: number; status: StepStatus; small?: boolean }) {
+  return (
+    <span
+      className={cn(
+        'flex shrink-0 items-center justify-center rounded-full font-bold',
+        small ? 'h-7 w-7 text-xs' : 'h-10 w-10 text-sm',
+        status === 'done' && 'bg-brand-600 text-white',
+        status === 'current' && 'bg-forest text-lime',
+        status === 'upcoming' && (small ? 'bg-line text-ink-subtle' : 'border border-line bg-white text-ink-muted'),
+        status === 'failed' && 'bg-danger text-white',
+      )}
+      aria-hidden
+    >
+      {status === 'done' ? (
+        <Check className={small ? 'h-3.5 w-3.5' : 'h-4 w-4'} strokeWidth={3} />
+      ) : status === 'failed' ? (
+        <X className="h-3.5 w-3.5" strokeWidth={3} />
+      ) : (
+        index + 1
+      )}
+    </span>
+  );
+}
+
+const statusText: Record<StepStatus, string> = {
+  done: 'completed',
+  current: 'current step',
+  upcoming: 'not started',
+  failed: 'failed',
+};
+
+/**
+ * - `inline`: dot + label side by side, line between (Job Apply, Post a Job).
+ * - `tracker`: small dots, labels underneath (My Applications 5-stage tracker).
+ */
+export function Stepper({ steps, variant = 'inline', className }: { steps: Step[]; variant?: 'inline' | 'tracker'; className?: string }) {
+  const tracker = variant === 'tracker';
+  return (
+    <ol className={cn('flex w-full items-start', className)}>
+      {steps.map((s, i) => {
+        const last = i === steps.length - 1;
+        const lineDone = s.status === 'done';
+        return (
+          <li key={i} className={cn('flex items-center', !last && 'flex-1')} aria-current={s.status === 'current' ? 'step' : undefined}>
+            <div className={cn('flex items-center gap-3', tracker && 'w-20 flex-col gap-2 text-center')}>
+              <Dot index={i} status={s.status} small={tracker} />
+              <span
+                className={cn(
+                  'text-sm font-semibold',
+                  tracker && 'text-xs',
+                  s.status === 'upcoming' ? 'text-ink-muted' : s.status === 'failed' ? 'text-danger' : tracker ? 'text-brand-600' : 'text-ink',
+                  !tracker && 'hidden sm:inline',
+                )}
+              >
+                {s.label}
+                <span className="sr-only"> ({statusText[s.status]})</span>
+              </span>
+            </div>
+            {!last && (
+              <span
+                className={cn('mx-3 h-0.5 flex-1 rounded-full', tracker && 'mt-3.5 self-start', lineDone ? 'bg-brand-600' : 'bg-line')}
+                aria-hidden
+              />
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+/** Setup Profile: vertical list with title + description and connecting line. */
+export function VerticalStepper({ steps, className }: { steps: Step[]; className?: string }) {
+  return (
+    <ol className={cn('flex flex-col', className)}>
+      {steps.map((s, i) => {
+        const last = i === steps.length - 1;
+        return (
+          <li key={i} className="flex gap-4" aria-current={s.status === 'current' ? 'step' : undefined}>
+            <div className="flex flex-col items-center">
+              <Dot index={i} status={s.status} />
+              {!last && <span className={cn('my-1 w-0.5 flex-1', s.status === 'done' ? 'bg-brand-600' : 'bg-line')} aria-hidden />}
+            </div>
+            <div className={cn('pt-1.5', !last && 'pb-6')}>
+              <p className="font-semibold text-ink">
+                {s.label}
+                <span className="sr-only"> ({statusText[s.status]})</span>
+              </p>
+              {s.description && <p className="text-sm text-ink-muted">{s.description}</p>}
+            </div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}

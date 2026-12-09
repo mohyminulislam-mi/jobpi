@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, ArrowLeft, Loader2 } from "lucide-react";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { PageHeader } from "@/components/legacy/ui/PageHeader";
 import BlogPostForm from "@/components/blogs/BlogPostForm";
 import { getBlog } from "@/lib/api/blogs";
 
