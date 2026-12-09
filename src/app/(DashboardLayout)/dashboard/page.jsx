@@ -1,7 +1,7 @@
-import React from "react";
+import OverviewAdmin from "@/components/dashboard/OverviewAdmin";
 
-const page = () => {
-  return <div>Hello Mastermind</div>;
-};
+export const metadata = { title: "Overview · Admin" };
 
-export default page;
+export default function DashboardPage() {
+  return <OverviewAdmin />;
+}

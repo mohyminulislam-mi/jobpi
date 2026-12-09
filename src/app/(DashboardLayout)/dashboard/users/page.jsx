@@ -28,7 +28,7 @@ import DetailModal from "@/components/mainLayout/user-management/DetailModal";
 import DeleteModal from "@/components/mainLayout/user-management/DeleteModal";
 
 const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-orange-400 focus:ring-4 focus:ring-orange-100 disabled:cursor-not-allowed disabled:bg-slate-50";
+  "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-400 focus:ring-4 focus:ring-brand-100 disabled:cursor-not-allowed disabled:bg-slate-50";
 
 function initials(name = "") {
   return (
@@ -70,7 +70,7 @@ function Avatar({ user, size = "md" }) {
     />
   ) : (
     <div
-      className={`${dimensions} flex shrink-0 items-center justify-center rounded-full bg-orange-100 font-semibold text-orange-700 ring-1 ring-orange-200`}
+      className={`${dimensions} flex shrink-0 items-center justify-center rounded-full bg-brand-100 font-semibold text-brand-700 ring-1 ring-brand-200`}
       aria-label={`${user?.name || "User"} initials`}
     >
       {initials(user?.name)}
@@ -234,7 +234,7 @@ export default function UserManagementPage() {
             <div className="mb-2 flex items-center gap-2 text-xs font-medium text-slate-500">
               <span>Dashboard</span>
               <span>/</span>
-              <span className="text-orange-700">User Management</span>
+              <span className="text-brand-700">User Management</span>
             </div>
             <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
               User management
@@ -245,7 +245,7 @@ export default function UserManagementPage() {
           </div>
           <button
             onClick={() => setModal({ mode: "create", user: null })}
-            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-orange-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-orange-700 focus:outline-none focus:ring-4 focus:ring-orange-200"
+            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-200"
           >
             <UserRoundPlus className="h-4 w-4" /> Add new user
           </button>
@@ -281,7 +281,7 @@ export default function UserManagementPage() {
               <span className="text-sm font-medium text-slate-500">
                 Total users
               </span>
-              <span className="rounded-xl bg-orange-50 p-2.5 text-orange-700">
+              <span className="rounded-xl bg-brand-50 p-2.5 text-brand-700">
                 <Users className="h-5 w-5" />
               </span>
             </div>
@@ -424,7 +424,7 @@ export default function UserManagementPage() {
                       colSpan={6}
                       className="px-5 py-16 text-center text-sm text-slate-500"
                     >
-                      <LoaderCircle className="mx-auto mb-3 h-6 w-6 animate-spin text-orange-600" />
+                      <LoaderCircle className="mx-auto mb-3 h-6 w-6 animate-spin text-brand-600" />
                       Loading users...
                     </td>
                   </tr>
@@ -446,7 +446,7 @@ export default function UserManagementPage() {
                   filteredUsers.map((user) => (
                     <tr
                       key={user.id}
-                      className="transition hover:bg-orange-50/30"
+                      className="transition hover:bg-brand-50/30"
                     >
                       <td className="px-5 py-4">
                         <div className="flex items-center gap-3">
@@ -505,7 +505,7 @@ export default function UserManagementPage() {
                             title="Edit user"
                             aria-label={`Edit ${user.name}`}
                             onClick={() => openEdit(user)}
-                            className="cursor-pointer rounded-lg p-2 text-slate-500 hover:bg-orange-50 hover:text-orange-700"
+                            className="cursor-pointer rounded-lg p-2 text-slate-500 hover:bg-brand-50 hover:text-brand-700"
                           >
                             <Pencil className="h-4 w-4" />
                           </button>
@@ -546,7 +546,7 @@ export default function UserManagementPage() {
               Showing {filteredUsers.length} of {users.length} users
             </span>
             <span className="inline-flex items-center gap-1">
-              <ShieldCheck className="h-3.5 w-3.5 text-orange-600" /> Admin-only
+              <ShieldCheck className="h-3.5 w-3.5 text-brand-600" /> Admin-only
               user management
             </span>
           </div>

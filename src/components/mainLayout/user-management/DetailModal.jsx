@@ -42,7 +42,7 @@ function Avatar({ user, size = "md" }) {
 
   return (
     <div
-      className={`${dimensions} flex shrink-0 items-center justify-center rounded-full bg-orange-100 font-semibold text-orange-700`}
+      className={`${dimensions} flex shrink-0 items-center justify-center rounded-full bg-brand-100 font-semibold text-brand-700`}
     >
       {initials || "U"}
     </div>
@@ -122,7 +122,7 @@ export default function DetailModal({ user, onClose, onEdit }) {
           <button
             type="button"
             onClick={() => onEdit(user)}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-orange-700"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
           >
             <Pencil className="h-4 w-4" />
             Edit user

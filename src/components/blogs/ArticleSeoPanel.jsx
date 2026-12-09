@@ -178,7 +178,7 @@ export default function ArticleSeoPanel({ values, onChange, hasCoverImage }) {
               type="button"
               onClick={addFaq}
               disabled={values.faqs.length >= MAX_FAQS}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-orange-600 transition hover:bg-orange-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-brand-600 transition hover:bg-brand-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Plus className="h-4 w-4" />
               Add FAQ

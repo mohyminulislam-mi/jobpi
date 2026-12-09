@@ -258,7 +258,7 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
               <button
                 type="button"
                 onClick={generateSlug}
-                className="mb-1.5 cursor-pointer text-xs font-medium text-orange-600 hover:text-orange-700"
+                className="mb-1.5 cursor-pointer text-xs font-medium text-brand-600 hover:text-brand-700"
               >
                 Generate from title
               </button>
@@ -339,7 +339,7 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
             <button
               type="submit"
               disabled={Boolean(saving)}
-              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-orange-700 focus:outline-none focus:ring-4 focus:ring-orange-200 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-200 disabled:cursor-not-allowed disabled:opacity-60"
             >
               {saving === "published" ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

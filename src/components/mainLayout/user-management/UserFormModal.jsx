@@ -13,11 +13,7 @@ import {
 } from "lucide-react";
 
 import Modal from "./Modal";
-import { getAccessToken, getRoles } from "../../../lib/api";
-
-const API_BASE = (
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
-).replace(/\/$/, "");
+import { apiRequest, getRoles } from "../../../lib/api";
 
 const EMPTY_FORM = {
   name: "",
@@ -48,7 +44,7 @@ function Field({ label, required, error, hint, children }) {
   return (
     <div className="min-w-0 space-y-1.5">
       <label className="block text-sm font-medium text-slate-700">
-        {label} {required && <span className="text-orange-600">*</span>}
+        {label} {required && <span className="text-brand-600">*</span>}
       </label>
       {children}
       {error ? (
@@ -64,7 +60,7 @@ function Field({ label, required, error, hint, children }) {
 }
 
 const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-orange-400 focus:ring-4 focus:ring-orange-100 disabled:cursor-not-allowed disabled:bg-slate-50";
+  "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-400 focus:ring-4 focus:ring-brand-100 disabled:cursor-not-allowed disabled:bg-slate-50";
 
 export default function UserFormModal({
   mode,
@@ -212,28 +208,13 @@ export default function UserFormModal({
       let imageUrl = form.image?.trim() || "";
 
       if (selectedImage) {
-        const token = getAccessToken();
-
-        if (!token) {
-          throw new Error("Session expired. Please log in again.");
-        }
-
         const data = new FormData();
         data.append("image", selectedImage);
 
-        const response = await fetch(`${API_BASE}/images`, {
+        const result = await apiRequest("/images", {
           method: "POST",
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
           body: data,
         });
-
-        const result = await response.json();
-
-        if (!response.ok) {
-          throw new Error(result.message || "Image upload failed.");
-        }
 
         imageUrl = result.image?.imageUrl || result.imageUrl;
 
@@ -292,7 +273,7 @@ export default function UserFormModal({
 
           <div>
             <div className="mb-3 flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-100 text-orange-700">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-100 text-brand-700">
                 <UserRound className="h-4 w-4" />
               </span>
               <div>
@@ -320,7 +301,7 @@ export default function UserFormModal({
                   type="email"
                   value={form.email || ""}
                   onChange={(e) => setField("email", e.target.value)}
-                  placeholder="name@dailyamardesh.com"
+                  placeholder="name@jobpi.com.bd"
                   autoComplete="email"
                 />
               </Field>
@@ -373,8 +354,8 @@ export default function UserFormModal({
                       </div>
                     </div>
                   ) : (
-                    <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 px-6 py-8 transition hover:border-orange-400 hover:bg-orange-50/50">
-                      <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-orange-100 text-orange-600">
+                    <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 px-6 py-8 transition hover:border-brand-400 hover:bg-brand-50/50">
+                      <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-brand-100 text-brand-600">
                         <Upload size={22} />
                       </span>
 
@@ -455,7 +436,7 @@ export default function UserFormModal({
 
           <div className="border-t border-slate-100 pt-5">
             <div className="mb-3 flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-100 text-orange-700">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-100 text-brand-700">
                 <ShieldCheck className="h-4 w-4" />
               </span>
               <div>
@@ -497,7 +478,7 @@ export default function UserFormModal({
                       : "Inactive — sign-in blocked"}
                   </span>
                   <span
-                    className={`relative h-6 w-11 rounded-full transition ${form.isActive ? "bg-orange-500" : "bg-slate-300"}`}
+                    className={`relative h-6 w-11 rounded-full transition ${form.isActive ? "bg-brand-500" : "bg-slate-300"}`}
                   >
                     <span
                       className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition ${form.isActive ? "left-[22px]" : "left-0.5"}`}
@@ -563,7 +544,7 @@ export default function UserFormModal({
                 <button
                   type="button"
                   onClick={() => setShowPassword((value) => !value)}
-                  className="absolute inset-y-0 right-3 cursor-pointer text-xs font-medium text-slate-500 hover:text-orange-700"
+                  className="absolute inset-y-0 right-3 cursor-pointer text-xs font-medium text-slate-500 hover:text-brand-700"
                 >
                   {showPassword ? "Hide" : "Show"}
                 </button>
@@ -583,7 +564,7 @@ export default function UserFormModal({
           <button
             type="submit"
             disabled={busy || isUploading}
-            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-orange-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {busy || isUploading ? (
               <LoaderCircle className="h-4 w-4 animate-spin" />

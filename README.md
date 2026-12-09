@@ -170,7 +170,7 @@ Backend alada repo: `../jobfy-server` (Express 5 + Mongoose 9 + MongoDB, Cloudin
 - Notun field ([types.ts](src/lib/types.ts) er `User` moto): `username` (unique), `nameBn`, `phoneVerified`, `dob`, `gender`, `division`, `twoFactor`, `status`. `phone` unique (sparse).
 - Notun public `POST /api/auth/register` — shudhu `student`/`employer` role nibe, `admin` kokhono na.
 - Login email **ba** mobile duita-i nibe (ekhon shudhu email).
-- Dashboard ekhon token `sessionStorage`-e rakhe ar `/dashboard-login` alada. Step 10-e eta-o same httpOnly cookie-te anbo, jate ek login pattern thake.
+- ~~Dashboard token `sessionStorage`-e~~ — Step 10-e dashboard-o same httpOnly cookie-te.
 
 **Step 9 ✅ Done (Login / Sign up + role).**
 - Server: `User.role` = `student | employer | admin | manager`; notun field `username`, `nameBn`, `phoneVerified`, `dob`, `gender`, `division`, `twoFactor`, `companyId` (avatar = purono `image`, banned = `isActive: false`). `phone` unique (shudhu khali na hole). `POST /api/auth/register` (shudhu student/employer; `role: admin` pathaleo student, 20/hour/IP limit). Login `login` (email ba mobile, `+880` / dash shoho) ba purono `email` field ney; site user-er token 7 din, Remember me 30 din; staff-er `JWT_EXPIRES_IN`. `GET /api/auth/me` puro nijer account dey. `GET /api/people/:idOrUsername` public card (contact info chara; staff / suspended 404). Dashboard Users list shudhu staff.
@@ -179,6 +179,18 @@ Backend alada repo: `../jobfy-server` (Express 5 + Mongoose 9 + MongoDB, Cloudin
 - Guard: [middleware.ts](src/middleware.ts) cookie na thakle `/login?next=…`; `(app)` layout token invalid hole `/login`. `/dashboard-login` student/employer-ke 403 dey.
 - Page: `/login` ar `/register` design 19 moto ([components/auth/](src/components/auth/)) — left panel stats server theke, Job Seeker / Employer toggle, `?role=employer`, `?next=` (shudhu same-site). Login thakle `/login` → `next` ba home. OTP, Google, Facebook, Forgot password button ase kintu "শীঘ্রই আসছে" (SMS gateway Step 24).
 - Mock data-r user id gulo fixed ObjectId (`65f…01` Rakib … `65f…08` admin), `npm run seed` demo student/employer Mongo-te banay (production-e na, admin kokhono na). Feed author / chat participant ekhon server `/people` theke.
+
+**Step 10 ✅ Done (Dashboard slice).**
+- Login: `/dashboard-login` ekhon site-er moto `jobpi_token` httpOnly cookie set kore (shudhu admin/manager). Browser-e ar token nai (`sessionStorage`-e shudhu `authUser`, UI-r permission check-er jonno). Logout = site logout (server-e revoke + cookie muche).
+- Dashboard API call: same-origin proxy [/api/dash/[...path]](src/app/api/dash/[...path]/route.ts) → `<API_URL>/<path>`, cookie theke `Authorization: Bearer`. Write (POST/PUT/PATCH/DELETE) shudhu same-origin `Origin` header thakle (CSRF), `..` path block. Password change-er notun token proxy-i cookie-te rakhe. [api.js](src/lib/api.js) `apiRequest`, [users.js](src/lib/api/users.js), image upload sob proxy diye. Dashboard-er client code-e ar `NEXT_PUBLIC_API_URL` lage na.
+- Guard: [middleware.ts](src/middleware.ts) cookie na thakle `/dashboard*` → `/dashboard-login`; [dashboard/layout.jsx](src/app/(DashboardLayout)/dashboard/layout.jsx) server-e `getSessionUser()` diye role admin/manager check kore. Page-gulo data API theke ane, tai server-er RBAC-i asol pahara.
+- Layout (design 30): [Sidebar](src/components/layout/Sidebar.jsx) dark forest, RBAC group → MAIN/CONTENT/MONETIZE/SYSTEM heading, red badge (`GET /api/admin/badges`, ekhon Jobs = pending + flagged). [Topbar](src/components/layout/Topbar.jsx): search (Jobs-e jay `?q=`), View Site, avatar menu (Profile, Logout). Purono page-gulor `orange-*` → `brand-*`; "Daily Amar Desh" branding muche dewa. Overview ekhon shudhu "Needs your action" (baki design 30 Step 22-e).
+- Jobs (6.2, design 31) [/dashboard/jobs](src/components/dashboard/JobsAdmin.tsx): tabs All / Live / Pending / Flagged / Expired / Rejected + count, search (title ba company), Technology (+ "None") ar Type filter, bulk bar (Approve / Feature / Delete), row action Approve+Reject / Renew (+30 din) / ⋯ (Feature, Reject/Take down, Delete, View on site), 20/page. Server: `GET /api/admin/jobs`, `POST /api/admin/jobs/bulk {ids, action}` ([adminJobController.js](../jobfy-server/controllers/adminJobController.js)) — `requirePermission("jobs", "view" | "edit")`, delete-e `"delete"`. Protita action shudhu thik status theke (jemon approve: pending/flagged/rejected).
+- Diploma-only rule: [utils/diplomaRule.js](../jobfy-server/utils/diplomaRule.js) — technology khali ba B.Sc/BBA/MBA/Bachelor… thakle issue. Job status-e notun `flagged` ar `rejected` (public-e dekhay na), `flagReason` (`select: false`). Admin list-e rule issue live dekhay. Job create route nai ekhono — Step 16-e employer job post korle rule chole `flagged` hobe. Add Job / Import CSV / Edit button-o Step 16-e (job form tokhon).
+- Site Settings (6.10, design 39) [/dashboard/settings](src/components/dashboard/SiteSettingsAdmin.tsx): Homepage builder — drag (ba ↑↓) diye order, Visible toggle, Edit → Hero (headline, highlight, Bangla sub, popular tags), Latest Jobs / Govt Circulars card count; "Stats numbers" (Home / login-er sonkha). Save-er por Home shathe shathe bodlay. Server: `GET|PUT /api/admin/site/settings` ([adminSiteController.js](../jobfy-server/controllers/adminSiteController.js)) — `requirePermission("settings", ...)`, protita section-er shudhu jana option rakhe, highlight headline-e na thakle 400. Branding (logo, favicon, color) site-e ekhono use hoy na, tai editor-e rakhini — Step 22.
+- `seedMenus.js`-e `jobs` ar `settings` ekhon `active: true` — **`npm run seed:menus` abar chalao**.
+- Muche dewa: `src/proxy.js` (Next 14-e kaj korto na), unused `SidebarNavigation.jsx`.
+- Note: server-er login rate limit IP dhore; login ekhon Next server diye jay, tai production-e Next-er IP-i dekhbe. Server-e `trust proxy` + `X-Forwarded-For` pathano Step 24-e.
 
 **Server-e notun model (Step 8 theke, je step-e lage):** `CandidateProfile`, `Company`, `CompanyReview`, `Job`, `GovtCircular`, `Internship`, `Application`, `SavedItem`, `Post`, `Report`, `Conversation`, `Message`, `Notification`, `Ad`, `Plan`, `SiteSettings`. Blog-er jonno server-er `Blogs` model-i use hobe (alada `BlogPost` model na). Index: `Job { status, technology, division, deadline }`, `slug` unique, `Application { userId, jobId }` unique.
 
@@ -268,7 +280,7 @@ Chart: halka library lagle `recharts`, na hole plain div bar (design-er chart si
 
 - Layout: [Sidebar](src/components/layout/Sidebar.jsx) / [Topbar](src/components/layout/Topbar.jsx) restyle (niche-r design). Sidebar menu server-er RBAC (`/api/rbac/sidebar`) theke ashe, tai notun page = server-e `seedMenus.js`-e menu entry + ei repo-te page file + server route-e `requirePermission(slug, action)`.
 - Already ase, rakhbo (shudhu restyle): Users, Roles, Menu management, Blogs (CKEditor `BlogEditor`), Activity, Profile, `/dashboard-login`.
-- Page restyle korar somoy `legacy/ui` → `components/ui`. Shob page shesh hole `src/components/legacy/` delete.
+- Page restyle korar somoy `legacy/ui` → `components/ui`. Shob page shesh hole `src/components/legacy/` delete. (Step 10-er notun page `components/ui` use kore; purono page-gulo ekhono `legacy/ui` — Step 22-e.)
 - Niche-r table-e route `/dashboard/*`.
 
 Design layout: dark forest sidebar (MAIN: Overview, Analytics · CONTENT: Jobs, Govt Circulars, Internships, Companies, Candidates, Blog & Pages, Social Feed · MONETIZE: Ads & Sponsors, Plans & Payments · SYSTEM: Notifications, Ask AI Settings, Site Settings, Admins & Roles), red count badge, top bar (search, View Site, notification, admin avatar).
@@ -287,7 +299,7 @@ Design layout: dark forest sidebar (MAIN: Overview, Analytics · CONTENT: Jobs, 
 | 6.9 | Plans & Payments | `/dashboard/payments` | [38](design/38%20Admin%20Plans%20and%20Payments.png) — month select + Export · 4 KPI (revenue, paying companies, ad revenue, unpaid) · Transactions table (invoice, customer, type Subscription/Advertising/Boost, amount, method chip bKash/Nagad/Bank, status Paid/Unpaid/Failed, date) · right: Employer plans (Free/Starter/Premium/Enterprise + company count + Edit, New plan), Payment gateways toggle (bKash, Nagad, SSLCommerz, Bank transfer) |
 | 6.10 | Site Settings | `/dashboard/settings` | [39](design/39%20Admin%20Site%20Settings.png) — Preview home / Save changes · left nav (Homepage builder, General & branding, Technologies, Locations, Polytechnic list, Menus & footer, SEO & sitemap, SMS & email, Ask AI, Admins & roles) · **Homepage builder**: drag diye section order, Visible/Hidden toggle, Edit/Slot · right: Hero section edit (headline, highlight words, Bangla sub, popular tags), Branding (color swatch, logo, favicon). Mane Home page (3.1) er section gulo DB config theke render hobe — Home banano-r somoy-i section gulo alada component + config array hisebe banao |
 
-**Protection:** `middleware.ts` e `/dashboard/*` → role `admin`/`manager` (page-level permission server RBAC dekhe), `/employer/*` → role `employer`, `(app)` routes → logged in. Na hole `/login?next=...`.
+**Protection:** `/dashboard/*` → role `admin`/`manager` (Step 10 ✅: middleware cookie check + dashboard layout role check) (page-level permission server RBAC dekhe), `/employer/*` → role `employer`, `(app)` routes → logged in. Na hole `/login?next=...`.
 
 ---
 
@@ -332,7 +344,7 @@ Real DB ar API protita step-e eksathe hobe (2.2, checklist 8 theke). Ei list-e s
        + seed.js + jobpi menu seed · ei repo-te src/lib/server.ts + db.ts → server
        (Home, Find Jobs, Job Details real Mongo data-e)
 [x] 9  Login / Sign up + role (server register, email/mobile login, httpOnly cookie)
-[ ] 10 Dashboard slice: layout restyle + cookie login + Jobs (6.2 approve/reject)
+[x] 10 Dashboard slice: layout restyle + cookie login + Jobs (6.2 approve/reject)
        + Site Settings Homepage builder (6.10)
 [ ] 11 Setup Profile (onboarding)
 [ ] 12 Job Apply
@@ -376,6 +388,7 @@ Duita terminal-e duita repo:
 npm install
 npm run dev          # http://localhost:5000
 npm run seed         # (Step 8-er por) demo data Mongo-te
+npm run seed:menus   # dashboard sidebar (notun page ele abar)
 npm run admin:create # prothom admin user
 
 # 2. frontend — ei repo

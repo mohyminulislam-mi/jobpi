@@ -8,8 +8,9 @@ export const AUTH_USER_UPDATED_EVENT = "auth:user-updated";
 // Logged-in user's details. Shows the cached login user first, then
 // refreshes from GET /auth/me (which also has image, designation, department).
 // Dispatch AUTH_USER_UPDATED_EVENT on window after a profile change to refresh.
-export function useCurrentUser() {
-  const [user, setUser] = useState(null);
+// initialUser: the user the server layout already loaded (no loading flash).
+export function useCurrentUser(initialUser = null) {
+  const [user, setUser] = useState(initialUser);
 
   useEffect(() => {
     let active = true;

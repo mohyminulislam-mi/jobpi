@@ -1,28 +1,12 @@
-import {
-  getAccessToken,
-  isAuthenticationError,
-  logoutAndRedirect,
-} from "../api";
+import { isAuthenticationError, logoutAndRedirect } from "../api";
 
-const API_BASE = (
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api"
-).replace(/\/$/, "");
-
-function getToken() {
-  return getAccessToken();
-}
+// Through the dashboard proxy, which adds the session cookie as the token.
+const API_BASE = "/api/dash";
 
 export async function usersApi(path = "", options = {}) {
-  const token = getToken();
-  if (!token) {
-    void logoutAndRedirect();
-    throw new Error("Session expired. Please sign in again.");
-  }
-
   const headers = {
     Accept: "application/json",
     ...(options.body ? { "Content-Type": "application/json" } : {}),
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...options.headers,
   };
 

@@ -243,13 +243,13 @@ export default function ProfilePage() {
         },
       });
 
-      if (!result.token || !Number.isFinite(result.expiresAt)) {
+      // The proxy put the new token in the session cookie; only the expiry comes back.
+      if (!Number.isFinite(result.expiresAt)) {
         throw new Error(
           "Password changed, but the session could not be refreshed. Please sign in again.",
         );
       }
 
-      sessionStorage.setItem("accessToken", result.token);
       startTokenExpiryTimer(result.expiresAt);
 
       setPassword({
@@ -273,14 +273,14 @@ export default function ProfilePage() {
   }
 
   const inputClass =
-    "w-full rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-800 outline-none transition focus:border-orange-500 focus:ring-2 focus:ring-orange-100";
+    "w-full rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-800 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100";
 
   const labelClass = "mb-1.5 block text-sm font-medium text-gray-700";
 
   if (loading) {
     return (
       <div className="flex min-h-[400px] items-center justify-center">
-        <Loader2 className="h-7 w-7 animate-spin text-orange-500" />
+        <Loader2 className="h-7 w-7 animate-spin text-brand-500" />
       </div>
     );
   }
@@ -331,12 +331,12 @@ export default function ProfilePage() {
                     className="h-24 w-24 rounded-full border-4 border-gray-100 object-cover"
                   />
                 ) : (
-                  <div className="flex h-24 w-24 items-center justify-center rounded-full bg-orange-50 text-orange-500">
+                  <div className="flex h-24 w-24 items-center justify-center rounded-full bg-brand-50 text-brand-500">
                     <UserRound size={40} />
                   </div>
                 )}
 
-                <label className="absolute bottom-0 right-0 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-orange-500 text-white">
+                <label className="absolute bottom-0 right-0 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-brand-500 text-white">
                   <Camera size={15} />
                   <input
                     type="file"
@@ -468,7 +468,7 @@ export default function ProfilePage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="flex cursor-pointer items-center gap-2 rounded-lg bg-orange-500 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex cursor-pointer items-center gap-2 rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {saving ? (
                   <Loader2 size={17} className="animate-spin" />
@@ -545,7 +545,7 @@ export default function ProfilePage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="flex cursor-pointer items-center gap-2 rounded-lg bg-orange-500 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex cursor-pointer items-center gap-2 rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {saving ? (
                   <Loader2 size={17} className="animate-spin" />

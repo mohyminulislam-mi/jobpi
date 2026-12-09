@@ -127,7 +127,7 @@ export default function AllBlogsPage() {
   const createButton = canCreate && (
     <Link
       href="/dashboard/blogs/post"
-      className="inline-flex items-center justify-center gap-2 rounded-xl bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-orange-700 focus:outline-none focus:ring-4 focus:ring-orange-200"
+      className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-200"
     >
       <Plus className="h-4 w-4" />
       Create Blog
@@ -172,7 +172,7 @@ export default function AllBlogsPage() {
             onClick={() => changeFilter(filter.value)}
             className={`cursor-pointer rounded-lg px-3.5 py-2 text-sm font-medium transition ${
               status === filter.value
-                ? "bg-orange-600 text-white"
+                ? "bg-brand-600 text-white"
                 : "bg-white text-slate-600 ring-1 ring-slate-200 hover:bg-slate-50"
             }`}
           >
@@ -183,7 +183,7 @@ export default function AllBlogsPage() {
 
       {loading && (
         <div className="flex min-h-100 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-500">
-          <Loader2 className="mr-2 h-5 w-5 animate-spin text-orange-500" />
+          <Loader2 className="mr-2 h-5 w-5 animate-spin text-brand-500" />
           Loading blogs...
         </div>
       )}
@@ -207,8 +207,8 @@ export default function AllBlogsPage() {
 
       {!loading && !error && blogs.length === 0 && (
         <div className="flex min-h-90 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-orange-50">
-            <FileText className="h-6 w-6 text-orange-500" />
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand-50">
+            <FileText className="h-6 w-6 text-brand-500" />
           </div>
           <h2 className="mt-4 text-lg font-semibold text-slate-900">
             No blogs found
@@ -255,7 +255,7 @@ export default function AllBlogsPage() {
 
                   <div className="flex flex-1 flex-col p-5">
                     {blog.category && (
-                      <span className="mb-2 text-xs font-semibold uppercase tracking-wider text-orange-600">
+                      <span className="mb-2 text-xs font-semibold uppercase tracking-wider text-brand-600">
                         {blog.category}
                       </span>
                     )}

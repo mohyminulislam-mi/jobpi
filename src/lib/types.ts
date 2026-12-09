@@ -27,7 +27,8 @@ export type Experience = 'fresher' | '1-2' | '3-5' | '5+';
 export type JobKind = 'private' | 'govt' | 'internship' | 'ngo';
 export type EmploymentType = 'full-time' | 'part-time' | 'contract' | 'shift' | 'internship';
 export type JobTag = 'urgent' | 'fresher' | 'featured' | 'remote';
-export type JobStatus = 'pending' | 'active' | 'paused' | 'closed';
+// flagged = broke the diploma-only rule; rejected = an admin said no. Neither is public.
+export type JobStatus = 'pending' | 'flagged' | 'active' | 'paused' | 'closed' | 'rejected';
 
 export interface ScreeningQuestion {
   id: ID;

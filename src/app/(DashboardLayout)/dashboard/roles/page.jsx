@@ -204,7 +204,7 @@ export default function RolesPage() {
 
         <button
           onClick={openCreateModal}
-          className="flex cursor-pointer items-center gap-2 rounded-lg bg-orange-500 px-4 py-2.5 text-white hover:bg-orange-600"
+          className="flex cursor-pointer items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-white hover:bg-brand-600"
         >
           <Plus size={18} />
           Create Role
@@ -322,7 +322,7 @@ export default function RolesPage() {
                     })
                   }
                   placeholder="e.g. HR Manager"
-                  className="w-full rounded-lg border px-3 py-2 outline-none focus:border-orange-500"
+                  className="w-full rounded-lg border px-3 py-2 outline-none focus:border-brand-500"
                 />
               </div>
 
@@ -341,7 +341,7 @@ export default function RolesPage() {
                   }
                   rows={2}
                   placeholder="Role description..."
-                  className="w-full rounded-lg border px-3 py-2 outline-none focus:border-orange-500"
+                  className="w-full rounded-lg border px-3 py-2 outline-none focus:border-brand-500"
                 />
               </div>
 
@@ -392,7 +392,7 @@ export default function RolesPage() {
                                   onChange={() =>
                                     togglePermission(menu._id, action.value)
                                   }
-                                  className="h-4 w-4 cursor-pointer accent-orange-500 disabled:cursor-not-allowed"
+                                  className="h-4 w-4 cursor-pointer accent-brand-500 disabled:cursor-not-allowed"
                                 />
                               </td>
                             );
@@ -419,7 +419,7 @@ export default function RolesPage() {
               <button
                 disabled={saving}
                 type="submit"
-                className="flex cursor-pointer items-center gap-2 rounded-lg bg-orange-500 px-5 py-2 text-white hover:bg-orange-600 disabled:opacity-60"
+                className="flex cursor-pointer items-center gap-2 rounded-lg bg-brand-500 px-5 py-2 text-white hover:bg-brand-600 disabled:opacity-60"
               >
                 {saving ? (
                   <Loader2 size={17} className="animate-spin" />

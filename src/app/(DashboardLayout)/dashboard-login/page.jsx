@@ -34,11 +34,11 @@ export default function LoginPage() {
         throw new Error(result.message || "Login failed. Try again.");
       }
 
-      if (!result.token || !result.user) {
+      if (!result.user) {
         throw new Error("Invalid login response");
       }
 
-      sessionStorage.setItem("accessToken", result.token);
+      // The token is in the httpOnly cookie; only the user (for the UI) is kept here.
       sessionStorage.setItem("authUser", JSON.stringify(result.user));
       startTokenExpiryTimer(result.expiresAt);
       router.replace("/dashboard");
@@ -51,17 +51,17 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4 py-10 text-white">
-      <div className="w-full max-w-md rounded-2xl border border-neutral-800 bg-neutral-900 p-7 shadow-2xl sm:p-9">
+    <main className="flex min-h-screen items-center justify-center bg-forest px-4 py-10 text-white">
+      <div className="w-full max-w-md rounded-2xl border border-forest-600 bg-forest-700 p-7 shadow-2xl sm:p-9">
         <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-500 text-white">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-600 text-lime">
             <LockKeyhole size={27} />
           </div>
 
           <h1 className="text-2xl font-bold">Welcome back</h1>
 
-          <p className="mt-2 text-sm text-neutral-400">
-            Sign in to access your dashboard
+          <p className="mt-2 text-sm text-white/60">
+            Sign in to the jobpi admin panel
           </p>
         </div>
 
@@ -71,8 +71,8 @@ export default function LoginPage() {
               Email address
             </label>
 
-            <div className="flex items-center gap-3 rounded-xl border border-neutral-700 bg-neutral-950 px-3 focus-within:border-orange-500">
-              <Mail size={18} className="text-neutral-400" />
+            <div className="flex items-center gap-3 rounded-xl border border-forest-600 bg-forest px-3 focus-within:border-brand-500">
+              <Mail size={18} className="text-white/60" />
 
               <input
                 id="email"
@@ -96,8 +96,8 @@ export default function LoginPage() {
               Password
             </label>
 
-            <div className="flex items-center gap-3 rounded-xl border border-neutral-700 bg-neutral-950 px-3 focus-within:border-orange-500">
-              <LockKeyhole size={18} className="text-neutral-400" />
+            <div className="flex items-center gap-3 rounded-xl border border-forest-600 bg-forest px-3 focus-within:border-brand-500">
+              <LockKeyhole size={18} className="text-white/60" />
 
               <input
                 id="password"
@@ -113,7 +113,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="cursor-pointer text-neutral-400 hover:text-white"
+                className="cursor-pointer text-white/60 hover:text-white"
                 aria-label={showPassword ? "Hide password" : "Show password"}
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
@@ -133,13 +133,13 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full cursor-pointer rounded-xl bg-orange-500 py-3 font-semibold text-white transition hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full cursor-pointer rounded-xl bg-brand-600 py-3 font-semibold text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading ? "Signing in..." : "Sign in"}
           </button>
         </form>
 
-        <p className="mt-7 text-center text-xs text-neutral-500">
+        <p className="mt-7 text-center text-xs text-white/50">
           Secure access for authorized users only.
         </p>
       </div>

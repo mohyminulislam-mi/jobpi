@@ -74,7 +74,7 @@ export default function CoverImageField({ imageUrl, onSelect, onRemove, onError 
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="flex aspect-video w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-200 text-slate-500 transition hover:border-orange-300 hover:bg-orange-50/50 hover:text-orange-600"
+          className="flex aspect-video w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-200 text-slate-500 transition hover:border-brand-300 hover:bg-brand-50/50 hover:text-brand-600"
         >
           <ImagePlus className="h-7 w-7" />
           <span className="text-sm font-medium">Upload cover image</span>

@@ -8,6 +8,9 @@ import 'server-only';
 
 const API_URL = (process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? '').replace(/\/+$/, '');
 
+/** jobfy-server base URL (…/api), '' when not configured. */
+export const API_BASE = API_URL;
+
 export class ApiError extends Error {
   constructor(
     message: string,

@@ -46,7 +46,7 @@ function MenuTree({ menus, onEdit, onDelete, onMove, movingId, depth = 0 }) {
       >
         <div className="flex min-w-0 items-center gap-3">
           {menu.type === "group" ? (
-            <Folder className="shrink-0 text-orange-500" size={19} />
+            <Folder className="shrink-0 text-brand-500" size={19} />
           ) : (
             <FileText className="shrink-0 text-gray-400" size={19} />
           )}
@@ -78,7 +78,7 @@ function MenuTree({ menus, onEdit, onDelete, onMove, movingId, depth = 0 }) {
               type="button"
               onClick={() => onMove(menu, "up")}
               disabled={index === 0 || Boolean(movingId)}
-              className="cursor-pointer rounded-l-lg p-2 text-gray-600 hover:bg-orange-50 hover:text-orange-600 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-gray-600 dark:text-gray-300"
+              className="cursor-pointer rounded-l-lg p-2 text-gray-600 hover:bg-brand-50 hover:text-brand-600 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-gray-600 dark:text-gray-300"
               title="Move up"
               aria-label={`Move ${menu.name} up`}
             >
@@ -91,7 +91,7 @@ function MenuTree({ menus, onEdit, onDelete, onMove, movingId, depth = 0 }) {
               type="button"
               onClick={() => onMove(menu, "down")}
               disabled={index === menus.length - 1 || Boolean(movingId)}
-              className="cursor-pointer rounded-r-lg p-2 text-gray-600 hover:bg-orange-50 hover:text-orange-600 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-gray-600 dark:text-gray-300"
+              className="cursor-pointer rounded-r-lg p-2 text-gray-600 hover:bg-brand-50 hover:text-brand-600 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-gray-600 dark:text-gray-300"
               title="Move down"
               aria-label={`Move ${menu.name} down`}
             >
@@ -381,7 +381,7 @@ export default function MenuManagementPage() {
               value={form.name}
               onChange={(e) => handleNameChange(e.target.value)}
               placeholder="e.g. inventory"
-              className="w-full rounded-lg border px-3 py-2 outline-none focus:border-orange-500 dark:border-gray-700 dark:bg-gray-800"
+              className="w-full rounded-lg border px-3 py-2 outline-none focus:border-brand-500 dark:border-gray-700 dark:bg-gray-800"
             />
           </div>
 
@@ -394,7 +394,7 @@ export default function MenuManagementPage() {
                 updateField("slug", generateSlug(e.target.value))
               }
               placeholder="inventory"
-              className="w-full rounded-lg border px-3 py-2 outline-none focus:border-orange-500 dark:border-gray-700 dark:bg-gray-800"
+              className="w-full rounded-lg border px-3 py-2 outline-none focus:border-brand-500 dark:border-gray-700 dark:bg-gray-800"
             />
           </div>
 
@@ -432,7 +432,7 @@ export default function MenuManagementPage() {
                 value={form.path}
                 onChange={(e) => updateField("path", e.target.value)}
                 placeholder="/dashboard/inventory"
-                className="w-full rounded-lg border px-3 py-2 outline-none focus:border-orange-500 dark:border-gray-700 dark:bg-gray-800"
+                className="w-full rounded-lg border px-3 py-2 outline-none focus:border-brand-500 dark:border-gray-700 dark:bg-gray-800"
               />
             </div>
           )}
@@ -488,7 +488,7 @@ export default function MenuManagementPage() {
                     type="checkbox"
                     checked={form.actions.includes(action.value)}
                     onChange={() => toggleAction(action.value)}
-                    className="accent-orange-500"
+                    className="accent-brand-500"
                   />
                   {action.label}
                 </label>
@@ -502,7 +502,7 @@ export default function MenuManagementPage() {
             type="checkbox"
             checked={form.isActive}
             onChange={(e) => updateField("isActive", e.target.checked)}
-            className="accent-orange-500"
+            className="accent-brand-500"
           />
           Active Menu
         </label>
@@ -511,7 +511,7 @@ export default function MenuManagementPage() {
           <button
             type="submit"
             disabled={saving}
-            className="flex cursor-pointer items-center gap-2 rounded-lg bg-orange-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex cursor-pointer items-center gap-2 rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Plus size={17} />
             {saving ? "Saving..." : editingId ? "Update Menu" : "Create Menu"}

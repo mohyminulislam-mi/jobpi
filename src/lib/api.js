@@ -1,12 +1,10 @@
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+// Dashboard API calls go through the same-origin proxy /api/dash/* (see
+// src/app/api/dash/[...path]/route.ts), which adds the httpOnly session cookie
+// as the Bearer token. The browser never holds the token.
+const API_BASE = "/api/dash";
 
-// Get access token
-export function getAccessToken() {
-  if (typeof window === "undefined") return null;
-  return window.sessionStorage.getItem("accessToken");
-}
-
-// Get logged-in user
+// Logged-in staff user cached at login (name, role, accessRole) for the UI's
+// permission checks. Not a credential: the server checks every request.
 export function getAuthUser() {
   if (typeof window === "undefined") return null;
 
@@ -22,8 +20,8 @@ export function getAuthUser() {
 export async function logoutAndRedirect() {
   if (typeof window === "undefined") return;
 
-  sessionStorage.removeItem("accessToken");
   sessionStorage.removeItem("authUser");
+  sessionStorage.removeItem("tokenExpiresAt");
 
   await fetch("/api/admin-auth/logout", {
     method: "POST",
@@ -39,17 +37,13 @@ export function isAuthenticationError(message = "") {
   );
 }
 
-// Main API request helper
-export async function apiRequest(
-  endpoint,
-  { token, headers = {}, ...options } = {},
-) {
-  if (!API_URL) {
-    throw new Error("NEXT_PUBLIC_API_URL is not configured");
-  }
-
-  const accessToken = token ?? getAccessToken();
-
+// Main API request helper. A plain-object body is sent as JSON.
+/**
+ * @param {string} endpoint  path after /api, e.g. "/admin/jobs?tab=pending"
+ * @param {Omit<RequestInit, "body"> & { body?: unknown }} [options]
+ * @returns {Promise<any>}
+ */
+export async function apiRequest(endpoint, { headers = {}, ...options } = {}) {
   const hasBody = options.body !== undefined && options.body !== null;
   const isFormData =
     typeof FormData !== "undefined" && options.body instanceof FormData;
@@ -59,7 +53,7 @@ export async function apiRequest(
       ? JSON.stringify(options.body)
       : options.body;
 
-  const response = await fetch(`${API_URL}${endpoint}`, {
+  const response = await fetch(`${API_BASE}${endpoint}`, {
     ...options,
     ...(hasBody ? { body } : {}),
     headers: {
@@ -67,7 +61,6 @@ export async function apiRequest(
         ? { "Content-Type": "application/json" }
         : {}),
       ...headers,
-      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
     },
     cache: "no-store",
   });
