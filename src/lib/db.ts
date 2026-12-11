@@ -3,6 +3,7 @@ import { randomUUID } from 'crypto';
 import { cache } from 'react';
 import * as seed from '@/data';
 import { matchProfile, type MatchResult } from './match';
+import { getSessionToken } from './auth';
 import { api, apiOrNull } from './server';
 import type {
   Ad,
@@ -17,21 +18,27 @@ import type {
   Conversation,
   Division,
   Experience,
+  ExperienceEntry,
   GovtCircular,
   ID,
   ISODate,
   Internship,
+  InternshipApplication,
   InternshipPerk,
   Job,
   JobKind,
   JobStatus,
   Message,
+  MyProfileState,
   Notification,
+  NotificationCategory,
+  NotificationSettings,
   Plan,
+  PlanId,
   Post,
   PublicUser,
   Report,
-  SavedItem,
+  Role,
   SiteSettings,
   Technology,
   User,
@@ -42,22 +49,17 @@ import type {
  * signature while its inside moves to jobfy-server (README 2.2).
  *
  * From jobfy-server (MongoDB): companies, jobs, govt circulars, internships,
- * site settings and stats (Step 8).
+ * site settings and stats (Step 8), candidate profiles (Step 11), applications
+ * (Step 12), saved jobs / circulars (Step 13).
  * Still in-memory mock from src/data (resets on restart): everything else,
  * until its step moves it. Mock records point at server records by the same
  * seed ids (j-1, c-abc...).
  */
 
 interface Store {
-  profiles: CandidateProfile[];
   companyReviews: CompanyReview[];
-  applications: Application[];
-  savedItems: SavedItem[];
   posts: Post[];
   reports: Report[];
-  conversations: Conversation[];
-  messages: Message[];
-  notifications: Notification[];
   ads: Ad[];
   plans: Plan[];
   blogPosts: BlogPost[];
@@ -66,15 +68,9 @@ interface Store {
 function createStore(): Store {
   // Deep copy so seed modules stay pristine.
   return structuredClone({
-    profiles: seed.profiles,
     companyReviews: seed.companyReviews,
-    applications: seed.applications,
-    savedItems: seed.savedItems,
     posts: seed.posts,
     reports: seed.reports,
-    conversations: seed.conversations,
-    messages: seed.messages,
-    notifications: seed.notifications,
     ads: seed.ads,
     plans: seed.plans,
     blogPosts: seed.blogPosts,
@@ -163,47 +159,20 @@ export const getUserById = cache(async (key: string): Promise<PublicUser | null>
 
 /* ------------------------------------------------------------ Profiles */
 
-export async function getProfile(userId: ID): Promise<CandidateProfile | null> {
-  return store.profiles.find((p) => p.userId === userId) ?? null;
-}
+/**
+ * A student's public diploma profile (no BTEB roll / registration no.), by
+ * id or username. Null for non-students and before onboarding. Lives in
+ * jobfy-server since Step 11; the viewer's own full profile comes from
+ * getMyProfile().
+ */
+export const getProfile = cache(async (key: string): Promise<CandidateProfile | null> =>
+  apiOrNull<CandidateProfile | null>(`/people/${encodeURIComponent(key)}/profile`),
+);
 
-export async function upsertProfile(
-  userId: ID,
-  patch: Partial<Omit<CandidateProfile, 'userId'>>,
-): Promise<CandidateProfile> {
-  const i = store.profiles.findIndex((p) => p.userId === userId);
-  if (i !== -1) {
-    store.profiles[i] = { ...store.profiles[i], ...patch, userId };
-    return store.profiles[i];
-  }
-  const fresh: CandidateProfile = {
-    userId,
-    btebRoll: '',
-    regNo: '',
-    btebVerified: false,
-    technology: 'civil',
-    institute: '',
-    session: '',
-    status: 'studying',
-    passingYear: new Date().getFullYear(),
-    cgpa: 0,
-    bscOngoing: false,
-    experience: [],
-    skills: [],
-    certificates: [],
-    education: [],
-    headline: '',
-    about: '',
-    openToWork: true,
-    links: {},
-    cvUrl: null,
-    preferences: { salaryMin: 0, salaryMax: 0, divisions: [] },
-    completeness: 0,
-    ...patch,
-  };
-  store.profiles.push(fresh);
-  return fresh;
-}
+/** The logged-in student's profile state. Cached per request. */
+export const getMyProfile = cache(async (token: string): Promise<MyProfileState> =>
+  api<MyProfileState>('/me/profile', { token }),
+);
 
 /* ----------------------------------------------------------- Companies */
 
@@ -256,9 +225,11 @@ export type JobResult = JobWithCompany & { match?: MatchResult };
 
 type ViewerProfile = (CandidateProfile & { dob?: string | null }) | null | undefined;
 
-/** Only what the server needs to sort by match. */
-const matchFields = (p: ViewerProfile) =>
-  p ? { technology: p.technology, cgpa: p.cgpa, passingYear: p.passingYear, skills: p.skills } : undefined;
+/**
+ * With a profile, the session token goes along: jobfy-server sorts by the
+ * logged-in student's own stored profile (Step 11), not one sent by the client.
+ */
+const viewerToken = (p: ViewerProfile) => (p ? getSessionToken() : null);
 
 /** Server filters out anything but active jobs; `status` is for the admin routes later. */
 const publicFilters = ({ status: _status, ...rest }: JobFilters) => rest;
@@ -273,7 +244,8 @@ export async function searchJobs(
 ): Promise<Page<JobResult>> {
   const page = await api<Page<JobWithCompany>>('/jobs/search', {
     method: 'POST',
-    body: { filters: publicFilters(filters), profile: matchFields(profile) },
+    body: { filters: publicFilters(filters) },
+    token: viewerToken(profile),
   });
   if (!profile) return page;
   return { ...page, items: page.items.map((j) => ({ ...j, match: matchProfile(profile, j) })) };
@@ -295,7 +267,8 @@ type ListingRow = { type: 'job'; id: ID; job: JobWithCompany } | { type: 'circul
 export async function searchListings(filters: JobFilters = {}, profile?: ViewerProfile): Promise<Page<Listing>> {
   const page = await api<Page<ListingRow>>('/listings/search', {
     method: 'POST',
-    body: { filters: publicFilters(filters), profile: matchFields(profile) },
+    body: { filters: publicFilters(filters) },
+    token: viewerToken(profile),
   });
   // The server sorts by the same score; the full Eligibility rows are built here.
   const items = page.items.map((l): Listing => {
@@ -339,19 +312,29 @@ export async function upcomingDeadlines(limit = 3): Promise<DeadlineEvent[]> {
 
 /* ------------------------------------------------------------ Saved items */
 
-export async function listSavedIds(userId: ID): Promise<ID[]> {
-  return store.savedItems.filter((s) => s.userId === userId).map((s) => s.targetId);
-}
+/**
+ * Ids of the logged-in user's saved jobs and circulars (bookmark state on
+ * lists). Empty when logged out; a failure never breaks the page. Toggling
+ * goes browser → /api/me/saved (proxy) → jobfy-server.
+ */
+export const listSavedIds = cache(async (): Promise<ID[]> => {
+  const token = getSessionToken();
+  if (!token) return [];
+  return api<ID[]>('/me/saved', { token }).catch((e) => {
+    console.error('listSavedIds failed:', (e as Error).message);
+    return [];
+  });
+});
 
-/** Bookmark on/off. Returns the new state. */
-export async function toggleSaved(userId: ID, targetType: SavedItem['targetType'], targetId: ID): Promise<boolean> {
-  const i = store.savedItems.findIndex((s) => s.userId === userId && s.targetId === targetId);
-  if (i !== -1) {
-    store.savedItems.splice(i, 1);
-    return false;
-  }
-  store.savedItems.push({ userId, targetType, targetId, createdAt: now() });
-  return true;
+export type SavedEntry = { targetId: ID; createdAt: ISODate } & (
+  | { targetType: 'job'; job: JobWithCompany }
+  | { targetType: 'internship'; internship: InternshipWithCompany }
+  | { targetType: 'circular'; circular: GovtCircular }
+);
+
+/** Saved jobs and circulars with their records, newest first (My Applications). */
+export async function listSavedItems(token: string): Promise<SavedEntry[]> {
+  return api<SavedEntry[]>('/me/saved/items', { token });
 }
 
 /** Any public job (active, paused or closed; never pending). Cached per request. */
@@ -377,8 +360,32 @@ export async function similarJobs(job: Job, limit = 3): Promise<JobWithCompany[]
 
 /* -------------------------------------------------------- Govt circulars */
 
-export async function listCirculars(filter: { stage?: CircularStage; technology?: Technology } = {}): Promise<GovtCircular[]> {
+/**
+ * One Govt Circular tab. An open circular past its deadline is listed under
+ * 'expired'. Order: open by deadline, admit / exam by exam date, result /
+ * expired newest first.
+ */
+export async function listCirculars(
+  filter: { stage?: CircularStage; technology?: Technology; limit?: number } = {},
+): Promise<GovtCircular[]> {
   return api<GovtCircular[]>('/circulars', { query: filter });
+}
+
+/** Tab counts (same stage rules as listCirculars). */
+export async function circularCounts(technology?: Technology): Promise<Record<CircularStage, number>> {
+  return api<Record<CircularStage, number>>('/circulars/counts', { query: { technology } });
+}
+
+export interface ExamTrackerItem {
+  stage: 'admit' | 'exam' | 'result';
+  title: string;
+  date: ISODate | null;
+  href: string;
+}
+
+/** "Exam Tracker" sidebar: next admit-card / exam dates, then the latest results. */
+export async function examTracker(limit = 4): Promise<ExamTrackerItem[]> {
+  return api<ExamTrackerItem[]>('/circulars/tracker', { query: { limit } });
 }
 
 export async function getCircularBySlug(slug: string): Promise<GovtCircular | null> {
@@ -389,74 +396,44 @@ export async function getCircularBySlug(slug: string): Promise<GovtCircular | nu
 
 export type InternshipWithCompany = Internship & { company: Company };
 
-export async function listInternships(
-  filter: { q?: string; technology?: Technology; division?: Division; paid?: boolean; perk?: InternshipPerk } = {},
-): Promise<InternshipWithCompany[]> {
-  return api<InternshipWithCompany[]>('/internships', { query: filter });
+export interface InternshipFilters {
+  q?: string;
+  technology?: Technology;
+  division?: Division;
+  paid?: boolean;
+  perk?: InternshipPerk;
+  page?: number;
+  limit?: number;
+}
+
+/** Open internships (deadline not passed), newest first, paged. */
+export async function listInternships(filter: InternshipFilters = {}): Promise<Page<InternshipWithCompany>> {
+  const r = await api<{ items: InternshipWithCompany[]; total: number; page: number; pageCount: number }>('/internships', {
+    query: { ...filter },
+  });
+  return { items: r.items, total: r.total, page: r.page, pageSize: filter.limit ?? 12, pageCount: r.pageCount };
+}
+
+export type InternshipApplicationWithInternship = InternshipApplication & { internship: InternshipWithCompany };
+
+/** The logged-in student's internship requests, newest first. */
+export async function listMyInternshipApplications(token: string): Promise<InternshipApplicationWithInternship[]> {
+  return api<InternshipApplicationWithInternship[]>('/me/internship-applications', { token });
 }
 
 /* --------------------------------------------------------- Applications */
 
 export type ApplicationWithJob = Application & { job: JobWithCompany };
 
-export async function listApplicationsByUser(userId: ID): Promise<ApplicationWithJob[]> {
-  const apps = store.applications.filter((a) => a.userId === userId).sort(byNewest);
-  const withJobs = await Promise.all(apps.map(async (a) => ({ ...a, job: await getJob(a.jobId) })));
-  // A job removed on the server drops out of the list.
-  return withJobs.filter((a): a is ApplicationWithJob => a.job != null);
+/** The logged-in student's applications, newest first (My Applications). */
+export async function listMyApplications(token: string): Promise<ApplicationWithJob[]> {
+  return api<ApplicationWithJob[]>('/me/applications', { token });
 }
 
-export async function listApplicationsByJob(jobId: ID): Promise<Application[]> {
-  return store.applications.filter((a) => a.jobId === jobId).sort(byNewest);
-}
-
-/** The user's application to this job, if any (Apply button → "Applied"). */
-export async function findApplication(userId: ID, jobId: ID): Promise<Application | null> {
-  return store.applications.find((a) => a.userId === userId && a.jobId === jobId) ?? null;
-}
-
-export async function getApplication(id: ID): Promise<Application | null> {
-  return store.applications.find((a) => a.id === id) ?? null;
-}
-
-export class DuplicateError extends Error {}
-
-export type NewApplication = Pick<Application, 'jobId' | 'userId'> &
-  Partial<Pick<Application, 'answers' | 'expectedSalary' | 'coverNote' | 'cvUrl'>>;
-
-/** Throws DuplicateError if the user already applied to this job. */
-export async function createApplication(data: NewApplication): Promise<Application> {
-  if (store.applications.some((a) => a.jobId === data.jobId && a.userId === data.userId)) {
-    throw new DuplicateError('Already applied to this job.');
-  }
-  const at = now();
-  const app: Application = {
-    answers: {},
-    expectedSalary: null,
-    coverNote: '',
-    cvUrl: null,
-    ...data,
-    id: newId('a'),
-    stage: 'applied',
-    history: [{ stage: 'applied', at }],
-    createdAt: at,
-  };
-  store.applications.push(app);
-  return app;
-}
-
-export async function setApplicationStage(
-  id: ID,
-  stage: ApplicationStage,
-  extra: { interviewAt?: string } = {},
-): Promise<Application | null> {
-  const app = store.applications.find((a) => a.id === id);
-  if (!app) return null;
-  app.stage = stage;
-  app.history.push({ stage, at: now() });
-  if (extra.interviewAt) app.interviewAt = extra.interviewAt;
-  return app;
-}
+/** The logged-in student's application to this job, if any (Apply button → "Applied"). */
+export const getMyApplication = cache(async (token: string, jobId: ID): Promise<Application | null> =>
+  apiOrNull<Application>(`/me/applications/job/${encodeURIComponent(jobId)}`, { token }),
+);
 
 /* ----------------------------------------------------------------- Feed */
 
@@ -546,85 +523,59 @@ export async function trendingHashtags() {
   return seed.trendingHashtags;
 }
 
-/* ------------------------------------------------------------- Messages */
+/* ------------------------------------------------- Messages (Step 17) */
 
-export type ConversationSummary = Conversation & {
-  participants: PublicUser[];
-  lastMessage: Message | null;
+export interface ChatPerson {
+  id: ID;
+  name: string;
+  avatar: string | null;
+  role: Role;
+  username: string | null;
+  /** "HR · ABC Builders Ltd." / "Diploma · Civil". */
+  subtitle: string;
+}
+
+export interface ConversationSummary {
+  id: ID;
+  kind: Conversation['kind'];
+  title: string;
+  participants: ChatPerson[];
+  job: { id: ID; slug: string; title: string; status: JobStatus } | null;
+  company: Pick<Company, 'id' | 'slug' | 'name' | 'initials' | 'color' | 'industry' | 'division' | 'rating'> | null;
+  application: { id: ID; stage: ApplicationStage; interviewAt: ISODate | null; history: Application['history'] } | null;
+  lastMessage: { text: string; senderId: ID | null; kind: Message['kind']; at: ISODate } | null;
   unread: number;
-};
-
-export async function listConversations(userId: ID): Promise<ConversationSummary[]> {
-  const convs = store.conversations
-    .filter((c) => c.participantIds.includes(userId))
-    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-  return Promise.all(
-    convs.map(async (c) => {
-      const msgs = store.messages.filter((m) => m.conversationId === c.id);
-      const participants = await Promise.all(c.participantIds.map((id) => getUserById(id)));
-      return {
-        ...c,
-        participants: participants.filter(present),
-        lastMessage: msgs.sort(byNewest)[0] ?? null,
-        unread: msgs.filter((m) => !m.readBy.includes(userId)).length,
-      };
-    }),
-  );
+  updatedAt: ISODate;
 }
 
-export async function getConversation(id: ID): Promise<Conversation | null> {
-  return store.conversations.find((c) => c.id === id) ?? null;
+export interface ConversationThread {
+  conversation: ConversationSummary;
+  messages: Message[];
+  hasMore: boolean;
 }
 
-/** Oldest first, for the chat view. */
-export async function listMessages(conversationId: ID): Promise<Message[]> {
-  return store.messages
-    .filter((m) => m.conversationId === conversationId)
-    .sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+export async function listConversations(token: string): Promise<ConversationSummary[]> {
+  return api<ConversationSummary[]>('/me/conversations', { token });
 }
 
-export async function sendMessage(
-  data: Pick<Message, 'conversationId' | 'senderId' | 'text'> & Partial<Pick<Message, 'kind' | 'file' | 'invite' | 'jobId'>>,
-): Promise<Message> {
-  const msg: Message = { kind: 'text', ...data, id: newId('m'), readBy: [data.senderId], createdAt: now() };
-  store.messages.push(msg);
-  const conv = store.conversations.find((c) => c.id === data.conversationId);
-  if (conv) conv.updatedAt = msg.createdAt;
-  return msg;
+export async function getConversationThread(token: string, id: ID): Promise<ConversationThread | null> {
+  return apiOrNull<ConversationThread>(`/me/conversations/${encodeURIComponent(id)}`, { token });
 }
 
-export async function markConversationRead(conversationId: ID, userId: ID): Promise<void> {
-  for (const m of store.messages) {
-    if (m.conversationId === conversationId && !m.readBy.includes(userId)) m.readBy.push(userId);
-  }
+/* -------------------------------------------- Notifications (Step 17) */
+
+export interface NotificationPage {
+  items: Notification[];
+  hasMore: boolean;
+  unread: Record<NotificationCategory | 'all', number>;
 }
 
-/* -------------------------------------------------------- Notifications */
-
-export async function listNotifications(userId: ID): Promise<Notification[]> {
-  return store.notifications.filter((n) => n.userId === userId).sort(byNewest);
+export async function listNotifications(token: string, category?: NotificationCategory): Promise<NotificationPage> {
+  return api<NotificationPage>('/me/notifications', { token, query: { category } });
 }
 
-export async function createNotification(data: Omit<Notification, 'id' | 'read' | 'createdAt'>): Promise<Notification> {
-  const n: Notification = { ...data, id: newId('n'), read: false, createdAt: now() };
-  store.notifications.push(n);
-  return n;
-}
-
-/** Mark some (ids) or all of a user's notifications read. */
-export async function markNotificationsRead(userId: ID, ids?: ID[]): Promise<void> {
-  for (const n of store.notifications) {
-    if (n.userId === userId && (!ids || ids.includes(n.id))) n.read = true;
-  }
-}
-
-/** Navbar badges (`/api/me/counts`). */
-export async function unreadCounts(userId: ID): Promise<{ messages: number; notifications: number }> {
-  const myConvs = new Set(store.conversations.filter((c) => c.participantIds.includes(userId)).map((c) => c.id));
-  return {
-    messages: store.messages.filter((m) => myConvs.has(m.conversationId) && !m.readBy.includes(userId)).length,
-    notifications: store.notifications.filter((n) => n.userId === userId && !n.read).length,
-  };
+export async function getNotificationSettings(token: string): Promise<NotificationSettings> {
+  return api<NotificationSettings>('/me/notification-settings', { token });
 }
 
 /* ------------------------------------------------------------------ Ads */
@@ -691,4 +642,88 @@ export interface SiteStats {
 
 export async function getSiteStats(): Promise<SiteStats> {
   return api<SiteStats>('/site/stats');
+}
+
+/* ------------------------------------------------------- Employer area */
+
+/** Per-job counts on the employer tables (README 5). */
+export interface JobCounts {
+  applied: number;
+  new: number;
+  shortlisted: number;
+  interview: number;
+  hired: number;
+}
+
+/** An employer's own job: any status, with counts and the diploma-rule reason when flagged. */
+export type EmployerJob = Job & { counts: JobCounts; flagReason: string };
+
+export interface EmployerOverview {
+  days: number;
+  kpis: { activeJobs: number; applicants: number; shortlisted: number; interviewsThisWeek: number };
+  monthly: { year: number; counts: number[]; current: number };
+  byTechnology: { key: Technology | 'others'; count: number }[];
+  plan: { id: PlanId; expiresAt: ISODate | null; activeJobs: number | null; used: number; left: number | null };
+  jobs: EmployerJob[];
+}
+
+export async function employerOverview(token: string, days = 30): Promise<EmployerOverview> {
+  return api<EmployerOverview>('/employer/overview', { token, query: { days } });
+}
+
+export async function listEmployerJobs(token: string): Promise<EmployerJob[]> {
+  return api<EmployerJob[]>('/employer/jobs', { token });
+}
+
+export async function getEmployerJob(token: string, id: ID): Promise<EmployerJob | null> {
+  return apiOrNull<EmployerJob>(`/employer/jobs/${encodeURIComponent(id)}`, { token });
+}
+
+/** Snapshot of the candidate when they applied (what the employer sees). */
+export interface ApplicantProfile {
+  name: string;
+  technology: Technology;
+  institute?: string;
+  status?: 'studying' | 'passed';
+  passingYear?: number;
+  semester?: number;
+  cgpa?: number;
+  btebVerified?: boolean;
+  skills?: string[];
+  experience?: ExperienceEntry[];
+  headline?: string;
+}
+
+export interface ApplicantUser {
+  name: string;
+  username: string | null;
+  avatar: string | null;
+  phone: string;
+  email: string;
+}
+
+export type Applicant = Application & { profile: ApplicantProfile | null; user: ApplicantUser | null };
+
+export interface JobApplicants {
+  job: { id: ID; slug: string; title: string; status: JobStatus; screeningQuestions: Job['screeningQuestions'] };
+  applicants: Applicant[];
+}
+
+export async function listJobApplicants(token: string, jobId: ID): Promise<JobApplicants | null> {
+  return apiOrNull<JobApplicants>(`/employer/jobs/${encodeURIComponent(jobId)}/applicants`, { token });
+}
+
+export type EmployerInternship = Internship & { requests: Partial<Record<InternshipApplication['stage'], number>> };
+
+export async function listEmployerInternships(token: string): Promise<EmployerInternship[]> {
+  return api<EmployerInternship[]>('/employer/internships', { token });
+}
+
+export type InternshipRequest = InternshipApplication & { profile: ApplicantProfile | null; user: ApplicantUser | null };
+
+export async function listInternshipRequests(
+  token: string,
+  internshipId: ID,
+): Promise<{ internship: Internship; requests: InternshipRequest[] } | null> {
+  return apiOrNull(`/employer/internships/${encodeURIComponent(internshipId)}/requests`, { token });
 }

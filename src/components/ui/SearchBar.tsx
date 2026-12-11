@@ -8,8 +8,10 @@ interface SearchBarProps {
   technologyOptions: { value: string; label: string }[];
   technologyPlaceholder?: string;
   locationPlaceholder?: string;
+  /** Location as a select (`div` param, e.g. divisions on Internship) instead of free text. */
+  locationOptions?: { value: string; label: string }[];
   /** Pre-filled values, e.g. from the current URL. */
-  defaults?: { q?: string; tech?: string; location?: string };
+  defaults?: { q?: string; tech?: string; location?: string; div?: string };
   /** Other URL params to keep on submit (e.g. Find Jobs sidebar filters). */
   hidden?: Record<string, string>;
   className?: string;
@@ -25,6 +27,7 @@ export function SearchBar({
   technologyOptions,
   technologyPlaceholder = 'Technology',
   locationPlaceholder = 'Location',
+  locationOptions,
   defaults = {},
   hidden = {},
   className,
@@ -69,15 +72,29 @@ export function SearchBar({
         </select>
         <ChevronDown className="pointer-events-none absolute right-4 h-4 w-4 text-ink-subtle" aria-hidden />
       </label>
-      <label className={cn(cell, 'md:flex-1')}>
+      <label className={cn(cell, 'md:flex-1', locationOptions && 'relative md:min-w-[170px]')}>
         <MapPin className="h-4 w-4 shrink-0 text-ink-subtle" aria-hidden />
         <span className="sr-only">Location</span>
-        <input
-          name="location"
-          defaultValue={defaults.location}
-          placeholder={locationPlaceholder}
-          className="w-full bg-transparent placeholder:text-ink-subtle focus:outline-none"
-        />
+        {locationOptions ? (
+          <>
+            <select name="div" defaultValue={defaults.div ?? ''} className="w-full appearance-none bg-transparent pr-6 focus:outline-none">
+              <option value="">{locationPlaceholder}</option>
+              {locationOptions.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-4 h-4 w-4 text-ink-subtle" aria-hidden />
+          </>
+        ) : (
+          <input
+            name="location"
+            defaultValue={defaults.location}
+            placeholder={locationPlaceholder}
+            className="w-full bg-transparent placeholder:text-ink-subtle focus:outline-none"
+          />
+        )}
       </label>
       <button
         type="submit"

@@ -46,7 +46,7 @@ export default async function FindJobsPage({ searchParams }: { searchParams: Sea
   const [results, facets, savedIds, deadlines, adJ01, adJ02] = await Promise.all([
     searchListings({ ...filters, sort }, profile && { ...profile, dob }),
     jobFacets(filters),
-    viewer ? listSavedIds(viewer.user.id) : Promise.resolve([] as string[]),
+    listSavedIds(),
     upcomingDeadlines(3),
     getActiveAd('J-01', adCtx),
     getActiveAd('J-02', adCtx),

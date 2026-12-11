@@ -37,10 +37,9 @@ import {
 import { cn } from '@/lib/cn';
 import { DIVISION_LABEL, EMPLOYMENT_TYPE_LABEL, TECHNOLOGY_BY_KEY, technologyLabel } from '@/lib/constants';
 import {
-  findApplication,
+  getMyApplication,
   getActiveAd,
   getJobBySlug,
-  listApplicationsByJob,
   listSavedIds,
   recordJobView,
   similarJobs,
@@ -48,6 +47,7 @@ import {
 } from '@/lib/db';
 import { daysLeft, deadlineLabel, formatDate, formatSalaryRange } from '@/lib/format';
 import { matchProfile } from '@/lib/match';
+import { getSessionToken } from '@/lib/auth';
 import { getViewer } from '@/lib/session';
 import type { Ad, Experience } from '@/lib/types';
 
@@ -129,11 +129,11 @@ export default async function JobDetailsPage({ params }: Props) {
   const now = new Date();
   const viewer = await getViewer();
   const role = viewer?.user.role ?? null;
-  const [applications, similar, savedIds, application, ad] = await Promise.all([
-    listApplicationsByJob(job.id),
+  const token = viewer?.user.role === 'student' ? getSessionToken() : null;
+  const [similar, savedIds, application, ad] = await Promise.all([
     similarJobs(job, 3),
-    viewer ? listSavedIds(viewer.user.id) : Promise.resolve([] as string[]),
-    viewer ? findApplication(viewer.user.id, job.id) : Promise.resolve(null),
+    listSavedIds(),
+    token ? getMyApplication(token, job.id) : Promise.resolve(null),
     getActiveAd('D-01', { technology: job.technology[0], division: job.division }),
   ]);
   const match = viewer?.profile ? matchProfile({ ...viewer.profile, dob: viewer.user.dob }, job, now) : null;
@@ -159,7 +159,7 @@ export default async function JobDetailsPage({ params }: Props) {
     { icon: Clock, text: EMPLOYMENT_TYPE_LABEL[job.employmentType] },
     { icon: Users, text: `${job.vacancies} ${job.vacancies === 1 ? 'vacancy' : 'vacancies'}` },
     { icon: Eye, text: `${job.views.toLocaleString('en-US')} views` },
-    { icon: FileText, text: `${applications.length} applied` },
+    { icon: FileText, text: `${job.applicants} applied` },
   ];
 
   const overview: { icon: LucideIcon; label: string; value: string }[] = [

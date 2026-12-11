@@ -9,6 +9,7 @@ import { cn } from '@/lib/cn';
 import type { NavUser } from '@/lib/session';
 import { Container } from './Container';
 import { Logo } from './Logo';
+import { useUnreadCounts } from './unreadCounts';
 
 const links = [
   { href: '/jobs', label: 'Find Jobs' },
@@ -20,7 +21,7 @@ const links = [
 
 interface NavbarProps {
   user: NavUser | null;
-  /** Unread counts; badge hidden when 0. Wired to /api/me/counts later. */
+  /** Unread counts; badge hidden when 0. Left out: live from /api/me/counts (students, employers). */
   messageCount?: number;
   notificationCount?: number;
 }
@@ -127,8 +128,11 @@ function UserMenu({ user }: { user: NavUser }) {
   );
 }
 
-export function Navbar({ user, messageCount = 0, notificationCount = 0 }: NavbarProps) {
+export function Navbar({ user, messageCount: messageProp, notificationCount: notificationProp }: NavbarProps) {
   const pathname = usePathname();
+  const live = useUnreadCounts(!!user && (user.role === 'student' || user.role === 'employer') && messageProp === undefined);
+  const messageCount = messageProp ?? live.messages;
+  const notificationCount = notificationProp ?? live.notifications;
   const [mobileOpen, setMobileOpen] = useState(false);
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
 

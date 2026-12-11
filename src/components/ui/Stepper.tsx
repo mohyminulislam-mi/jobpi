@@ -81,25 +81,52 @@ export function Stepper({ steps, variant = 'inline', className }: { steps: Step[
   );
 }
 
-/** Setup Profile: vertical list with title + description and connecting line. */
-export function VerticalStepper({ steps, className }: { steps: Step[]; className?: string }) {
+/**
+ * Setup Profile: vertical list with title + description and connecting line.
+ * With `onStepClick` each step's text is a button (jump to that step).
+ */
+export function VerticalStepper({
+  steps,
+  className,
+  onStepClick,
+}: {
+  steps: Step[];
+  className?: string;
+  onStepClick?: (index: number) => void;
+}) {
   return (
     <ol className={cn('flex flex-col', className)}>
       {steps.map((s, i) => {
         const last = i === steps.length - 1;
+        const text = (
+          <>
+            <p className="font-semibold text-ink">
+              {s.label}
+              <span className="sr-only"> ({statusText[s.status]})</span>
+            </p>
+            {s.description && <p className="text-sm text-ink-muted">{s.description}</p>}
+          </>
+        );
         return (
           <li key={i} className="flex gap-4" aria-current={s.status === 'current' ? 'step' : undefined}>
             <div className="flex flex-col items-center">
               <Dot index={i} status={s.status} />
               {!last && <span className={cn('my-1 w-0.5 flex-1', s.status === 'done' ? 'bg-brand-600' : 'bg-line')} aria-hidden />}
             </div>
-            <div className={cn('pt-1.5', !last && 'pb-6')}>
-              <p className="font-semibold text-ink">
-                {s.label}
-                <span className="sr-only"> ({statusText[s.status]})</span>
-              </p>
-              {s.description && <p className="text-sm text-ink-muted">{s.description}</p>}
-            </div>
+            {onStepClick ? (
+              <button
+                type="button"
+                onClick={() => onStepClick(i)}
+                className={cn(
+                  '-mx-2 h-fit rounded-lg px-2 pt-1.5 text-left hover:bg-page focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400',
+                  !last && 'mb-6',
+                )}
+              >
+                {text}
+              </button>
+            ) : (
+              <div className={cn('pt-1.5', !last && 'pb-6')}>{text}</div>
+            )}
           </li>
         );
       })}

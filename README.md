@@ -18,11 +18,11 @@ Bangladesh-er diploma o polytechnic engineer-der jonno job platform. Design-er s
 | Admin dashboard UI | [src/app/(DashboardLayout)/](src/app/(DashboardLayout)/) | `jobfy-server` use kore (`NEXT_PUBLIC_API_URL`). **Eitai admin panel thakbe** — notun banabo na, ei UI edit kore design (30–39) moto korbo. Dekho [Section 6](#6-admin-panel--dashboard) |
 | Purono public pages | `src/app/jobs`, `feed`, `chat`, `profile`... | Design onujayi rewrite hobe |
 
-**Age fix korte hobe:**
-- [vercel.json](vercel.json) e `"/(.*)" → "/"` rewrite ase — eta SPA-r jonno, Next.js-e deploy korle sob route home page dekhabe. File ta delete koro.
-- Brand name `Jobfy` → `jobpi` ([src/app/layout.tsx](src/app/layout.tsx) metadata, Navbar, Footer).
+**Age fix korte hobe:** ✅ Done.
+- ~~`vercel.json`-e SPA rewrite~~ — file delete kora hoyeche.
+- ~~Brand name `Jobfy` → `jobpi`~~
 - ~~`JWT_SECRET` frontend `.env`-e~~ — Step 9-e auth server-e, frontend-e ar lage na.
-- [.env](.env)-e `NEXT_PUBLIC_API_URL=http://localhost:3000/api` — eta Next nijer port. Server `5000`-e chole, tai `http://localhost:5000/api` hobe.
+- ~~[.env](.env)-e API port 3000~~ — ekhon `http://localhost:5000/api`.
 
 ---
 
@@ -192,13 +192,74 @@ Backend alada repo: `../jobfy-server` (Express 5 + Mongoose 9 + MongoDB, Cloudin
 - Muche dewa: `src/proxy.js` (Next 14-e kaj korto na), unused `SidebarNavigation.jsx`.
 - Note: server-er login rate limit IP dhore; login ekhon Next server diye jay, tai production-e Next-er IP-i dekhbe. Server-e `trust proxy` + `X-Forwarded-For` pathano Step 24-e.
 
+**Step 11 ✅ Done (Setup Profile).**
+- Server: `CandidateProfile` model (`userId` unique, technology index). [profileController.js](../jobfy-server/controllers/profileController.js) — `GET|PUT /api/me/profile` (shudhu student; PUT `{ step: basic|diploma|experience|skills|preferences, ... }`, protita step-er field whitelist + validation; `basic` User-e lekhe, baki profile-e; diploma save-e profile toiri hoy, tar age experience/skills/preferences 409). `POST|DELETE /api/me/avatar` (400×400 WebP, Cloudinary `jobpi/avatars/<userId>` overwrite) ar `/api/me/cv` (PDF ≤ 2 MB, `%PDF-` check, raw `jobpi/cv/<userId>.pdf`). Roll / reg. bodlale `btebVerified = false`; `btebVerified` ar `completeness` client kokhono set korte pare na.
+- Completeness [utils/profileCompleteness.js](../jobfy-server/utils/profileCompleteness.js): name+mobile 10, photo 10, dob/gender/division 10, diploma 25 + CGPA 5 (studying hole CGPA lage na), experience 10, 3+ skill 10, CV 10, preferences 10. Response-e `steps` (kon step done) o ashe.
+- Public: `GET /api/people/:key/profile` (roll / reg. no. chara). Search (`/jobs/search`, `/listings/search`) `optionalAuthenticate` diye login student-er stored profile-e match sort kore.
+- Seed: `npm run seed` ekhon 4ta demo profile-o dhukay (Rakib, Tanvir, Nusrat, Mahfuz).
+- Frontend: [/onboarding](src/app/(app)/onboarding/page.tsx) design 16 — [components/onboarding/](src/components/onboarding/) 5 step, protita step alada save, `?step=` URL-e (na dile prothom baki step), left stepper click kore jump, mobile-e step chip. Sign-up-er por student ekhane ashe (`?next=` rakhe); sesh-e `next` ba `/jobs?sort=match`. Employer → `/`, staff → `/dashboard`.
+- Browser → server: shared proxy [lib/apiProxy.ts](src/lib/apiProxy.ts); `/api/dash/*` ar notun `/api/me/*` (same-origin check, multipart-o jay). [db.ts](src/lib/db.ts)-e mock profile muche `getProfile` (public) / `getMyProfile` (token) server theke. `PUT /api/users/[id]` muche (kew use korto na).
+- `next.config.mjs`-e `res.cloudinary.com` image allow.
+- Baki: BTEB auto-verify (Step 24), mobile OTP (Step 24), Edit Profile-e headline/about/education/certificate (Step 20).
+
+**Step 12 ✅ Done (Job Apply).**
+- Server: `Application` model (`{ userId, jobId }` unique) — answers, expected salary, cover note, `cv: { kind: auto|profile|upload, url, name }`, optional `document`, apply-r somoy-er profile snapshot (Auto CV + employer view), `matchScore`, stage + history. [applicationController.js](../jobfy-server/controllers/applicationController.js): `POST /api/me/applications` (multipart: `data` JSON + optional `cv` PDF ar `document` PDF/JPG/PNG, 2 MB; job active + deadline age + profile thakte hobe; answer job-er screening question onujayi check, unknown baad; file Cloudinary raw `jobpi/applications/<appId>-cv.pdf`, insert fail hole muche dey; duplicate 409), `GET /api/me/applications` (job + company shoho, Step 13-er jonno), `GET /api/me/applications/job/:jobId`.
+- Job-e notun `applicants` count (apply-e +1, seed recount kore) — Job Details-er "N applied" ekhon eta. Screening question type-e notun `choice` (`options`) ar `date`; j-1 (Site Supervisor) design 13-er 3ta question. Seed 8ta demo application dhukay.
+- Frontend: [/jobs/[slug]/apply](src/app/(app)/jobs/[slug]/apply/page.tsx) design 13 — [components/apply/](src/components/apply/) 4 step (Your Profile + eligibility rows → Documents: Auto CV / profile CV / notun upload + supporting document → Screening Questions + expected salary + cover note → Review & Submit, confirm checkbox). Right: job summary (salary, deadline, match %) + "Applying with" live. Submit-er por success screen, tracker, D-02 banner (ad seed nai, tai faka). Already applied / closed hole notice; profile na thakle `/onboarding?step=diploma&next=…`; employer/staff → job page.
+- Mock application store ar `/api/applications` route muche dewa; [db.ts](src/lib/db.ts) `listMyApplications` / `getMyApplication` (token).
+- "Write with Jobpi AI" ekhon **"Draft from my profile"** — profile theke template draft. Real Gemini Step 19-e.
+- Baki: `/applications` page Step 13-e ("Applied" button oikhane jay, ekhono 404). Employer-ke notification Step 17. `(app)/loading.tsx`-er jonno vul slug-e not-found page dekhay kintu status 200 (noindex page, tai rakhlam).
+
+**Step 13 ✅ Done (My Applications).**
+- Server: `SavedItem` model (`{ userId, targetType: job|circular, targetId }` unique). [savedController.js](../jobfy-server/controllers/savedController.js): `GET /api/me/saved` (id list), `GET /api/me/saved/items` (job + company ba circular shoho, newest first; take-down job baad), `POST /api/me/saved { targetType, targetId }` toggle → `{ saved }` (target na thakle 404). Saved route jekono login user use korte pare; `/me`-er baki route shudhu student. `DELETE /api/me/applications/:id` withdraw: shudhu applied/viewed/shortlisted/interview stage-e. Job-er `applicants` -1 hoy, ar ei application-er upload kora CV/document Cloudinary theke muche (profile CV na). Seed: Rakib-er 3 saved job + 3 circular (open / admit / exam).
+- Frontend: mock saved store ar `/api/saved` route muche dewa. [BookmarkButton](src/components/jobs/BookmarkButton.tsx) ekhon `/api/me/saved` (proxy) use kore. [db.ts](src/lib/db.ts)-e `listSavedIds()` (cookie theke token ney, fail hole `[]`) ar `listSavedItems(token)`.
+- Page: [/applications](src/app/(app)/applications/page.tsx) design 14 moto, component [components/applications/](src/components/applications/)-e. 5 StatCard (Total, Viewed, Shortlisted, Interviews lime, Saved Jobs). Tabs All / Active / Interview / Govt / Saved / Closed + count, search (title / company); tab ar `q` URL-e thake (`?tab=saved&q=abc`). ApplicationCard: status pill (Interview · 10 Dec, 11 AM / Shortlisted / Not selected / Offer received / Job closed), 5-step tracker (rejected hole porer step red ✕). **View** dekhay ki pathano hoyechilo (timeline, CV, document, answer, salary, cover note); **⋯** menu-te View job post ar Withdraw (confirm shoho). Closed = rejected ba job closed. Student na hole employer `/`-e ar staff `/dashboard`-e jay.
+- **Govt tab:** govt job official site-e apply hoy, tai ei tab-e **saved circular** track hoy. Tracker: Circular → Admit card → Exam → Result; pill "Apply by 5 Jan" / "Admit card out · Exam …"; open circular-e official Apply link. (`kind: govt` job-e application thakle seta-o ei tab-e ashe.)
+- Job Apply-er "Already applied" notice ekhon `/applications`-e jay.
+- Baki: circular link `/govt-circular/[slug]` Step 14-e. Interview invitation / Message HR Step 17-e.
+
+**Step 14 ✅ Done (Govt Circular).**
+- Server ([catalogController.js](../jobfy-server/controllers/catalogController.js)): `GET /api/circulars?stage=&technology=&limit=` — protita tab-er nijer order (open: deadline, admit/exam: exam date, result/expired: notun age). **Open circular-er deadline par hole expired dhora hoy** (admin stage na bodlaleo) — list, count, Find Jobs search sob jaygay. Notun `GET /api/circulars/counts?technology=` (tab count) ar `GET /api/circulars/tracker?limit=` (Exam Tracker: samner admit/exam date, tarpor latest result).
+- Page: [/govt-circular](src/app/(site)/govt-circular/page.tsx) design 12 — PageHero, G-01 banner, tabs Open / Admit Card / Exam Date / Result / Expired + count, Technology select (URL: `?stage=admit&tech=civil`, list dim hoy load-er somoy). [CircularCard](src/components/circulars/CircularCard.tsx): Govt + technology chip, Circular PDF (seed-er `#` link lukano), Remind, Prep with AI (`/ai?circular=`), right-e "5 days left" + deadline + apply window-er progress bar (lal ≤5 din, amber ≤14), Apply Guide; onno stage-e exam date / result / expired. Sidebar: Exam Tracker, Circular Alert (lime, `/notifications#settings` — Step 17), G-02.
+- **Remind = circular save** ([RemindButton](src/components/jobs/BookmarkButton.tsx), BookmarkButton-er sathe ek hook). Save kora circular My Applications-er Govt tab-e track hoy; reminder notification/SMS Step 17/24-e oi saved list theke jabe.
+- Detail [/govt-circular/[slug]](src/app/(site)/govt-circular/[slug]/page.tsx) (design nei, design 03-er moto): hero-te stage badge + Apply Online (official link, shudhu open) + PDF + Share; overview 6 tile, timeline tracker (Circular → Admit → Exam → Result) + date, Bangla Apply Guide (`#guide`), Prepare with AI band, same technology-r aro circular; right: countdown (deadline ba exam) + Remind (`#remind`, Home-er "Remind me" ekhane ashe), Eligibility (technology, deadline-er din boyos ≤ ageMax, studying hole ✕), G-02. Open thakle JobPosting JSON-LD; na-thaka slug → 404.
+- Ad seed (mock): G-01, G-02.
+
+**Step 15 ✅ Done (Internship).**
+- Server: `GET /api/internships` ekhon shudhu open (deadline par na), paging `?page=&limit=` → `{ items, total, page, pageCount }`; `q` company / title / area-te mele. Notun `InternshipApplication` model (`{ userId, internshipId }` unique; stage `applied → viewed → confirmed → completed`, ba `rejected`; profile snapshot; optional institute `letter`). [internshipApplicationController.js](../jobfy-server/controllers/internshipApplicationController.js): `POST /api/me/internship-applications` (multipart: `data` JSON `{ internshipId, note }` + optional `letter` PDF/JPG/PNG 2 MB → Cloudinary raw `jobpi/internship-applications/`; deadline, seat > 0, profile lage; duplicate 409), `GET` (internship + company shoho), `DELETE /:id` (shudhu applied/viewed, letter-o muche). Seat kombe company confirm korle (Step 16). `SavedItem`-e `internship` target. Seed: Nusrat (Computer, 7th sem) → Dhaka Net, viewed.
+- Page: [/internship](src/app/(site)/internship/page.tsx) design 11 — PageHero-te SearchBar (keyword + technology + **division select**; SearchBar-e notun `locationOptions` → `div` param), "N Internship Opportunities", chips All / Paid / With Hostel / Near me (viewer-er division; na thakle profile-e division dite bole), 2-col [InternshipCard](src/components/internships/InternshipCard.tsx) (bookmark, Industrial Attachment + technology chip, Duration / Stipend / Seats tile, perk, Apply), 12/page pagination. URL: `?q=&tech=&div=&f=paid&page=2`. Sidebar: How it works, I-01, "Company? Intern নিন" (employer → `/employer`, baki → `/register?role=employer`).
+- Apply ([InternshipApply](src/components/internships/InternshipApply.tsx)): logged out → login, profile nai → onboarding, employer/staff-e button nai, apply kora thakle "Applied", seat 0 hole "Seat full". Modal: "Applying as" (naam · technology · semester · institute), technology na mille ba pass kora hole amber warning (block na), institute letter upload, note → success screen.
+- My Applications: internship request All / Active / Closed tab-e (job-er sathe notun-age sort), tracker Applied → Viewed → Confirmed → Certificate, Withdraw; saved internship Saved tab-e. Closed = rejected ba completed.
+- Baki: company confirm / joining letter / certificate Step 16 (employer Internships). Internship detail page nei — saved card list-e company search kore.
+
+**Step 16 ✅ Done (Employer).**
+- Server: notun [employerRoutes.js](../jobfy-server/routes/employerRoutes.js) `/api/employer/*` (employer role + company lage; suspended company write korte pare na). [employerJobController.js](../jobfy-server/controllers/employerJobController.js): `GET /overview?days=7|30|90|365` (KPI, ei bochhorer mash-wise application, technology top 3 + others, plan slot, 5ta job), `GET/POST /jobs`, `GET/PUT /jobs/:id`, `PATCH /jobs/:id/status` (`pause | resume | close`), `DELETE /jobs/:id` (shudhu draft). Job-e notun `draft` status ar `boostRequest` (Featured ৳499 / Urgent ৳199 / SMS ৳999; total server-e hishab, payment Step 24). Publish → diploma rule check → `pending` ba `flagged`; plan limit ([utils/plans.js](../jobfy-server/utils/plans.js): free 1, starter 5, premium 15, enterprise unlimited active job; meyad sesh hole free) par hole 403. Live job edit korle abar review-e jay. Deadline kal theke 90 din. Admin Job Approval-e draft dekhay na.
+- [employerApplicantController.js](../jobfy-server/controllers/employerApplicantController.js): `GET /jobs/:id/applicants` (match % onujayi, profile snapshot + phone/email), `PATCH /applications/:id` (`viewed | shortlisted | interview | offer | rejected`; interview-e date lage, history-te jog hoy), `POST /applications/:id/view`, internship: `GET/POST /internships` (post shudhu verified company), `GET /internships/:id/requests`, `PATCH /internship-requests/:id` (confirm korle seat kome, confirmed → rejected korle seat ferot, completed shudhu confirmed theke).
+- Frontend proxy: [/api/employer/[...path]](src/app/api/employer/[...path]/route.ts). Layout: [(employer)/employer/layout.tsx](src/app/(employer)/employer/layout.tsx) — Navbar + [EmployerSidebar](src/components/employer/EmployerSidebar.tsx); student → `/`, staff → `/dashboard`.
+- [/employer](src/app/(employer)/employer/page.tsx) design 23: greeting, range select, 4 StatCard, [ApplicationsChart](src/components/employer/ApplicationsChart.tsx) (12 mash bar, hover tooltip, sr-only table), technology bar, plan box, My Jobs table.
+- [/employer/jobs](src/app/(employer)/employer/jobs/page.tsx): tab (All / Active / In review / Paused / Drafts / Closed) + search, count, flag reason, Pause / Resume / Close / Delete draft (confirm modal).
+- [/employer/jobs/new](src/app/(employer)/employer/jobs/new/page.tsx) ar `/[id]/edit` design 22 — [JobWizard](src/components/employer/JobWizard.tsx): Job Details → Requirements → Screening (max 5, yes/no / text / number / choice / date) → Boost & Publish; live preview JobCard; Save draft; "Generate with AI" ekhon template (asol AI Step 19).
+- [/employer/jobs/[id]/applicants](src/app/(employer)/employer/jobs/[id]/applicants/page.tsx) design 24 — [ApplicantsBoard](src/components/employer/ApplicantsBoard.tsx): Board (New / Shortlisted / Interview / Hired, drag-drop + protiti card-e stage select) / List, Rejected alada, search, CGPA ≥, passing year, Verified only, AI rank (match %), Export CSV, detail modal (khulle viewed hoy). `/employer/applicants` → notun job-er board.
+- [/employer/internships](src/app/(employer)/employer/internships/page.tsx): list + request count, notun internship modal; `/[id]` request-e Confirm / Reject / Mark completed / Cancel seat.
+- Baki: stage bodlale student notification Step 17; Search Candidates, Company Profile, Billing pore (sidebar-e "soon"); boost payment Step 24.
+
+**Step 17 ✅ Done (Messages + Notifications).**
+- Server: notun model `Conversation` (recruiter = ekta application-er HR ↔ candidate thread, `applicationId` unique; direct = duijon student, `directKey` unique; group), `Message` (text / file / interviewInvite / system, `readBy`), `Notification` (180 din por TTL-e muche jay), `NotificationSetting` (_id = userId; jobs / govt / deadline / applications / social + channels). [messageController.js](../jobfy-server/controllers/messageController.js) ar [notificationController.js](../jobfy-server/controllers/notificationController.js), shob `/api/me/*` (student + employer): `GET /counts`, `GET/POST /conversations` (employer `{ applicationId }`, student `{ username }` diye notun chat), `GET /conversations/:id?after=|before=`, `POST /conversations/:id/read`, `POST /conversations/:id/messages` (JSON text ba multipart `file` PDF/JPG/PNG/DOCX 5 MB → Cloudinary raw `jobpi/messages`), `POST /messages/:id/invite` (`accepted | reschedule`, shudhu candidate), `GET /notifications?category=&before=`, `POST /notifications/read`, `DELETE /notifications/:id`, `GET/PUT /notification-settings`.
+- Auto notification ([utils/notify.js](../jobfy-server/utils/notify.js), settings mene; kokhono action fail koray na): student apply korle company-r HR-ra; employer CV khulle / shortlist / interview / offer / reject korle student; interview-e nile recruiter chat-e **Interview Invitation card** (date, place, note) jay ([utils/messaging.js](../jobfy-server/utils/messaging.js)); internship request ashle company, confirm / reject / complete-e student; admin job approve / reject korle employer.
+- Seed: Rakib-er 4ta chat (ABC Builders interview invite shoho, Nexa, Tanvir, "Civil Engineers BD" group) ar 8ta notification; ABC HR-er 1ta.
+- Frontend: mock messages / notifications `src/data` ar `db.ts` theke baad; `/api/me/counts` mock route muche proxy-te gelo. Navbar badge ekhon live (1 min por por, focus-e, ar chat / notification porle sathe sathe — [unreadCounts.ts](src/components/site/unreadCounts.ts)).
+- [/messages](src/app/(app)/messages/page.tsx) design 06 — [ChatApp](src/components/messages/ChatApp.tsx): list (search, All / Recruiters / Unread / Groups, unread count), chat (Regarding job banner + stage, Today/Yesterday divider, ✓✓ seen, interview card Accept / Reschedule, file attach, quick reply, "AI reply suggest" → `/ai` Step 19), right column (company / candidate / member card, Application Status, Shared Files). `?c=<id>` diye thread khole; 8 sec por por notun message, 30 sec por por list (polling, README 8.6). Mobile-e list ↔ chat. Student "+" diye username likhe onno student-ke message.
+- [/notifications](src/app/(app)/notifications/page.tsx) design 07 — tabs All / Jobs / Govt / Applications / Social / AI (unread count), Today / Earlier, unread dot, action button (click korle read), ⋯ (Mark as read / Delete), Mark all as read, Load more. Settings card `#settings` (toggle sathe sathe save; employer-e shudhu Application updates), channel chip (In-app sob somoy on; SMS / WhatsApp / Email pochondo save hoy, pathano README 8.3), App lime card.
+- Employer: Applicants detail modal-e **Message** button (recruiter chat khole), interview modal-e Place + Note.
+- Baki: job alert / govt circular alert / deadline reminder notification cron-e (README 8.3, Step 24-er sathe); social notification Step 18; WebSocket pore; message rate limit nei ekhono.
+
 **Server-e notun model (Step 8 theke, je step-e lage):** `CandidateProfile`, `Company`, `CompanyReview`, `Job`, `GovtCircular`, `Internship`, `Application`, `SavedItem`, `Post`, `Report`, `Conversation`, `Message`, `Notification`, `Ad`, `Plan`, `SiteSettings`. Blog-er jonno server-er `Blogs` model-i use hobe (alada `BlogPost` model na). Index: `Job { status, technology, division, deadline }`, `slug` unique, `Application { userId, jobId }` unique.
 
 **Seed:** server-e `scripts/seed.js` — `src/data/*`-er data (design-er naam/sonkha) + demo login Mongo-te dhukabe. `npm run seed` diye abar chalano jabe.
 
 **Step 8 ✅ Done (backend connect).**
 - Server: model `Company`, `Job`, `GovtCircular`, `Internship`, `SiteSettings` (marketing `stats` shoho). Id string (`j-1`, `c-abc`, notun gulo 24-char hex), jate mock-e thaka application / saved / post same job-ke point kore. Public route ([routes/jobpiRoutes.js](../jobfy-server/routes/jobpiRoutes.js)): `POST /api/jobs/search`, `POST /api/listings/search` + `/facets`, `GET /api/jobs/:id`, `/jobs/slug/:slug`, `/jobs/:id/similar`, `POST /jobs/:id/view`, `GET /api/circulars` (+ `/deadlines`, `/slug/:slug`), `/api/internships`, `/api/companies` (+ `/:id`, `/slug/:slug`), `/api/site/settings`, `/api/site/stats`. Pending job public na; company `documents` ar `blockedKeywords` public response-e ashe na.
-- Search: filter Mongo-te (index), match / featured sort ar paging server-e JS-e (job + circular duita collection mile). Match sort-er score [utils/matchScore.js](../jobfy-server/utils/matchScore.js) — frontend [match.ts](src/lib/match.ts)-er sathe weight same rakhte hobe. Viewer profile ekhon request body-te ashe; Step 11-e server nije login user-er profile porbe.
+- Search: filter Mongo-te (index), match / featured sort ar paging server-e JS-e (job + circular duita collection mile). Match sort-er score [utils/matchScore.js](../jobfy-server/utils/matchScore.js) — frontend [match.ts](src/lib/match.ts)-er sathe weight same rakhte hobe. Step 11 theke server login student-er nijer profile pore (body-r profile ar ney na).
 - Seed: `npm run seed` (demo record upsert; site settings shudhu na thakle, `-- --force` dile overwrite). `npm run seed:menus` jobpi sidebar banay; na-bana page `isActive: false`. `-- --prune` dile list-er baire menu lukay — **shared DB hole eta chalabe na**.
 - Frontend: [src/lib/server.ts](src/lib/server.ts) (`api` / `apiOrNull`, `API_URL` ba `NEXT_PUBLIC_API_URL`). [db.ts](src/lib/db.ts)-er company/job/listing/circular/internship/site function server call kore; application/feed join-e `getJob` / `getCompany` (request-e cached). Unused `createJob`/`updateJob`/`deleteJob`/`updateCompany`/`updateSiteSettings` muche dewa — Step 10/16-e server route hisebe ashbe.
 - `MONGODB_URI`-te database name dao (jemon `.../jobpi`), na hole sob `test` DB-te jabe.
@@ -332,35 +393,37 @@ Real DB ar API protita step-e eksathe hobe (2.2, checklist 8 theke). Ei list-e s
 ## Recommended order (checklist)
 
 ```
-[ ] 0  Cleanup: vercel.json, brand name, JWT_SECRET
-[x] 1  Tailwind tokens + fonts
-[x] 2  UI components + /dev/ui showcase
-[x] 3  Navbar, Footer, PageHero, route groups
-[x] 4  Types + seed data + db helpers + match.ts
-[x] 5  Home
-[x] 6  Find Jobs (filters + URL state)
-[x] 7  Job Details
-[x] 8  Backend connect: server-e Company/Job/GovtCircular/Internship/SiteSettings model
-       + seed.js + jobpi menu seed · ei repo-te src/lib/server.ts + db.ts → server
-       (Home, Find Jobs, Job Details real Mongo data-e)
-[x] 9  Login / Sign up + role (server register, email/mobile login, httpOnly cookie)
-[x] 10 Dashboard slice: layout restyle + cookie login + Jobs (6.2 approve/reject)
-       + Site Settings Homepage builder (6.10)
-[ ] 11 Setup Profile (onboarding)
-[ ] 12 Job Apply
-[ ] 13 My Applications
-[ ] 14 Govt Circular
-[ ] 15 Internship
-[ ] 16 Employer: Dashboard → Post a Job → Applicants
-[ ] 17 Messages + Notifications
-[ ] 18 Social Feed
-[ ] 19 Ask AI
-[ ] 20 Profile, Edit Profile, Settings
-[ ] 21 Pricing, About, Contact, Blog, Company Profile
-[ ] 22 Dashboard baki (Overview → Companies → Candidates → Circulars → Blog → Feed → Ads → Payments)
-[ ] 23 Ad system
-[ ] 24 SMS, payment, BTEB verify, realtime, production SEO (Section 8)
+[x] ✅ 0  Cleanup: vercel.json, brand name, JWT_SECRET
+[x] ✅ 1  Tailwind tokens + fonts
+[x] ✅ 2  UI components + /dev/ui showcase
+[x] ✅ 3  Navbar, Footer, PageHero, route groups
+[x] ✅ 4  Types + seed data + db helpers + match.ts
+[x] ✅ 5  Home
+[x] ✅ 6  Find Jobs (filters + URL state)
+[x] ✅ 7  Job Details
+[x] ✅ 8  Backend connect: server-e Company/Job/GovtCircular/Internship/SiteSettings model
+          + seed.js + jobpi menu seed · ei repo-te src/lib/server.ts + db.ts → server
+          (Home, Find Jobs, Job Details real Mongo data-e)
+[x] ✅ 9  Login / Sign up + role (server register, email/mobile login, httpOnly cookie)
+[x] ✅ 10 Dashboard slice: layout restyle + cookie login + Jobs (6.2 approve/reject)
+          + Site Settings Homepage builder (6.10)
+[x] ✅ 11 Setup Profile (onboarding)
+[x] ✅ 12 Job Apply
+[x] ✅ 13 My Applications
+[x] ✅ 14 Govt Circular
+[x] ✅ 15 Internship
+[x] ✅ 16 Employer: Dashboard → Post a Job → Applicants
+[x] ✅ 17 Messages + Notifications
+[ ] ⬜ 18 Social Feed
+[ ] ⬜ 19 Ask AI
+[ ] ⬜ 20 Profile, Edit Profile, Settings
+[ ] ⬜ 21 Pricing, About, Contact, Blog, Company Profile
+[ ] ⬜ 22 Dashboard baki (Overview → Companies → Candidates → Circulars → Blog → Feed → Ads → Payments)
+[ ] ⬜ 23 Ad system
+[ ] ⬜ 24 SMS, payment, BTEB verify, realtime, production SEO (Section 8)
 ```
+
+**Obostha:** Step 0–17 complete ✅ (18ta) · baki 7ta (Step 18–24).
 
 Step 8 theke protita step = server (model + route) + ei repo (page), eksathe.
 

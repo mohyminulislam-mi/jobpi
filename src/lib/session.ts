@@ -2,7 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import { getSessionToken } from '@/lib/auth';
 import { TECHNOLOGY_BY_KEY } from '@/lib/constants';
-import { getCompany, getProfile } from '@/lib/db';
+import { getCompany, getMyProfile } from '@/lib/db';
 import { ApiError, apiJson } from '@/lib/server';
 import type { CandidateProfile, PublicUser, Role } from '@/lib/types';
 
@@ -52,7 +52,13 @@ export interface Viewer {
 export async function getViewer(): Promise<Viewer | null> {
   const user = await getSessionUser();
   if (!user) return null;
-  return { user, profile: user.role === 'student' ? await getProfile(user.id) : null };
+  return { user, profile: user.role === 'student' ? await getOwnProfile() : null };
+}
+
+/** The logged-in student's own full profile (roll, CV…); null before onboarding. */
+async function getOwnProfile(): Promise<CandidateProfile | null> {
+  const token = getSessionToken();
+  return token ? (await getMyProfile(token)).profile : null;
 }
 
 /** The viewer's profile with dob, as matchProfile() wants it. Null for non-students. */
@@ -68,7 +74,8 @@ export async function getCurrentUser(): Promise<NavUser | null> {
 
   let subtitle: string | undefined;
   if (user.role === 'student') {
-    const profile = await getProfile(user.id);
+    // Only the subtitle depends on it: a profile hiccup must not break the Navbar.
+    const profile = await getOwnProfile().catch(() => null);
     subtitle = profile ? `Diploma · ${TECHNOLOGY_BY_KEY[profile.technology].label}` : 'Diploma';
   } else if (user.role === 'employer') {
     subtitle = user.companyId ? (await getCompany(user.companyId))?.name : undefined;

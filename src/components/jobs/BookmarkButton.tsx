@@ -2,20 +2,19 @@
 
 import { useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { Bookmark } from 'lucide-react';
+import { Bell, BellRing, Bookmark } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
-interface BookmarkButtonProps {
-  targetType: 'job' | 'circular';
+interface SaveTarget {
+  targetType: 'job' | 'circular' | 'internship';
   targetId: string;
   initialSaved: boolean;
   /** Logged out → send to login and come back here. */
   loggedIn: boolean;
-  className?: string;
 }
 
-/** Save / unsave a job or circular. Optimistic; rolls back if the request fails. */
-export function BookmarkButton({ targetType, targetId, initialSaved, loggedIn, className }: BookmarkButtonProps) {
+/** Save / unsave state. Optimistic; rolls back if the request fails. */
+function useSavedToggle({ targetType, targetId, initialSaved, loggedIn }: SaveTarget) {
   const [saved, setSaved] = useState(initialSaved);
   const [busy, setBusy] = useState(false);
   const router = useRouter();
@@ -31,13 +30,13 @@ export function BookmarkButton({ targetType, targetId, initialSaved, loggedIn, c
     setBusy(true);
     setSaved((s) => !s);
     try {
-      const res = await fetch('/api/saved', {
+      const res = await fetch('/api/me/saved', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ targetType, targetId }),
       });
       if (!res.ok) throw new Error();
-      setSaved((await res.json()).saved);
+      setSaved(Boolean((await res.json()).data?.saved));
     } catch {
       setSaved((s) => !s);
     } finally {
@@ -45,6 +44,12 @@ export function BookmarkButton({ targetType, targetId, initialSaved, loggedIn, c
     }
   };
 
+  return { saved, busy, toggle };
+}
+
+/** Icon-only bookmark for a job, circular or internship. */
+export function BookmarkButton({ className, ...target }: SaveTarget & { className?: string }) {
+  const { saved, busy, toggle } = useSavedToggle(target);
   return (
     <button
       type="button"
@@ -59,6 +64,43 @@ export function BookmarkButton({ targetType, targetId, initialSaved, loggedIn, c
       )}
     >
       <Bookmark className={cn('h-4 w-4', saved && 'fill-current')} aria-hidden />
+    </button>
+  );
+}
+
+/**
+ * Govt circular "Remind": saves the circular, so it is tracked on My
+ * Applications (Govt tab) and gets deadline / admit / exam reminders once
+ * notifications arrive (Step 17, SMS Step 24).
+ */
+export function RemindButton({
+  circularId,
+  initialSaved,
+  loggedIn,
+  className,
+}: {
+  circularId: string;
+  initialSaved: boolean;
+  loggedIn: boolean;
+  className?: string;
+}) {
+  const { saved, busy, toggle } = useSavedToggle({ targetType: 'circular', targetId: circularId, initialSaved, loggedIn });
+  const Icon = saved ? BellRing : Bell;
+  return (
+    <button
+      type="button"
+      onClick={toggle}
+      disabled={busy}
+      aria-pressed={saved}
+      title={saved ? 'My Applications-e track hocche. Abar chaple bondho hobe.' : 'Deadline, admit card ar exam-er reminder'}
+      className={cn(
+        'inline-flex h-10 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-semibold transition-colors',
+        saved ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-line bg-white text-ink hover:bg-page',
+        className,
+      )}
+    >
+      <Icon className={cn('h-4 w-4', saved && 'fill-current')} aria-hidden />
+      {saved ? 'Reminder on' : 'Remind'}
     </button>
   );
 }

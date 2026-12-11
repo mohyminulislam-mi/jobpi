@@ -27,13 +27,15 @@ export type Experience = 'fresher' | '1-2' | '3-5' | '5+';
 export type JobKind = 'private' | 'govt' | 'internship' | 'ngo';
 export type EmploymentType = 'full-time' | 'part-time' | 'contract' | 'shift' | 'internship';
 export type JobTag = 'urgent' | 'fresher' | 'featured' | 'remote';
-// flagged = broke the diploma-only rule; rejected = an admin said no. Neither is public.
-export type JobStatus = 'pending' | 'flagged' | 'active' | 'paused' | 'closed' | 'rejected';
+// draft = employer still writing; flagged = broke the diploma-only rule; rejected = an admin said no. None is public.
+export type JobStatus = 'draft' | 'pending' | 'flagged' | 'active' | 'paused' | 'closed' | 'rejected';
 
 export interface ScreeningQuestion {
   id: ID;
   question: string;
-  type: 'yesno' | 'text' | 'number';
+  /** choice: one of `options`; date: answer is YYYY-MM-DD. */
+  type: 'yesno' | 'text' | 'number' | 'choice' | 'date';
+  options?: string[];
   required: boolean;
 }
 
@@ -67,9 +69,13 @@ export interface Job {
   tags: JobTag[];
   deadline: ISODate;
   views: number;
+  /** Number of applications. */
+  applicants: number;
   postedAt: ISODate;
   screeningQuestions: ScreeningQuestion[];
   status: JobStatus;
+  /** Boosts the employer asked for at publish; tags once paid (Step 24). */
+  boostRequest?: { featured: boolean; urgent: boolean; smsBlast: boolean; total: number; paid: boolean } | null;
 }
 
 /* ----------------------------------------------------------- Companies */
@@ -164,6 +170,22 @@ export interface Internship {
   postedAt: ISODate;
 }
 
+/** confirmed = company sent a joining letter; completed = certificate given. */
+export type InternshipApplicationStage = 'applied' | 'viewed' | 'confirmed' | 'completed' | 'rejected';
+
+/** A student's request for an industrial attachment seat (Internship page, My Applications). */
+export interface InternshipApplication {
+  id: ID;
+  internshipId: ID;
+  userId: ID;
+  /** Letter from the polytechnic. */
+  letter: { url: string; name: string } | null;
+  note: string;
+  stage: InternshipApplicationStage;
+  history: { stage: InternshipApplicationStage; at: ISODate }[];
+  createdAt: ISODate;
+}
+
 /* ---------------------------------------------------------------- Users */
 
 /** student / employer: site users. admin / manager: dashboard staff. */
@@ -229,6 +251,7 @@ export interface CandidateProfile {
   status: 'studying' | 'passed';
   semester?: number;
   passingYear: number;
+  /** 0 = not given yet (still studying). */
   cgpa: number;
   bscOngoing: boolean;
   experience: ExperienceEntry[];
@@ -240,9 +263,27 @@ export interface CandidateProfile {
   openToWork: boolean;
   links: { facebook?: string; linkedin?: string };
   cvUrl: string | null;
+  /** Original file name of the uploaded CV. */
+  cvName?: string;
   preferences: { salaryMin: number; salaryMax: number; divisions: Division[] };
   /** 0–100, recomputed on save. */
   completeness: number;
+}
+
+/** Setup Profile steps, in order. Also the `?step=` values of /onboarding. */
+export type ProfileStep = 'basic' | 'diploma' | 'experience' | 'skills' | 'preferences';
+
+/** jobfy-server `GET /api/me/profile`: the logged-in student's own data. */
+export interface MyProfileState {
+  account: Pick<User, 'name' | 'nameBn' | 'email' | 'phone' | 'phoneVerified' | 'avatar' | 'gender' | 'division'> & {
+    /** YYYY-MM-DD */
+    dob: string | null;
+  };
+  /** Null until the Diploma Details step is saved. */
+  profile: CandidateProfile | null;
+  completeness: number;
+  /** Which steps have their required part filled in. */
+  steps: Record<ProfileStep, boolean>;
 }
 
 /* ---------------------------------------------------------- Applications */
@@ -256,7 +297,12 @@ export interface Application {
   answers: Record<ID, string>;
   expectedSalary: number | null;
   coverNote: string;
-  cvUrl: string | null;
+  /** auto = built from the profile; profile = the CV on the profile; upload = one just for this job. */
+  cv: { kind: 'auto' | 'profile' | 'upload'; url: string | null; name: string };
+  /** Optional extra file (attachment certificate…). */
+  document: { url: string; name: string } | null;
+  /** Profile ↔ job match % when applying. */
+  matchScore: number;
   stage: ApplicationStage;
   interviewAt?: ISODate;
   history: { stage: ApplicationStage; at: ISODate }[];
@@ -266,7 +312,7 @@ export interface Application {
 /** Bookmark on a job or govt circular (Find Jobs, My Applications "Saved" tab). */
 export interface SavedItem {
   userId: ID;
-  targetType: 'job' | 'circular';
+  targetType: 'job' | 'circular' | 'internship';
   targetId: ID;
   createdAt: ISODate;
 }
@@ -315,25 +361,32 @@ export interface Report {
 
 /* -------------------------------------------------------------- Messages */
 
+export type ConversationKind = 'recruiter' | 'direct' | 'group';
+
+/** recruiter = company HR ↔ candidate about one application; direct = two students; group = community. */
 export interface Conversation {
   id: ID;
+  kind: ConversationKind;
   participantIds: ID[];
-  /** "Regarding job" banner. */
-  jobId?: ID;
-  kind: 'recruiter' | 'direct' | 'group';
-  title?: string;
+  title: string;
+  jobId: ID | null;
+  applicationId: ID | null;
+  companyId: ID | null;
   updatedAt: ISODate;
 }
+
+export type InviteStatus = 'pending' | 'accepted' | 'reschedule';
 
 export interface Message {
   id: ID;
   conversationId: ID;
   senderId: ID;
-  kind: 'text' | 'file' | 'interviewInvite';
+  /** system = an automatic line (invite accepted …). */
+  kind: 'text' | 'file' | 'interviewInvite' | 'system';
   text: string;
-  file?: Attachment;
-  invite?: { at: ISODate; place: string; status: 'pending' | 'accepted' | 'reschedule' };
-  jobId?: ID;
+  file: { name: string; url: string; size: number; mime: string } | null;
+  invite: { at: ISODate; place: string; note: string; status: InviteStatus } | null;
+  jobId: ID | null;
   readBy: ID[];
   createdAt: ISODate;
 }
@@ -344,13 +397,25 @@ export type NotificationCategory = 'jobs' | 'govt' | 'applications' | 'social' |
 
 export interface Notification {
   id: ID;
-  userId: ID;
   category: NotificationCategory;
   title: string;
-  body?: string;
+  body: string;
+  /** Icon hint: check, eye, calendar, x, briefcase, bank, clock, heart, sparkles, users, file. */
+  icon: string;
   read: boolean;
-  action?: { label: string; href: string };
+  action: { label: string; href: string } | null;
   createdAt: ISODate;
+}
+
+export type AlertChannel = 'inapp' | 'sms' | 'whatsapp' | 'email';
+
+export interface NotificationSettings {
+  jobs: boolean;
+  govt: boolean;
+  deadline: boolean;
+  applications: boolean;
+  social: boolean;
+  channels: AlertChannel[];
 }
 
 /* ------------------------------------------------------ Monetization */

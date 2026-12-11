@@ -1,12 +1,13 @@
 import type { Job } from '@/lib/types';
 import { daysAgo, daysFromNow, hoursAgo } from './time';
 
-type JobSeed = Omit<Job, 'screeningQuestions' | 'status' | 'benefits' | 'views'> &
-  Partial<Pick<Job, 'screeningQuestions' | 'status' | 'benefits' | 'views'>>;
+type JobSeed = Omit<Job, 'screeningQuestions' | 'status' | 'benefits' | 'views' | 'applicants'> &
+  Partial<Pick<Job, 'screeningQuestions' | 'status' | 'benefits' | 'views' | 'applicants'>>;
 
 const job = (j: JobSeed): Job => ({
   benefits: [],
   views: 0,
+  applicants: 0,
   screeningQuestions: [],
   status: 'active',
   ...j,
@@ -54,8 +55,9 @@ export const jobs: Job[] = [
     views: 2340,
     postedAt: hoursAgo(2),
     screeningQuestions: [
-      { id: 'q1', question: 'Apni ki industrial attachment shesh korechen?', type: 'yesno', required: true },
-      { id: 'q2', question: 'Mirpur site-e kobe theke join korte parben?', type: 'text', required: true },
+      { id: 'q1', question: 'আপনার কি Industrial Attachment সম্পন্ন হয়েছে?', type: 'yesno', required: true },
+      { id: 'q2', question: 'AutoCAD-এ আপনার দক্ষতা কেমন?', type: 'choice', options: ['Beginner', 'Intermediate', 'Advanced'], required: true },
+      { id: 'q3', question: 'কবে থেকে join করতে পারবেন?', type: 'date', required: true },
     ],
   }),
   job({

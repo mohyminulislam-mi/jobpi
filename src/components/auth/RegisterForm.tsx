@@ -54,8 +54,11 @@ export function RegisterForm({ next, initialRole }: { next: string | null; initi
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.message || 'Sign up failed. Try again.');
-      // Step 11: students go to /onboarding; Step 16: employers to /employer.
-      router.replace(next ?? '/');
+      // Students set up their diploma profile first, then go on to `next`.
+      // Employers: their own setup comes with Step 16.
+      router.replace(
+        role === 'student' ? `/onboarding${next ? `?next=${encodeURIComponent(next)}` : ''}` : (next ?? '/'),
+      );
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Sign up failed. Try again.');
