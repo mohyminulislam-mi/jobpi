@@ -39,6 +39,10 @@ export default function ProfilePage() {
   const [imagePreview, setImagePreview] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  // A phone change needs the current password (the server checks it).
+  const [savedPhone, setSavedPhone] = useState("");
+  const [phonePassword, setPhonePassword] = useState("");
+  const phoneChanged = profile.phone.trim() !== savedPhone;
 
   const [password, setPassword] = useState({
     currentPassword: "",
@@ -85,6 +89,7 @@ export default function ProfilePage() {
         designation: user.designation || "",
         role: user.role || "",
       });
+      setSavedPhone(user.phone || "");
     } catch (error) {
       setMessage({
         type: "error",
@@ -174,13 +179,17 @@ export default function ProfilePage() {
 
       const result = await apiRequest("/auth/me", {
         method: "PATCH",
-        body: payload,
+        body: phoneChanged ? { ...payload, currentPassword: phonePassword } : payload,
       });
+      setSavedPhone(result.user?.phone ?? payload.phone);
+      setPhonePassword("");
 
       const updatedProfile = {
         ...profile,
         ...(result.user || {}),
         ...payload,
+        // The server stores the number normalised (+880… → 01…)
+        phone: result.user?.phone ?? payload.phone,
         id: userId,
       };
       setProfile(updatedProfile);
@@ -406,6 +415,20 @@ export default function ProfilePage() {
                   />
                 </div>
               </div>
+
+              {phoneChanged && (
+                <div>
+                  <label className={labelClass}>Current Password (to change phone)</label>
+                  <input
+                    type="password"
+                    value={phonePassword}
+                    onChange={(e) => setPhonePassword(e.target.value)}
+                    required
+                    autoComplete="current-password"
+                    className={inputClass}
+                  />
+                </div>
+              )}
 
               {/* Employee ID */}
               <div>

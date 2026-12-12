@@ -1,7 +1,7 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
 import { setSessionCookie } from '@/lib/auth';
-import { ApiError, apiJson, clientHeaders } from '@/lib/server';
+import { ApiError, apiJson, clientHeaders, isSameOrigin } from '@/lib/server';
 import type { PublicUser } from '@/lib/types';
 
 interface AuthResult {
@@ -16,6 +16,10 @@ interface AuthResult {
  * httpOnly cookie. The token itself never goes to the browser.
  */
 export async function authProxy(path: '/auth/login' | '/auth/register', body: unknown, request: Request): Promise<NextResponse> {
+  // Login CSRF: another site must not sign the visitor in to an account it chose.
+  if (!isSameOrigin(request)) {
+    return NextResponse.json({ success: false, message: 'Cross-site request blocked' }, { status: 403 });
+  }
   try {
     const result = await apiJson<AuthResult>(path, { method: 'POST', body, headers: clientHeaders(request) });
     const res = NextResponse.json(

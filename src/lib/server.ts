@@ -73,13 +73,41 @@ export async function apiJson<T>(path: string, { method = 'GET', query, body, to
 }
 
 /**
+ * Writes must come from this site's own pages: the browser always sends
+ * Origin on a cross-site POST, so another site's form or fetch is refused
+ * (login CSRF, and writes through the proxy). No Origin → refused too.
+ */
+export function isSameOrigin(request: Request): boolean {
+  const origin = request.headers.get('origin');
+  if (!origin) return false;
+  try {
+    return new URL(origin).host === request.headers.get('host');
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The visitor's IP. The FIRST X-Forwarded-For entry is whatever the browser
+ * sent (anyone can rotate it to dodge per-IP limits), so it is never used:
+ * X-Real-IP (set by Vercel / nginx `proxy_set_header X-Real-IP $remote_addr`)
+ * first, else the LAST X-Forwarded-For entry, the one our own proxy added.
+ */
+function visitorIp(request: Request): string | null {
+  const real = request.headers.get('x-real-ip')?.trim();
+  if (real) return real;
+  const hops = request.headers.get('x-forwarded-for')?.split(',').map((s) => s.trim()).filter(Boolean);
+  return hops?.length ? hops[hops.length - 1] : null;
+}
+
+/**
  * The browser behind a request, for jobfy-server's session list ("Chrome ·
  * Windows"): Next calls the API server-to-server, so it passes them on.
  */
 export function clientHeaders(request: Request): Record<string, string> {
   const out: Record<string, string> = {};
   const ua = request.headers.get('user-agent');
-  const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || request.headers.get('x-real-ip');
+  const ip = visitorIp(request);
   if (ua) out['X-Client-UA'] = ua.slice(0, 400);
   if (ip) out['X-Client-IP'] = ip.slice(0, 64);
   // Lets jobfy-server trust X-Client-IP for its per-IP limits (same value on both servers)

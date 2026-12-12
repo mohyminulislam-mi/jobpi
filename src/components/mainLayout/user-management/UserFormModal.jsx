@@ -142,10 +142,10 @@ export default function UserFormModal({
     if (!form.accessRole) {
       next.accessRole = "Select an access role.";
     }
-    if (!isEdit && form.password.length < 6) {
-      next.password = "Password must be at least 6 characters.";
-    } else if (form.password && form.password.length < 6) {
-      next.password = "New password must be at least 6 characters.";
+    if (!isEdit && form.password.length < 12) {
+      next.password = "Password must be at least 12 characters.";
+    } else if (form.password && form.password.length < 12) {
+      next.password = "New password must be at least 12 characters.";
     } else if (form.password.length > 128) {
       next.password = "Password must be 128 characters or fewer.";
     }
@@ -526,7 +526,7 @@ export default function UserFormModal({
               label={isEdit ? "New password (optional)" : "Password"}
               required={!isEdit}
               error={errors.password}
-              hint="Use at least 6 characters. Never reuse your own password."
+              hint="Use at least 12 characters. Never reuse your own password."
             >
               <div className="relative">
                 <input
@@ -537,7 +537,7 @@ export default function UserFormModal({
                   placeholder={
                     isEdit
                       ? "Leave blank to keep current password"
-                      : "At least 6 characters"
+                      : "At least 12 characters"
                   }
                   autoComplete="new-password"
                 />

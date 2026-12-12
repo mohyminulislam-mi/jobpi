@@ -1,7 +1,7 @@
 import 'server-only';
 import { NextResponse, type NextRequest } from 'next/server';
 import { getSessionToken, setSessionCookie } from '@/lib/auth';
-import { API_BASE, clientHeaders } from '@/lib/server';
+import { API_BASE, clientHeaders, isSameOrigin } from '@/lib/server';
 
 /**
  * Browser → jobfy-server proxy for logged-in calls. `/api/<route>/<path>` is
@@ -16,18 +16,6 @@ const REQUEST_HEADERS = ['content-type', 'accept'];
 
 function badRequest(message: string, status = 400) {
   return NextResponse.json({ success: false, message }, { status });
-}
-
-// Writes must come from this site: the cookie is SameSite=Lax, and this check
-// also stops another site's form from posting here.
-function sameOrigin(request: NextRequest): boolean {
-  const origin = request.headers.get('origin');
-  if (!origin) return false;
-  try {
-    return new URL(origin).host === request.headers.get('host');
-  } catch {
-    return false;
-  }
 }
 
 /** `optionalAuth`: public reads (feed) go through without a session too, just without the token. */
@@ -45,7 +33,8 @@ export async function proxyToApi(
 
   const method = request.method.toUpperCase();
   const hasBody = method !== 'GET' && method !== 'HEAD';
-  if (hasBody && !sameOrigin(request)) return badRequest('Cross-site request blocked', 403);
+  // The cookie is SameSite=Lax; this also stops another site's form posting here.
+  if (hasBody && !isSameOrigin(request)) return badRequest('Cross-site request blocked', 403);
 
   const token = getSessionToken();
   if (!token && !optionalAuth) return badRequest('Session expired. Please sign in again.', 401);
