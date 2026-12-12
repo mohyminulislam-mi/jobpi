@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { AlertCircle, ArrowLeft, Loader2 } from "lucide-react";
-import { PageHeader } from "@/components/legacy/ui/PageHeader";
+import { AdminHeader } from "@/components/dashboard/adminUi";
 import BlogPostForm from "@/components/blogs/BlogPostForm";
 import { getBlog } from "@/lib/api/blogs";
 
@@ -49,10 +49,7 @@ export default function EditBlogClient({ id }) {
         Back to blogs
       </Link>
 
-      <PageHeader
-        title="Edit Blog Post"
-        description="Update the article and save your changes."
-      />
+      <AdminHeader crumb="Content › Blog & Pages › Edit" title="Edit Article" />
 
       {state.loading && (
         <div className="flex min-h-100 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-500">

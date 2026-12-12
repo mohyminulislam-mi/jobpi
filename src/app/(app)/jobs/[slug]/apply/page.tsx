@@ -6,6 +6,7 @@ import { Container } from '@/components/site/Container';
 import { Breadcrumb, Button, Card } from '@/components/ui';
 import { getSessionToken } from '@/lib/auth';
 import { getActiveAd, getJobBySlug, getMyApplication } from '@/lib/db';
+import { toAdView } from '@/lib/ads';
 import { daysLeft, formatDate } from '@/lib/format';
 import { matchProfile } from '@/lib/match';
 import { getViewer } from '@/lib/session';
@@ -85,16 +86,7 @@ export default async function ApplyPage({ params }: Props) {
           match: matchProfile({ ...viewer.profile, dob: viewer.user.dob }, job),
           applyPath: path,
         }}
-        ad={
-          ad && {
-            advertiser: ad.advertiser,
-            initials: ad.advertiserInitials,
-            title: ad.title,
-            subtitle: ad.subtitle,
-            cta: ad.cta,
-            href: ad.url,
-          }
-        }
+        ad={toAdView(ad)}
       />
     );
   }

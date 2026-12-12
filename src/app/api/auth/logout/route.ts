@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { clearSessionCookie, getSessionToken } from '@/lib/auth';
 import { apiJson } from '@/lib/server';
 
-/** Revokes the token on the server (all devices of this account), then clears the cookie. */
+/** Ends this device's session on the server, then clears the cookie (other devices stay logged in). */
 export async function POST() {
   const token = getSessionToken();
   if (token) {

@@ -9,23 +9,22 @@ import { circularDate, circularDateLong, circularSteps, effectiveStage, hasPdf }
 import { Countdown } from '@/components/home/Countdown';
 import { Container } from '@/components/site/Container';
 import { PageHero } from '@/components/site/PageHero';
-import { AdSlot, Badge, Button, Card, Stepper, type Ad as AdView } from '@/components/ui';
+import { AdSlot, Badge, Button, Card, Stepper } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { TECHNOLOGY_BY_KEY, technologyLabel } from '@/lib/constants';
 import { getActiveAd, getCircularBySlug, listCirculars, listSavedIds } from '@/lib/db';
+import { toAdView } from '@/lib/ads';
 import { getViewer, type Viewer } from '@/lib/session';
-import type { Ad, GovtCircular } from '@/lib/types';
+import type { GovtCircular } from '@/lib/types';
 
 type Props = { params: { slug: string } };
-
-const toAdView = (ad: Ad | null): AdView | null =>
-  ad && { advertiser: ad.advertiser, initials: ad.advertiserInitials, title: ad.title, subtitle: ad.subtitle, cta: ad.cta, href: ad.url };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const c = await getCircularBySlug(params.slug);
   if (!c) return { title: 'Circular not found | jobpi' };
   const title = `${c.title} — ${c.org} Circular | jobpi`;
   const description =
+    c.metaDescription ||
     `${c.org} ${c.title}: ${c.posts} posts, ${c.grade}, ${c.salary}. Deadline ${circularDateLong(c.deadline)}. Apply guide, admit card ও exam update।`.slice(0, 160);
   return { title, description, openGraph: { title, description, type: 'website' } };
 }

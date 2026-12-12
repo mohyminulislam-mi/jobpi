@@ -38,6 +38,7 @@ export function CircularCard({ circular: c, saved, loggedIn, now }: Props) {
             </Link>
           </h2>
           <Badge variant="govt">Govt</Badge>
+          {c.urgent && <Badge variant="urgent">Urgent</Badge>}
           {c.technology.map((t) => (
             <Badge key={t} variant="success">
               {TECHNOLOGY_BY_KEY[t].label}

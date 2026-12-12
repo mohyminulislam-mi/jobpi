@@ -30,7 +30,6 @@ import {
   Card,
   CompanyAvatar,
   VerticalStepper,
-  type Ad as AdView,
   type BadgeVariant,
   type Step,
 } from '@/components/ui';
@@ -45,11 +44,13 @@ import {
   similarJobs,
   type JobWithCompany,
 } from '@/lib/db';
+import { toAdView } from '@/lib/ads';
 import { daysLeft, deadlineLabel, formatDate, formatSalaryRange } from '@/lib/format';
 import { matchProfile } from '@/lib/match';
 import { getSessionToken } from '@/lib/auth';
 import { getViewer } from '@/lib/session';
-import type { Ad, Experience } from '@/lib/types';
+import { SITE_URL } from '@/lib/site';
+import type { Experience } from '@/lib/types';
 
 type Props = { params: { slug: string } };
 
@@ -59,9 +60,6 @@ const EXPERIENCE_TEXT: Record<Experience, string> = {
   '3-5': '3 – 5 years',
   '5+': '5+ years',
 };
-
-const toAdView = (ad: Ad | null): AdView | null =>
-  ad && { advertiser: ad.advertiser, initials: ad.advertiserInitials, title: ad.title, subtitle: ad.subtitle, cta: ad.cta, href: ad.url };
 
 async function load(slug: string) {
   const job = await getJobBySlug(slug);
@@ -73,7 +71,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!job) return { title: 'Job not found | jobpi' };
   const title = `${job.title} — ${job.company.name} | jobpi`;
   const description = `${job.title} at ${job.company.name}, ${job.area}. ${formatSalaryRange(job.salaryMin, job.salaryMax)}. ${job.summary}`.slice(0, 160);
-  return { title, description, openGraph: { title, description, type: 'website' } };
+  return { title, description, alternates: { canonical: `/jobs/${job.slug}` }, openGraph: { title, description, type: 'website', url: `/jobs/${job.slug}` } };
 }
 
 /** schema.org JobPosting so Google for Jobs can list it. */
@@ -85,10 +83,17 @@ function jobPostingLd(job: JobWithCompany) {
     description: [job.summary, ...job.responsibilities, ...job.requirements].join('\n'),
     datePosted: job.postedAt,
     validThrough: job.deadline,
+    url: `${SITE_URL}/jobs/${job.slug}`,
+    identifier: { '@type': 'PropertyValue', name: job.company.name, value: job.id },
+    directApply: true,
     employmentType: { 'full-time': 'FULL_TIME', 'part-time': 'PART_TIME', contract: 'CONTRACTOR', shift: 'FULL_TIME', internship: 'INTERN' }[
       job.employmentType
     ],
-    hiringOrganization: { '@type': 'Organization', name: job.company.name, sameAs: job.company.website },
+    hiringOrganization: {
+      '@type': 'Organization',
+      name: job.company.name,
+      ...(job.company.website && { sameAs: job.company.website }),
+    },
     jobLocation: {
       '@type': 'Place',
       address: { '@type': 'PostalAddress', addressLocality: job.area, addressRegion: DIVISION_LABEL[job.division], addressCountry: 'BD' },

@@ -20,10 +20,16 @@ export function NotificationSettingsCard({
   initial,
   role,
   technology,
+  sectionId = 'settings',
+  showApp = true,
 }: {
   initial: NotificationSettings;
   role: 'student' | 'employer';
   technology?: string;
+  /** Anchor of the card: /notifications#settings, /settings#notifications. */
+  sectionId?: string;
+  /** The lime "Jobpi App" card under it (Notifications page only). */
+  showApp?: boolean;
 }) {
   const [s, setS] = useState(initial);
   const [error, setError] = useState('');
@@ -63,7 +69,7 @@ export function NotificationSettingsCard({
 
   return (
     <div className="flex flex-col gap-6">
-      <section id="settings" aria-labelledby="ns-title" className="scroll-mt-24 rounded-3xl border border-line bg-white p-6 shadow-card">
+      <section id={sectionId} aria-labelledby="ns-title" className="scroll-mt-24 rounded-3xl border border-line bg-white p-6 shadow-card">
         <h2 id="ns-title" className="flex items-center gap-2 text-lg font-bold text-ink">
           <Settings className="h-5 w-5" aria-hidden /> Notification Settings
         </h2>
@@ -95,12 +101,13 @@ export function NotificationSettingsCard({
             );
           })}
         </div>
-        <p className="mt-3 text-xs text-ink-muted">SMS / WhatsApp / Email alert shighroi chalu hobe — ekhon pochondo save thakbe.</p>
+        <p className="mt-3 text-xs text-ink-muted">SMS alert pete Settings → General-e mobile verify koro (job alert, govt circular, deadline reminder). WhatsApp / Email shighroi.</p>
         <p aria-live="polite" className={cn('mt-2 text-xs', error ? 'text-danger' : 'text-brand-600')}>
           {error || (saved ? 'Saved.' : '')}
         </p>
       </section>
 
+      {showApp && (
       <section className="rounded-3xl bg-lime p-6 text-forest">
         <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-forest text-lime">
           <Phone className="h-6 w-6" aria-hidden />
@@ -116,6 +123,7 @@ export function NotificationSettingsCard({
         </div>
         <p className="mt-2 text-center text-xs font-semibold">Shighroi ashche</p>
       </section>
+      )}
     </div>
   );
 }

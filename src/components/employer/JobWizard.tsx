@@ -206,7 +206,7 @@ function stepIssues(f: Form, step: number): string[] {
   return out;
 }
 
-/** "Generate with AI" — a template draft for now; the real AI writer comes in Step 19. */
+/** Template draft: "Generate with AI" uses it when the AI is off or fails. */
 function templateDraft(f: Form) {
   const tech = f.technology.length ? technologyLabel(f.technology) : 'diploma';
   const role = f.title.trim() || 'this role';
@@ -241,6 +241,39 @@ export function JobWizard({ company, job }: { company: WizardCompany; job?: Empl
   const [issues, setIssues] = useState<string[]>([]);
   const [error, setError] = useState('');
   const [busy, start] = useTransition();
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiNote, setAiNote] = useState('');
+
+  // "Generate with AI" (Step 19): AI-written summary / responsibilities / requirements; the template if the AI is off.
+  const generate = async () => {
+    if (!f.title.trim()) {
+      setAiNote('Age job title likho.');
+      return;
+    }
+    if ((f.summary || f.responsibilities || f.requirements) && !window.confirm('Ekhon-kar description-er bodole AI draft boshabe?')) return;
+    setAiBusy(true);
+    setAiNote('');
+    try {
+      const d = await employerFetch<{ summary: string; responsibilities: string[]; requirements: string[] }>('ai/job-description', {
+        method: 'POST',
+        body: {
+          title: f.title,
+          technology: f.technology,
+          experience: f.experience,
+          employmentType: f.employmentType,
+          division: f.division,
+          skills: f.skills.split(',').map((x) => x.trim()).filter(Boolean),
+        },
+      });
+      setF((p) => ({ ...p, summary: d.summary, responsibilities: d.responsibilities.join('\n'), requirements: d.requirements.join('\n') }));
+      setAiNote('AI draft — porikkha kore edit koro.');
+    } catch (e) {
+      setF((p) => ({ ...p, ...templateDraft({ ...p, summary: '', responsibilities: '', requirements: '' }) }));
+      setAiNote(`${(e as Error).message} Template draft deya holo.`);
+    } finally {
+      setAiBusy(false);
+    }
+  };
   const live = job && ['active', 'paused', 'pending'].includes(job.status);
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((p) => ({ ...p, [k]: v }));
@@ -410,10 +443,15 @@ export function JobWizard({ company, job }: { company: WizardCompany; job?: Empl
               />
               <div className="flex items-center justify-between gap-3 border-t border-line pt-5">
                 <p className="text-sm font-semibold text-ink">Job description</p>
-                <Button type="button" variant="mint" size="sm" icon={Sparkles} onClick={() => setF((p) => ({ ...p, ...templateDraft(p) }))}>
-                  Generate with AI
+                <Button type="button" variant="mint" size="sm" icon={Sparkles} onClick={generate} disabled={aiBusy}>
+                  {aiBusy ? 'Writing…' : 'Generate with AI'}
                 </Button>
               </div>
+              {aiNote && (
+                <p role="status" className="-mt-2 text-sm text-ink-muted">
+                  {aiNote}
+                </p>
+              )}
               <Textarea label="Summary" rows={3} value={f.summary} onChange={(e) => set('summary', e.target.value)} maxLength={1000} hint="List card-e ei text dekhabe." />
               <Textarea label="Responsibilities" rows={5} value={f.responsibilities} onChange={(e) => set('responsibilities', e.target.value)} hint="Protiti line-e ekta." />
               <Textarea label="Requirements" rows={4} value={f.requirements} onChange={(e) => set('requirements', e.target.value)} hint="Protiti line-e ekta." />

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { setSessionCookie } from "@/lib/auth";
-import { ApiError, apiJson } from "@/lib/server";
+import { ApiError, apiJson, clientHeaders } from "@/lib/server";
 
 const STAFF_ROLES = ["admin", "manager"];
 
@@ -20,6 +20,7 @@ export async function POST(request) {
     result = await apiJson("/auth/login", {
       method: "POST",
       body: { email: email.trim(), password },
+      headers: clientHeaders(request),
     });
   } catch (error) {
     if (error instanceof ApiError && error.status < 500) {

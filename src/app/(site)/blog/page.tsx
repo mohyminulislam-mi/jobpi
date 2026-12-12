@@ -1,0 +1,172 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { Search } from 'lucide-react';
+import { AuthorBadge, BLOG_CATEGORIES, BlogCard, BlogCover, categoryOf, isBlogCategory } from '@/components/blog/shared';
+import { NewsletterCard } from '@/components/blog/NewsletterCard';
+import { Container } from '@/components/site/Container';
+import { PageHero } from '@/components/site/PageHero';
+import { AdSlot, EmptyState, Pagination } from '@/components/ui';
+import { cn } from '@/lib/cn';
+import { getActiveAd, listBlogPosts } from '@/lib/db';
+import { pageAds } from '@/lib/ads';
+import { formatDate } from '@/lib/format';
+import type { BlogCategory } from '@/lib/types';
+
+type Props = { searchParams: { category?: string; q?: string; page?: string } };
+
+export function generateMetadata({ searchParams }: Props): Metadata {
+  const cat = isBlogCategory(searchParams.category) ? categoryOf(searchParams.category) : null;
+  return {
+    title: cat ? `${cat.label} — Career Blog` : 'Career Blog',
+    description: 'Exam prep, CV tips, salary guide আর industrial attachment — diploma engineer-দের জন্য দরকারি সব লেখা।',
+    alternates: { canonical: cat ? `/blog?category=${cat.key}` : '/blog' },
+  };
+}
+
+function href(params: { category?: BlogCategory | ''; q?: string; page?: number }) {
+  const qs = new URLSearchParams();
+  if (params.category) qs.set('category', params.category);
+  if (params.q) qs.set('q', params.q);
+  if (params.page && params.page > 1) qs.set('page', String(params.page));
+  const s = qs.toString();
+  return s ? `/blog?${s}` : '/blog';
+}
+
+/** Career Blog (README 3.7, design 09): featured post, category chips, grid, sidebar. */
+export default async function BlogPage({ searchParams }: Props) {
+  const category = isBlogCategory(searchParams.category) ? searchParams.category : '';
+  const q = (searchParams.q ?? '').trim().slice(0, 80);
+  const page = Math.max(Number.parseInt(searchParams.page ?? '1', 10) || 1, 1);
+
+  const [data, adB01, adB02] = await Promise.all([
+    listBlogPosts({ category: category || undefined, q: q || undefined, page }),
+    getActiveAd('B-01'),
+    getActiveAd('B-02'),
+  ]);
+  const [adB01View, adB02View] = pageAds(adB01, adB02);
+  const { featured, posts, pagination, popular } = data;
+
+  return (
+    <div className="flex-1 bg-page">
+      <PageHero
+        title="Career Blog"
+        subtitle="Exam prep, CV tips, salary guide আর industrial attachment — diploma engineer-দের জন্য দরকারি সব লেখা।"
+        breadcrumb={[{ label: 'Home', href: '/' }, { label: 'Blog' }]}
+        overlap={Boolean(featured)}
+      />
+      <Container className={cn('pb-24', featured ? 'relative -mt-14' : 'pt-10')}>
+        {featured && (
+          <article className="group relative grid gap-8 rounded-3xl border border-line bg-white p-5 shadow-card md:grid-cols-[1.3fr_1fr] md:items-center md:p-8">
+            <BlogCover post={featured} size="lg" className="aspect-[2/1] md:aspect-auto md:h-[340px]" />
+            <div>
+              <span className="rounded-md bg-lime px-2.5 py-1 text-xs font-bold text-forest">Featured</span>
+              <h2 className="mt-4 text-2xl font-extrabold leading-tight text-forest md:text-4xl">
+                <Link href={`/blog/${featured.slug}`} className="after:absolute after:inset-0 group-hover:text-brand-700">
+                  {featured.title}
+                </Link>
+              </h2>
+              <p className="mt-4 text-ink-muted">{featured.excerpt}</p>
+              <div className="mt-6">
+                <AuthorBadge name={featured.author} sub={`${formatDate(featured.publishedAt)} · ${featured.readMinutes} min read`} />
+              </div>
+            </div>
+          </article>
+        )}
+
+        <nav aria-label="Blog categories" className={cn('flex flex-wrap gap-3', featured && 'mt-10')}>
+          {[{ key: '' as const, label: 'All' }, ...BLOG_CATEGORIES].map((c) => {
+            const active = c.key === category;
+            return (
+              <Link
+                key={c.key || 'all'}
+                href={href({ category: c.key, q })}
+                aria-current={active ? 'page' : undefined}
+                className={cn(
+                  'rounded-full border px-5 py-2 text-sm font-semibold transition-colors',
+                  active ? 'border-forest bg-forest text-white' : 'border-line bg-white text-ink hover:border-brand-300',
+                )}
+              >
+                {c.label}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="mt-8 grid items-start gap-8 lg:grid-cols-[1fr_340px]">
+          <div>
+            {q && (
+              <p className="mb-5 text-ink-muted">
+                “{q}” — {pagination.total}টি লেখা পাওয়া গেছে ·{' '}
+                <Link href={href({ category })} className="font-semibold text-brand-700 hover:underline">
+                  Clear search
+                </Link>
+              </p>
+            )}
+            {posts.length ? (
+              <div className="grid gap-6 sm:grid-cols-2">
+                {posts.map((p) => (
+                  <BlogCard key={p.id} post={p} />
+                ))}
+              </div>
+            ) : (
+              !featured && <EmptyState title="Kono lekha pawa jay ni" description="Onno category ba search diye dekho." />
+            )}
+            <AdSlot slotId="B-02" sizeLabel="728×90" layout="banner" ad={adB02View} className="mt-6" />
+            <Pagination
+              page={pagination.page}
+              totalPages={pagination.totalPages}
+              hrefFor={(p) => href({ category, q, page: p })}
+              className="mt-8"
+            />
+          </div>
+
+          <aside className="flex flex-col gap-6">
+            <form action="/blog" role="search" className="rounded-3xl border border-line bg-white p-5 shadow-card">
+              {category && <input type="hidden" name="category" value={category} />}
+              <label htmlFor="blog-q" className="sr-only">
+                Search articles
+              </label>
+              <div className="flex h-12 items-center gap-2 rounded-xl border border-line px-4 focus-within:border-brand-400">
+                <Search className="h-4 w-4 text-ink-subtle" aria-hidden />
+                <input
+                  id="blog-q"
+                  name="q"
+                  defaultValue={q}
+                  maxLength={80}
+                  placeholder="Search articles..."
+                  className="h-full flex-1 bg-transparent text-ink placeholder:text-ink-subtle focus:outline-none"
+                />
+              </div>
+            </form>
+
+            {popular.length > 0 && (
+              <section aria-labelledby="popular" className="rounded-3xl border border-line bg-white p-6 shadow-card">
+                <h2 id="popular" className="text-lg font-bold text-forest">
+                  Popular Posts
+                </h2>
+                <ol className="mt-4 divide-y divide-line">
+                  {popular.map((p, i) => (
+                    <li key={p.slug} className="flex gap-3 py-4 first:pt-0 last:pb-0">
+                      <span aria-hidden className="text-2xl font-light text-brand-600">
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      <div>
+                        <Link href={`/blog/${p.slug}`} className="font-semibold leading-snug text-forest hover:text-brand-700">
+                          {p.title}
+                        </Link>
+                        <p className="mt-1 text-xs text-ink-muted">{formatDate(p.publishedAt)}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+
+            <AdSlot slotId="B-01" sizeLabel="300×600" layout="tall" ad={adB01View} house />
+            <NewsletterCard />
+          </aside>
+        </div>
+      </Container>
+    </div>
+  );
+}

@@ -1,7 +1,7 @@
 import 'server-only';
 import { NextResponse, type NextRequest } from 'next/server';
 import { getSessionToken, setSessionCookie } from '@/lib/auth';
-import { API_BASE } from '@/lib/server';
+import { API_BASE, clientHeaders } from '@/lib/server';
 
 /**
  * Browser → jobfy-server proxy for logged-in calls. `/api/<route>/<path>` is
@@ -30,7 +30,13 @@ function sameOrigin(request: NextRequest): boolean {
   }
 }
 
-export async function proxyToApi(request: NextRequest, prefix: string, segments: string[] = []) {
+/** `optionalAuth`: public reads (feed) go through without a session too, just without the token. */
+export async function proxyToApi(
+  request: NextRequest,
+  prefix: string,
+  segments: string[] = [],
+  { optionalAuth = false }: { optionalAuth?: boolean } = {},
+) {
   if (!API_BASE) return badRequest('API_URL / NEXT_PUBLIC_API_URL is not configured', 500);
 
   if (segments.some((s) => !s || s === '.' || s === '..' || /[\\/]/.test(s))) {
@@ -42,9 +48,10 @@ export async function proxyToApi(request: NextRequest, prefix: string, segments:
   if (hasBody && !sameOrigin(request)) return badRequest('Cross-site request blocked', 403);
 
   const token = getSessionToken();
-  if (!token) return badRequest('Session expired. Please sign in again.', 401);
+  if (!token && !optionalAuth) return badRequest('Session expired. Please sign in again.', 401);
 
-  const headers = new Headers({ Authorization: `Bearer ${token}` });
+  // The visitor's IP / user agent: per-network limits (contact form) and the session list.
+  const headers = new Headers({ ...clientHeaders(request), ...(token ? { Authorization: `Bearer ${token}` } : {}) });
   for (const name of REQUEST_HEADERS) {
     const value = request.headers.get(name);
     if (value) headers.set(name, value);
@@ -67,10 +74,12 @@ export async function proxyToApi(request: NextRequest, prefix: string, segments:
 
   const contentType = upstream.headers.get('content-type') ?? '';
   if (!contentType.includes('application/json')) {
-    return new NextResponse(upstream.body, {
-      status: upstream.status,
-      headers: contentType ? { 'content-type': contentType } : undefined,
-    });
+    // CSV exports etc.: keep the download filename
+    const out: Record<string, string> = {};
+    if (contentType) out['content-type'] = contentType;
+    const disposition = upstream.headers.get('content-disposition');
+    if (disposition) out['content-disposition'] = disposition;
+    return new NextResponse(upstream.body, { status: upstream.status, headers: out });
   }
 
   const data = await upstream.json().catch(() => ({}));

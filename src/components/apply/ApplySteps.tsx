@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useState, type ReactNode } from 'react';
-import { BadgeCheck, Banknote, Check, FileText, Paperclip, Pencil, Sparkles, Trash2, X } from 'lucide-react';
+import { BadgeCheck, Banknote, Check, FileText, Loader2, Paperclip, Pencil, Sparkles, Trash2, X } from 'lucide-react';
 import { Button, Checkbox, Input, Textarea, UserAvatar } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { TECHNOLOGY_BY_KEY } from '@/lib/constants';
@@ -464,15 +464,45 @@ export function ScreeningStep({ ctx, draft, update, errors }: FormStepProps) {
         hint={`${draft.coverNote.length}/2000 · Profile theke draft banate nicher button chapo, tarpor nijer moto edit koro.`}
         wrapperClassName="mt-6"
       />
-      <Button
-        variant="mint"
-        icon={Sparkles}
-        className="mt-3"
-        onClick={() => update({ coverNote: draftCoverNote(profile, job, match) })}
-      >
-        Draft from my profile
-      </Button>
+      <CoverNoteAi jobId={job.id} onText={(coverNote) => update({ coverNote })} fallback={() => draftCoverNote(profile, job, match)} />
     </>
+  );
+}
+
+/** "Write with Jobpi AI": AI draft (Step 19); if the AI is off, over the limit or fails, the profile template. */
+function CoverNoteAi({ jobId, onText, fallback }: { jobId: string; onText: (t: string) => void; fallback: () => string }) {
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState('');
+  const write = async () => {
+    setBusy(true);
+    setNote('');
+    try {
+      const res = await fetch('/api/me/ai/cover-note', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ jobId }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.success) throw new Error(json?.message ?? 'AI draft hoyni.');
+      onText(json.data.text);
+      setNote(`AI draft — nijer moto edit koro. Ajke ${json.data.usage.used}/${json.data.usage.limit} AI use hoyeche.`);
+    } catch (e) {
+      onText(fallback());
+      setNote(`${(e as Error).message} Tai profile theke draft deya holo.`);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="mt-3 flex flex-wrap items-center gap-3">
+      <Button variant="mint" icon={busy ? undefined : Sparkles} onClick={write} disabled={busy}>
+        {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+        Write with Jobpi AI
+      </Button>
+      <p role="status" className="text-sm text-ink-muted">
+        {note}
+      </p>
+    </div>
   );
 }
 

@@ -8,7 +8,7 @@ import { LatestJobs } from '@/components/home/LatestJobs';
 import { StatsStrip } from '@/components/home/StatsStrip';
 import { circularToCard, jobToCard } from '@/components/jobs/jobCardData';
 import { Container } from '@/components/site/Container';
-import { AdSlot, type Ad as AdView } from '@/components/ui';
+import { AdSlot } from '@/components/ui';
 import {
   getActiveAd,
   getSiteSettings,
@@ -17,19 +17,10 @@ import {
   listCirculars,
   searchJobs,
 } from '@/lib/db';
-import type { Ad, HomeSectionKey } from '@/lib/types';
+import { pageAds } from '@/lib/ads';
+import type { HomeSectionKey } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
-
-const toAdView = (ad: Ad | null): AdView | null =>
-  ad && {
-    advertiser: ad.advertiser,
-    initials: ad.advertiserInitials,
-    title: ad.title,
-    subtitle: ad.subtitle,
-    cta: ad.cta,
-    href: ad.url,
-  };
 
 const DEFAULT_HERO: HeroConfig = {
   headline: 'Find Your Next Diploma Job in Bangladesh',
@@ -53,6 +44,7 @@ export default async function HomePage() {
     getActiveAd('H-01'),
     getActiveAd('H-02'),
   ]);
+  const [adH01View, adH02View] = pageAds(adH01, adH02);
 
   const sections = [...settings.homeSections].filter((s) => s.visible).sort((a, b) => a.order - b.order);
   const config = (key: HomeSectionKey) => sections.find((s) => s.key === key)?.config ?? {};
@@ -71,9 +63,9 @@ export default async function HomePage() {
     ),
     stats: () => <StatsStrip stats={stats} />,
     adH01: () =>
-      adH01 && (
+      adH01View && (
         <Container className="pt-12">
-          <AdSlot slotId="H-01" sizeLabel="970×90" layout="banner" ad={toAdView(adH01)} />
+          <AdSlot slotId="H-01" sizeLabel="970×90" layout="banner" ad={adH01View} />
         </Container>
       ),
     departments: () => <Departments counts={facets.technology} />,
@@ -83,7 +75,7 @@ export default async function HomePage() {
         cards={cards}
         totalJobs={latest.total}
         limit={latestLimit}
-        ad={adH02 && <AdSlot slotId="H-02" sizeLabel="Native" layout="banner" ad={toAdView(adH02)} />}
+        ad={adH02View && <AdSlot slotId="H-02" sizeLabel="Native" layout="banner" ad={adH02View} />}
       />
     ),
     features: () => <Features />,

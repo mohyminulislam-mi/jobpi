@@ -7,14 +7,15 @@ import { CompanyInternCta, HowItWorks } from '@/components/internships/Sidebar';
 import { INTERNSHIP_CHIPS, internshipHref, parseInternshipQuery, type InternshipQuery } from '@/components/internships/shared';
 import { Container } from '@/components/site/Container';
 import { PageHero } from '@/components/site/PageHero';
-import { AdSlot, Button, EmptyState, Pagination, SearchBar, type Ad as AdView } from '@/components/ui';
+import { AdSlot, Button, EmptyState, Pagination, SearchBar } from '@/components/ui';
 import { getSessionToken } from '@/lib/auth';
 import { cn } from '@/lib/cn';
 import { DIVISIONS, DIVISION_LABEL, TECHNOLOGIES, TECHNOLOGY_BY_KEY, technologyLabel } from '@/lib/constants';
 import { getActiveAd, listInternships, listMyInternshipApplications, listSavedIds, type InternshipWithCompany } from '@/lib/db';
+import { toAdView } from '@/lib/ads';
 import { formatCount } from '@/lib/format';
 import { getViewer, type Viewer } from '@/lib/session';
-import type { Ad, Division } from '@/lib/types';
+import type { Division } from '@/lib/types';
 
 export const metadata: Metadata = {
   title: 'Industrial Attachment & Internship for Diploma Students | jobpi',
@@ -24,9 +25,6 @@ export const metadata: Metadata = {
 const PAGE_SIZE = 12;
 
 type SearchParams = Record<string, string | string[] | undefined>;
-
-const toAdView = (ad: Ad | null): AdView | null =>
-  ad && { advertiser: ad.advertiser, initials: ad.advertiserInitials, title: ad.title, subtitle: ad.subtitle, cta: ad.cta, href: ad.url };
 
 const ordinal = (n: number) => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`;
 

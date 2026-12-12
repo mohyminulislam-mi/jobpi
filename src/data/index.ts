@@ -1,10 +1,9 @@
 /** Seed data. Only db.ts should import this; pages go through db.ts helpers. */
-export { companies, companyReviews } from './companies';
+export { companies } from './companies';
 export { jobs } from './jobs';
 export { circulars } from './circulars';
 export { internships } from './internships';
 export { users, profiles, DEMO_PASSWORD_HASH } from './users';
 export { applications } from './applications';
-export { posts, reports, trendingHashtags } from './feed';
-export { plans, ads, adRates, boostPrices, YEARLY_DISCOUNT } from './monetization';
-export { blogPosts, siteSettings, siteStats } from './content';
+export { boostPrices } from './monetization';
+export { siteSettings, siteStats } from './content';

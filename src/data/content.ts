@@ -1,4 +1,4 @@
-import type { BlogPost, SiteSettings } from '@/lib/types';
+import type { SiteSettings } from '@/lib/types';
 import { daysAgo } from './time';
 
 /**
@@ -17,65 +17,6 @@ export const siteStats = {
   hired: 12000,
   internships: 184,
 } as const;
-
-export const blogPosts: BlogPost[] = [
-  {
-    id: 'b-1',
-    slug: 'sae-civil-exam-preparation-guide',
-    title: 'SAE (Civil) Exam Preparation — ৯০ দিনের পূর্ণ গাইড',
-    excerpt: 'Syllabus, chapter-wise MCQ weight, best book list ar daily routine — PWD, LGED, DPHE sob exam-er jonno.',
-    cover: null,
-    body: '## Syllabus\n\nBuilding Construction, Estimating, RCC, Surveying...\n\n## Routine\n\n...',
-    category: 'exam-prep',
-    tags: ['SAE_Exam2026', 'CivilDiploma'],
-    author: 'Tanvir Sarkar',
-    readMinutes: 8,
-    views: 12400,
-    publishedAt: daysAgo(4),
-  },
-  {
-    id: 'b-2',
-    slug: 'diploma-engineer-salary-bangladesh-2026',
-    title: 'Diploma Engineer Salary in Bangladesh 2026',
-    excerpt: 'Technology o experience onujayi private o govt salary range — Civil, Electrical, Mechanical, Computer.',
-    cover: null,
-    body: '| Technology | Fresher | 3–5 yr |\n|---|---|---|\n| Civil | 18k–25k | 30k–45k |',
-    category: 'salary',
-    tags: ['Salary'],
-    author: 'Jobpi Team',
-    readMinutes: 6,
-    views: 9800,
-    publishedAt: daysAgo(9),
-  },
-  {
-    id: 'b-3',
-    slug: 'industrial-attachment-kivabe-paben',
-    title: 'Industrial Attachment কিভাবে পাবেন — Step by step',
-    excerpt: 'Institute letter, company khoja, logbook — BTEB attachment-er sob proshner uttor.',
-    cover: null,
-    body: '## Kobe shuru korben\n\n7th semester-er shuru thekei...',
-    category: 'internship',
-    tags: ['IndustrialAttachment'],
-    author: 'Jobpi Team',
-    readMinutes: 5,
-    views: 7300,
-    publishedAt: daysAgo(14),
-  },
-  {
-    id: 'b-4',
-    slug: 'site-supervisor-viva-common-questions',
-    title: 'Site Supervisor Viva — ২০টি কমন প্রশ্ন',
-    excerpt: 'Cement, curing, shuttering, BOQ — interview-e ja jiggesh kore, uttor shoho.',
-    cover: null,
-    body: '1. 1 bag cement = 1.25 cft...',
-    category: 'interview',
-    tags: ['InterviewTips'],
-    author: 'Mahfuz Islam',
-    readMinutes: 7,
-    views: 5100,
-    publishedAt: daysAgo(20),
-  },
-];
 
 /** Admin Homepage builder (design 39) drives Home (3.1) section order and visibility. */
 export const siteSettings: SiteSettings = {

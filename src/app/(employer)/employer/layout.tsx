@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { EmployerSidebar } from '@/components/employer/EmployerSidebar';
 import { Container } from '@/components/site/Container';
 import { Navbar } from '@/components/site/Navbar';
-import { EmptyState } from '@/components/ui';
+import { CompanySetup } from '@/components/employer/CompanyProfileForm';
 import { getCompany } from '@/lib/db';
 import { getCurrentUser, getSessionUser } from '@/lib/session';
 
@@ -33,10 +33,7 @@ export default async function EmployerLayout({ children }: { children: React.Rea
               <div className="min-w-0">{children}</div>
             </div>
           ) : (
-            <EmptyState
-              title="Company account link nei"
-              description="Ei employer account-er sathe kono company jukto nei. Support-e jogajog koro, amra jukto kore dibo."
-            />
+            <CompanySetup />
           )}
         </Container>
       </main>

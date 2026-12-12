@@ -186,9 +186,9 @@ function RowMenu({ job, onAction }: { job: AdminJob; onAction: (action: Action) 
 
 /* -------------------------------------------------------------- the page */
 
-export default function JobsAdmin({ initialQuery = '' }: { initialQuery?: string }) {
+export default function JobsAdmin({ initialQuery = '', initialTab = 'all' }: { initialQuery?: string; initialTab?: string }) {
   const router = useRouter();
-  const [tab, setTab] = useState<Tab>('all');
+  const [tab, setTab] = useState<Tab>(TABS.some((t) => t.key === initialTab) ? (initialTab as Tab) : 'all');
   const [query, setQuery] = useState(initialQuery);
   const [search, setSearch] = useState(initialQuery); // applied after a short pause
   const [technology, setTechnology] = useState('');

@@ -18,7 +18,6 @@ export function LoginForm({ next, initialRole }: { next: string | null; initialR
   const [role, setRole] = useState<SignupRole>(initialRole);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [note, setNote] = useState<string | null>(null);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -81,17 +80,12 @@ export function LoginForm({ next, initialRole }: { next: string | null; initialR
 
         <div className="flex items-center justify-between">
           <Checkbox name="rememberMe" label="Remember me" defaultChecked />
-          <button
-            type="button"
-            onClick={() => setNote(`Password reset ${SOON}। এখন jobpi support-এর সাথে যোগাযোগ করো।`)}
-            className="text-sm font-semibold text-brand-600 hover:text-brand-700"
-          >
+          <Link href="/forgot-password" className="text-sm font-semibold text-brand-600 hover:text-brand-700">
             Forgot password?
-          </button>
+          </Link>
         </div>
 
         {error && <FormMessage tone="error">{error}</FormMessage>}
-        {note && <FormMessage tone="info">{note}</FormMessage>}
 
         <Button type="submit" size="lg" fullWidth disabled={busy} className="h-14 text-lg">
           {busy ? 'Logging in…' : 'Login'}

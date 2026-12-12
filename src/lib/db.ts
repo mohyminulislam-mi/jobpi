@@ -1,24 +1,33 @@
 import 'server-only';
-import { randomUUID } from 'crypto';
 import { cache } from 'react';
-import * as seed from '@/data';
 import { matchProfile, type MatchResult } from './match';
 import { getSessionToken } from './auth';
 import { api, apiOrNull } from './server';
 import type {
+  AccountState,
+  PersonPage,
   Ad,
+  AiChat,
+  AiChatSummary,
+  AiUsage,
   Application,
   ApplicationStage,
-  BlogPost,
+  BlogArticle,
+  BlogCategory,
+  BlogListPage,
   CandidateProfile,
   CircularStage,
   Company,
-  CompanyReview,
+  CompanyPage,
   CompanyStatus,
   Conversation,
   Division,
   Experience,
   ExperienceEntry,
+  FeedPage,
+  FeedPost,
+  FeedSidebarData,
+  FeedView,
   GovtCircular,
   ID,
   ISODate,
@@ -33,14 +42,13 @@ import type {
   Notification,
   NotificationCategory,
   NotificationSettings,
-  Plan,
+  PricingData,
   PlanId,
-  Post,
   PublicUser,
-  Report,
   Role,
   SiteSettings,
   Technology,
+  TrendingTag,
   User,
 } from './types';
 
@@ -50,46 +58,13 @@ import type {
  *
  * From jobfy-server (MongoDB): companies, jobs, govt circulars, internships,
  * site settings and stats (Step 8), candidate profiles (Step 11), applications
- * (Step 12), saved jobs / circulars (Step 13).
- * Still in-memory mock from src/data (resets on restart): everything else,
- * until its step moves it. Mock records point at server records by the same
- * seed ids (j-1, c-abc...).
+ * (Step 12), saved jobs / circulars (Step 13), messages / notifications
+ * (Step 17), social feed (Step 18), ads (Step 22). Nothing is mocked any more;
+ * src/data only feeds the server seed and a few static lists.
  */
-
-interface Store {
-  companyReviews: CompanyReview[];
-  posts: Post[];
-  reports: Report[];
-  ads: Ad[];
-  plans: Plan[];
-  blogPosts: BlogPost[];
-}
-
-function createStore(): Store {
-  // Deep copy so seed modules stay pristine.
-  return structuredClone({
-    companyReviews: seed.companyReviews,
-    posts: seed.posts,
-    reports: seed.reports,
-    ads: seed.ads,
-    plans: seed.plans,
-    blogPosts: seed.blogPosts,
-  });
-}
-
-// Survive Next.js dev hot reloads of route modules.
-const g = globalThis as unknown as { __jobpiDb?: Store };
-const store: Store = (g.__jobpiDb ??= createStore());
-
-/** Reset to seed data (tests, admin "reset demo"). */
-export async function resetDb(): Promise<void> {
-  Object.assign(store, createStore());
-}
 
 /* ------------------------------------------------------------- helpers */
 
-const now = () => new Date().toISOString();
-const newId = (prefix: string) => `${prefix}-${randomUUID().slice(0, 8)}`;
 const norm = (s: string) => s.trim().toLowerCase();
 
 export interface Page<T> {
@@ -189,9 +164,10 @@ export async function getCompanyBySlug(slug: string): Promise<Company | null> {
   return apiOrNull<Company>(`/companies/slug/${encodeURIComponent(slug)}`);
 }
 
-export async function listCompanyReviews(companyId: ID): Promise<CompanyReview[]> {
-  return store.companyReviews.filter((r) => r.companyId === companyId).sort(byNewest);
-}
+/** Company Profile: company, open jobs + internships, reviews, posts, viewer's follow / message / review state. */
+export const getCompanyPage = cache(async (slug: string, token: string | null): Promise<CompanyPage | null> =>
+  apiOrNull<CompanyPage>(`/companies/slug/${encodeURIComponent(slug)}/page`, { token: token ?? undefined }),
+);
 
 /* ---------------------------------------------------------------- Jobs */
 
@@ -435,92 +411,36 @@ export const getMyApplication = cache(async (token: string, jobId: ID): Promise<
   apiOrNull<Application>(`/me/applications/job/${encodeURIComponent(jobId)}`, { token }),
 );
 
-/* ----------------------------------------------------------------- Feed */
+/* ------------------------------------------------- Social Feed (Step 18) */
 
-export type PostWithAuthor = Post & {
-  author: PublicUser;
-  /** Set when the author is an employer posting for their company. */
-  company?: Company;
-  job?: JobWithCompany;
-};
-
-/** Null when the author's account is gone or suspended (the post is hidden). */
-async function withAuthor(p: Post): Promise<PostWithAuthor | null> {
-  const author = await getUserById(p.authorId);
-  if (!author) return null;
-  const [company, job] = await Promise.all([
-    author.companyId ? getCompany(author.companyId) : null,
-    p.jobId ? getJob(p.jobId) : null,
-  ]);
-  return { ...p, author, company: company ?? undefined, job: job ?? undefined };
+export interface FeedQuery {
+  view?: FeedView;
+  /** Technology tab for logged-out visitors / another technology. */
+  tech?: Technology;
+  tag?: string;
+  /** Username or id: one person's posts. */
+  author?: string;
+  before?: string;
 }
 
-const present = <T,>(x: T | null): x is T => x != null;
-
-export async function listPosts(
-  filter: { authorId?: ID; hashtag?: string; includeHidden?: boolean; page?: number; pageSize?: number } = {},
-): Promise<Page<PostWithAuthor>> {
-  const list = store.posts
-    .filter((p) => filter.includeHidden || p.status === 'visible')
-    .filter((p) => !filter.authorId || p.authorId === filter.authorId)
-    .filter((p) => !filter.hashtag || p.hashtags.some((h) => norm(h) === norm(filter.hashtag!)))
-    .sort(byNewest);
-  const page = paginate(list, filter.page, filter.pageSize ?? 20);
-  return { ...page, items: (await Promise.all(page.items.map(withAuthor))).filter(present) };
+/** A page of the feed. Pass the session token so reacted / saved / voted state comes back. */
+export async function listFeed(token: string | null, q: FeedQuery = {}): Promise<FeedPage> {
+  return api<FeedPage>('/feed', { token, query: { ...q } });
 }
 
-export async function getPost(id: ID): Promise<PostWithAuthor | null> {
-  const p = store.posts.find((x) => x.id === id);
-  return p ? withAuthor(p) : null;
+/** One visible post (share link `/feed?post=<id>`), null if gone. */
+export async function getFeedPost(token: string | null, id: ID): Promise<FeedPost | null> {
+  return apiOrNull<FeedPost>(`/feed/posts/${encodeURIComponent(id)}`, { token });
 }
 
-export type NewPost = Pick<Post, 'authorId' | 'content'> &
-  Partial<Pick<Post, 'type' | 'attachments' | 'poll' | 'jobId'>>;
-
-export async function createPost(data: NewPost): Promise<PostWithAuthor> {
-  const post: Post = {
-    type: 'text',
-    attachments: [],
-    ...data,
-    id: newId('p'),
-    hashtags: Array.from(data.content.matchAll(/#([A-Za-z0-9_\u0980-\u09FF]+)/g), (m) => m[1]),
-    reactions: 0,
-    comments: 0,
-    shares: 0,
-    createdAt: now(),
-    status: 'visible',
-  };
-  const withAuthorPost = await withAuthor(post);
-  if (!withAuthorPost) throw new Error('Post author not found.');
-  store.posts.push(post);
-  return withAuthorPost;
+/** "Trending on Jobpi": most used hashtags of the last 30 days. */
+export async function trendingHashtags(): Promise<TrendingTag[]> {
+  return api<TrendingTag[]>('/feed/trending');
 }
 
-/** Bump a counter: reactions (+1 / -1 for unlike), comments, shares. */
-export async function bumpPost(id: ID, field: 'reactions' | 'comments' | 'shares', by = 1): Promise<Post | null> {
-  const p = store.posts.find((x) => x.id === id);
-  if (!p) return null;
-  p[field] = Math.max(0, p[field] + by);
-  return p;
-}
-
-export async function updatePost(id: ID, patch: Partial<Omit<Post, 'id'>>): Promise<Post | null> {
-  return update<Post>(store.posts, id, patch);
-}
-
-export async function listReports(): Promise<(Report & { post: PostWithAuthor })[]> {
-  const reports = [...store.reports].sort(byNewest);
-  const rows = await Promise.all(
-    reports.map(async (r) => {
-      const post = await withAuthor(store.posts.find((p) => p.id === r.postId)!);
-      return post && { ...r, post };
-    }),
-  );
-  return rows.filter(present);
-}
-
-export async function trendingHashtags() {
-  return seed.trendingHashtags;
+/** Left profile card numbers and "Add to your feed" (students and employers). */
+export async function getFeedSidebar(token: string): Promise<FeedSidebarData> {
+  return api<FeedSidebarData>('/me/feed/sidebar', { token });
 }
 
 /* ------------------------------------------------- Messages (Step 17) */
@@ -581,45 +501,45 @@ export async function getNotificationSettings(token: string): Promise<Notificati
 /* ------------------------------------------------------------------ Ads */
 
 /**
- * The ad to show in a slot, or null (render nothing). Targeted ads win over
- * untargeted ones; an ad's empty targeting list means "everyone".
+ * The ad to show in a slot, or null (render nothing): a running campaign from
+ * jobfy-server (admin Ads & Sponsors). Targeted ads win over untargeted ones;
+ * an empty targeting list means "everyone". Failures → null, never a broken page.
  */
 export async function getActiveAd(
   slotId: string,
   ctx: { technology?: Technology; division?: Division } = {},
 ): Promise<Ad | null> {
-  const t = now();
-  const fits = (a: Ad) =>
-    (!a.targeting.technology.length || (ctx.technology != null && a.targeting.technology.includes(ctx.technology))) &&
-    (!a.targeting.divisions.length || (ctx.division != null && a.targeting.divisions.includes(ctx.division)));
-  const live = store.ads.filter((a) => a.slotId === slotId && a.startsAt <= t && a.endsAt >= t && fits(a));
-  const specificity = (a: Ad) => a.targeting.technology.length + a.targeting.divisions.length;
-  return live.sort((a, b) => specificity(b) - specificity(a))[0] ?? null;
-}
-
-export async function listAds(): Promise<Ad[]> {
-  return store.ads;
-}
-
-export async function recordAdEvent(id: ID, event: 'view' | 'click'): Promise<void> {
-  const ad = store.ads.find((a) => a.id === id);
-  if (ad) ad[event === 'view' ? 'views' : 'clicks']++;
+  try {
+    return await api<Ad | null>(`/ads/slot/${encodeURIComponent(slotId)}`, {
+      query: { technology: ctx.technology, division: ctx.division },
+    });
+  } catch {
+    return null;
+  }
 }
 
 /* --------------------------------------------------- Plans / content / settings */
 
-export async function listPlans(): Promise<Plan[]> {
-  return store.plans;
+/** Plans + ad price table for Pricing (cached 5 min by the server). */
+export async function getPricing(): Promise<PricingData> {
+  return api<PricingData>('/site/pricing');
 }
 
-export async function listBlogPosts(filter: { category?: BlogPost['category'] } = {}): Promise<BlogPost[]> {
-  return store.blogPosts
-    .filter((b) => !filter.category || b.category === filter.category)
-    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
+/** Career Blog list (design 09): ?category, ?q, ?page. */
+export async function listBlogPosts(query: { category?: BlogCategory; q?: string; page?: number } = {}): Promise<BlogListPage> {
+  return api<BlogListPage>('/blog', { query: { category: query.category, q: query.q, page: query.page } });
 }
 
-export async function getBlogPost(slug: string): Promise<BlogPost | null> {
-  return store.blogPosts.find((b) => b.slug === slug) ?? null;
+/** One article with TOC, related posts, linked circular and the viewer's like / save state. */
+export const getBlogArticle = cache(async (slug: string, token?: string | null): Promise<BlogArticle | null> =>
+  apiOrNull<BlogArticle>(`/blog/${encodeURIComponent(slug)}`, { token: token ?? undefined }),
+);
+
+/** +1 view (fire-and-forget from the page render). */
+export async function recordBlogView(slug: string): Promise<void> {
+  await api(`/blog/${encodeURIComponent(slug)}/view`, { method: 'POST' }).catch((e) =>
+    console.error('recordBlogView failed:', (e as Error).message),
+  );
 }
 
 /** Home sections, branding. `blockedKeywords` is admin-only, so it's empty here. */
@@ -726,4 +646,36 @@ export async function listInternshipRequests(
   internshipId: ID,
 ): Promise<{ internship: Internship; requests: InternshipRequest[] } | null> {
   return apiOrNull(`/employer/internships/${encodeURIComponent(internshipId)}/requests`, { token });
+}
+
+/* ------------------------------------------------------ Ask AI (Step 19) */
+
+export async function listAiChats(token: string): Promise<AiChatSummary[]> {
+  return api<AiChatSummary[]>('/me/ai/chats', { token });
+}
+
+export async function getAiChat(token: string, id: ID): Promise<AiChat | null> {
+  return apiOrNull<AiChat>(`/me/ai/chats/${encodeURIComponent(id)}`, { token });
+}
+
+export async function getAiUsage(token: string): Promise<AiUsage> {
+  return api<AiUsage>('/me/ai/usage', { token });
+}
+
+/* ------------------------------------------------- Public profile, Settings */
+
+/** Everything /u/:username shows. `token` lets the server know the viewer (Follow, Message, CV). */
+export const getPersonPage = cache(async (key: string, token: string | null): Promise<PersonPage | null> =>
+  apiOrNull<PersonPage>(`/people/${encodeURIComponent(key)}/page`, { token }),
+);
+
+/** Settings: account fields, privacy and logged-in devices. */
+export async function getAccount(token: string): Promise<AccountState> {
+  return api<AccountState>('/me/account', { token });
+}
+
+/** Employer's own company with verification papers + admin's request note (`/employer/company`). */
+export async function getMyCompany(token: string): Promise<(Company & { requestNote?: string; docsSubmittedAt?: string | null }) | null> {
+  const r = await api<{ company: (Company & { requestNote?: string; docsSubmittedAt?: string | null }) | null }>('/employer/company', { token });
+  return r.company;
 }

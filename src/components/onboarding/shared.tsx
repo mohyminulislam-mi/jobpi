@@ -1,9 +1,19 @@
 'use client';
 
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
+import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui';
-import type { MyProfileState, ProfileStep, Technology } from '@/lib/types';
+import type { MyProfileState, ProfileSaveStep, ProfileStep, Technology } from '@/lib/types';
+
+/**
+ * Edit Profile (design 17) shows the same step forms as Setup Profile, but
+ * with a plain heading and Cancel / Save Changes instead of the wizard's
+ * "Step 2 of 5" and Skip / Save & Continue.
+ */
+const EditMode = createContext<{ cancelHref: string } | null>(null);
+export const EditModeProvider = EditMode.Provider;
+export const useEditMode = () => useContext(EditMode);
 
 export { STEPS, isProfileStep } from './steps';
 import { STEPS } from './steps';
@@ -26,7 +36,7 @@ async function call(path: string, init: RequestInit): Promise<MyProfileState> {
 }
 
 /** PUT /api/me/profile with one step's fields; returns the fresh state. */
-export function saveStep(step: ProfileStep, fields: Record<string, unknown>) {
+export function saveStep(step: ProfileSaveStep, fields: Record<string, unknown>) {
   return call('profile', {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
@@ -78,6 +88,15 @@ export async function runSave(
 
 /** Card heading: "STEP 2 OF 5" + title. */
 export function StepHeading({ index, title, children }: { index: number; title: string; children?: ReactNode }) {
+  const edit = useEditMode();
+  if (edit) {
+    return (
+      <div className="mb-6">
+        <h2 className="text-2xl font-extrabold tracking-tight text-forest">{title}</h2>
+        {children && <p className="mt-1 text-sm text-ink-muted">{children}</p>}
+      </div>
+    );
+  }
   return (
     <div className="mb-6">
       <p className="text-sm font-bold uppercase tracking-[0.2em] text-brand-600">
@@ -114,6 +133,8 @@ export function StepFooter({
   busy: boolean;
   last: boolean;
 }) {
+  const edit = useEditMode();
+  if (edit) return <EditFooter busy={busy} cancelHref={edit.cancelHref} />;
   return (
     <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-line pt-6">
       {onBack && (
@@ -130,6 +151,24 @@ export function StepFooter({
           {busy ? 'Saving…' : last ? 'Save & Finish' : 'Save & Continue'}
         </Button>
       </div>
+    </div>
+  );
+}
+
+/** Edit Profile: Cancel (back to the public profile) · Save Changes. */
+export function EditFooter({ busy, cancelHref }: { busy: boolean; cancelHref: string }) {
+  return (
+    <div className="mt-8 flex flex-wrap items-center justify-end gap-3 border-t border-line pt-6">
+      <Link
+        href={cancelHref}
+        className="inline-flex h-12 items-center rounded-xl border border-line bg-white px-6 font-semibold text-ink hover:bg-page"
+      >
+        Cancel
+      </Link>
+      <Button type="submit" size="lg" disabled={busy}>
+        {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+        {busy ? 'Saving…' : 'Save Changes'}
+      </Button>
     </div>
   );
 }

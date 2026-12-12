@@ -2,9 +2,9 @@
 
 import { useRef, useState, type FormEvent } from 'react';
 import { BadgeCheck, Camera, Loader2, Mail, Phone, Trash2, User } from 'lucide-react';
-import { Button, Input, Select, UserAvatar } from '@/components/ui';
+import { Button, Input, Select, Textarea, UserAvatar } from '@/components/ui';
 import { DIVISIONS } from '@/lib/constants';
-import { removeFile, runSave, saveStep, SaveError, StepError, StepFooter, StepHeading, uploadFile, type StepProps } from './shared';
+import { removeFile, runSave, saveStep, SaveError, StepError, StepFooter, StepHeading, uploadFile, useEditMode, type StepProps } from './shared';
 
 const GENDERS = [
   { value: 'male', label: 'Male' },
@@ -23,6 +23,9 @@ export function BasicStep({ state, onSaved, onChange, onSkip, last }: StepProps)
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  // Edit Profile adds headline, about and links (they live on the diploma profile).
+  const edit = useEditMode();
+  const profile = edit ? state.profile : null;
 
   async function onPhoto(file: File | undefined) {
     if (!file) return;
@@ -77,6 +80,9 @@ export function BasicStep({ state, onSaved, onChange, onSkip, last }: StepProps)
         dob: v('dob'),
         gender: v('gender'),
         division: v('division'),
+        ...(profile
+          ? { headline: v('headline'), about: v('about'), facebook: v('facebook'), linkedin: v('linkedin') }
+          : {}),
       }),
       onSaved,
     );
@@ -85,14 +91,14 @@ export function BasicStep({ state, onSaved, onChange, onSkip, last }: StepProps)
   return (
     <form onSubmit={onSubmit} noValidate>
       <StepHeading index={0} title="Basic Info">
-        Recruiter prothome eigulo dekhe.
+        {edit ? null : 'Recruiter prothome eigulo dekhe.'}
       </StepHeading>
 
       <div className="flex flex-wrap items-center gap-5 rounded-2xl border border-dashed border-line p-4">
         <UserAvatar name={account.name} src={account.avatar} size="xl" />
         <div className="flex-1">
           <p className="font-semibold text-ink">Profile photo</p>
-          <p className="text-sm text-ink-muted">Porishkar mukh, formal chobi. JPG / PNG, 5 MB porjonto.</p>
+          <p className="text-sm text-ink-muted">Formal ছবি দিলে recruiter response ২x বাড়ে · JPG / PNG, 5 MB porjonto.</p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button
               variant="mint"
@@ -142,7 +148,14 @@ export function BasicStep({ state, onSaved, onChange, onSkip, last }: StepProps)
             )
           }
         />
-        <Input label="Email" icon={Mail} value={account.email} readOnly disabled />
+        <Input
+          label="Email"
+          icon={Mail}
+          value={account.email}
+          readOnly
+          disabled
+          hint={edit ? <a href="/settings#general" className="font-semibold text-brand-700 hover:underline">Mobile / email Settings theke bodlao</a> : undefined}
+        />
         <Input
           name="dob"
           type="date"
@@ -171,6 +184,30 @@ export function BasicStep({ state, onSaved, onChange, onSkip, last }: StepProps)
           error={errors.division}
           wrapperClassName="sm:col-span-2"
         />
+        {profile && (
+          <>
+            <Input
+              name="headline"
+              label="Headline"
+              defaultValue={profile.headline}
+              placeholder="Diploma in Civil · Site Supervision · AutoCAD"
+              maxLength={120}
+              hint="Profile-এ নামের নিচে দেখাবে"
+              wrapperClassName="sm:col-span-2"
+            />
+            <Textarea
+              name="about"
+              label="About me"
+              defaultValue={profile.about}
+              rows={4}
+              maxLength={2000}
+              placeholder="Kon polytechnic, ki kaj korecho, ki shikhte chao…"
+              wrapperClassName="sm:col-span-2"
+            />
+            <Input name="facebook" label="Facebook" defaultValue={profile.links.facebook ?? ''} placeholder="facebook.com/…" maxLength={300} />
+            <Input name="linkedin" label="LinkedIn" defaultValue={profile.links.linkedin ?? ''} placeholder="linkedin.com/in/…" maxLength={300} />
+          </>
+        )}
       </div>
 
       <StepError message={error} />

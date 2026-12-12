@@ -5,16 +5,16 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { Bell, BellRing, Bookmark } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
-interface SaveTarget {
-  targetType: 'job' | 'circular' | 'internship';
+export interface SaveTarget {
+  targetType: 'job' | 'circular' | 'internship' | 'post';
   targetId: string;
   initialSaved: boolean;
   /** Logged out → send to login and come back here. */
   loggedIn: boolean;
 }
 
-/** Save / unsave state. Optimistic; rolls back if the request fails. */
-function useSavedToggle({ targetType, targetId, initialSaved, loggedIn }: SaveTarget) {
+/** Save / unsave state. Optimistic; rolls back if the request fails. Feed posts use it too. */
+export function useSavedToggle({ targetType, targetId, initialSaved, loggedIn }: SaveTarget) {
   const [saved, setSaved] = useState(initialSaved);
   const [busy, setBusy] = useState(false);
   const router = useRouter();

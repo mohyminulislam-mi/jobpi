@@ -112,13 +112,36 @@ export interface Company {
   planExpiresAt: ISODate | null;
 }
 
+/** "What employees say" (Company Profile, design 21). Author name is "Mahfuz I.". */
 export interface CompanyReview {
   id: ID;
-  companyId: ID;
-  userId: ID;
   rating: number;
   text: string;
   createdAt: ISODate;
+  author: FeedPerson;
+  mine: boolean;
+}
+
+/** jobfy-server `GET /api/companies/slug/:slug/page` (design 21). */
+export interface CompanyPage {
+  company: Omit<Company, 'documents' | 'planExpiresAt'>;
+  jobs: Job[];
+  internships: Internship[];
+  reviews: CompanyReview[];
+  posts: { id: ID; type: string; content: string; createdAt: ISODate; reactions: number; comments: number }[];
+  stats: { followers: number; offers: number; hiringFor: Technology[] };
+  viewer: {
+    loggedIn: boolean;
+    role: Role | null;
+    following: boolean;
+    canFollow: boolean;
+    /** The company's own HR account. */
+    isStaff: boolean;
+    /** Only after applying: HR replies in the application thread. */
+    canMessage: boolean;
+    canReview: boolean;
+    myReview: { rating: number; text: string } | null;
+  };
 }
 
 /* -------------------------------------------------------- Govt circular */
@@ -147,6 +170,10 @@ export interface GovtCircular {
   examDate?: ISODate;
   /** Bangla step-by-step apply guide. */
   applyGuide: string[];
+  /** Admin (Step 22): Urgent badge, Home big card first, SEO description. */
+  urgent?: boolean;
+  featured?: boolean;
+  metaDescription?: string;
 }
 
 /* ----------------------------------------------------------- Internship */
@@ -207,10 +234,19 @@ export interface User {
   gender: Gender | null;
   division: Division | null;
   twoFactor: boolean;
+  /** Settings → Privacy (site users). */
+  privacy?: AccountPrivacy;
   status: 'active' | 'banned';
   /** Employers only: the company they post for. */
   companyId?: ID;
   createdAt: ISODate;
+}
+
+export interface AccountPrivacy {
+  /** members = only logged-in jobpi users can open /u/:username. */
+  profile: 'public' | 'members';
+  /** Recruiters can find the student in candidate search. */
+  searchable: boolean;
 }
 
 /** User without secrets — safe to send to the browser. */
@@ -245,6 +281,9 @@ export interface CandidateProfile {
   btebRoll: string;
   regNo: string;
   btebVerified: boolean;
+  /** Admin rejected the roll / reg (Step 22); btebNote says why. Reset when the roll changes. */
+  btebRejected?: boolean;
+  btebNote?: string;
   technology: Technology;
   institute: string;
   session: string;
@@ -261,10 +300,13 @@ export interface CandidateProfile {
   headline: string;
   about: string;
   openToWork: boolean;
+  languages?: string[];
   links: { facebook?: string; linkedin?: string };
   cvUrl: string | null;
   /** Original file name of the uploaded CV. */
   cvName?: string;
+  /** A CV is uploaded (cvUrl itself only goes to the owner and employers). */
+  hasCv?: boolean;
   preferences: { salaryMin: number; salaryMax: number; divisions: Division[] };
   /** 0–100, recomputed on save. */
   completeness: number;
@@ -272,12 +314,15 @@ export interface CandidateProfile {
 
 /** Setup Profile steps, in order. Also the `?step=` values of /onboarding. */
 export type ProfileStep = 'basic' | 'diploma' | 'experience' | 'skills' | 'preferences';
+/** PUT /api/me/profile steps: the wizard's, plus Edit Profile's education and certificates. */
+export type ProfileSaveStep = ProfileStep | 'education' | 'certificates';
 
 /** jobfy-server `GET /api/me/profile`: the logged-in student's own data. */
 export interface MyProfileState {
   account: Pick<User, 'name' | 'nameBn' | 'email' | 'phone' | 'phoneVerified' | 'avatar' | 'gender' | 'division'> & {
     /** YYYY-MM-DD */
     dob: string | null;
+    username: string | null;
   };
   /** Null until the Diploma Details step is saved. */
   profile: CandidateProfile | null;
@@ -319,44 +364,125 @@ export interface SavedItem {
 
 /* ----------------------------------------------------------------- Feed */
 
-export type PostType = 'text' | 'photo' | 'jobTip' | 'question' | 'poll' | 'jobShare';
+// Shapes of jobfy-server /api/feed and /api/me/posts (Step 18, feedController.js).
 
-export interface Attachment {
+export type PostType = 'text' | 'photo' | 'jobTip' | 'question' | 'poll' | 'jobShare';
+/** Exam Prep / Site Life tabs. Job Tips = type jobTip, Exam Q&A = type question. */
+export type PostTopic = 'general' | 'exam' | 'site';
+export type ReportReason = 'spam' | 'fakeJob' | 'harassment';
+
+/** Feed tabs and left-nav entries (`/feed?view=`). */
+export type FeedView = 'all' | 'network' | 'tech' | 'exam' | 'tips' | 'site' | 'poly' | 'qa' | 'saved' | 'mine';
+
+/** Post author / commenter card. */
+export interface FeedPerson {
+  id: ID;
+  username: string | null;
+  name: string;
+  avatar: string | null;
+  role: Role;
+  /** "Diploma in Civil · LGED, Rajshahi", "7th Sem · Computer · Rajshahi Polytechnic", "HR · ABC Builders". */
+  subtitle: string;
+  /** Current job title, e.g. "Sub-Assistant Engineer" ('' if none). */
+  badge: string;
+  /** BTEB verified. */
+  verified: boolean;
+}
+
+export interface FeedCompany {
+  id: ID;
+  slug: string;
+  name: string;
+  initials: string;
+  color: Swatch;
+  verified: boolean;
+}
+
+export interface PostAttachment {
   kind: 'image' | 'pdf';
   name: string;
+  /** '' for seed placeholders: drawn as a pattern tile without a link. */
   url: string;
-  meta?: string;
+  size: number;
+  width: number;
+  height: number;
 }
 
-export interface Poll {
+export interface PostPoll {
   options: { label: string; votes: number }[];
   endsAt: ISODate;
+  closed: boolean;
+  /** Option index the viewer voted for. */
+  myVote: number | null;
 }
 
-export interface Post {
+/** The job card inside a job-share post. */
+export interface PostJob {
   id: ID;
-  authorId: ID;
+  slug: string;
+  title: string;
+  division: Division;
+  area: string;
+  salaryMin: number | null;
+  salaryMax: number | null;
+  negotiable: boolean;
+  deadline: ISODate | null;
+  /** False when paused, closed or past the deadline. */
+  open: boolean;
+  company: FeedCompany | null;
+}
+
+export interface FeedPost {
+  id: ID;
   type: PostType;
+  topic: PostTopic;
   content: string;
   hashtags: string[];
-  attachments: Attachment[];
-  poll?: Poll;
-  jobId?: ID;
+  attachments: PostAttachment[];
+  poll: PostPoll | null;
+  job: PostJob | null;
+  author: FeedPerson;
+  /** Employer posts show as the company. */
+  company: FeedCompany | null;
   reactions: number;
   comments: number;
   shares: number;
   createdAt: ISODate;
-  status: 'visible' | 'hidden' | 'removed';
+  viewer: { reacted: boolean; saved: boolean; mine: boolean };
 }
 
-export interface Report {
+export interface FeedPage {
+  items: FeedPost[];
+  /** Pass as `before` for the next page; null at the end. */
+  nextCursor: ISODate | null;
+  view: FeedView;
+  /** The viewer's technology / institute (technology and My Polytechnic tabs). */
+  context: { technology: Technology | null; institute: string | null };
+}
+
+export interface PostComment {
   id: ID;
-  postId: ID;
-  reporterId: ID;
-  reason: 'spam' | 'fakeJob' | 'harassment';
-  /** 0–1 spam/abuse probability from the AI filter. */
-  aiScore: number;
+  text: string;
   createdAt: ISODate;
+  author: FeedPerson;
+  canDelete: boolean;
+}
+
+export interface TrendingTag {
+  tag: string;
+  posts: number;
+}
+
+/** "Add to your feed" row: a person or a company. */
+export type FeedSuggestion =
+  | ({ targetType: 'user' } & FeedPerson)
+  | ({ targetType: 'company'; subtitle: string } & FeedCompany);
+
+export interface FeedSidebarData {
+  /** Student: followers, recruiterViews, applications. Employer: followers, activeJobs, applicants. */
+  stats: Record<string, number>;
+  following: number;
+  suggestions: FeedSuggestion[];
 }
 
 /* -------------------------------------------------------------- Messages */
@@ -429,6 +555,8 @@ export interface Ad {
   subtitle: string;
   cta: string;
   url: string;
+  /** Uploaded creative (Cloudinary URL); null = text card. */
+  image?: string | null;
   startsAt: ISODate;
   endsAt: ISODate;
   targeting: { technology: Technology[]; divisions: Division[] };
@@ -445,23 +573,62 @@ export interface Plan {
   /** null = unlimited. */
   limits: { activeJobs: number | null; listingDays: number | null; featuredJobs: number | null; smsBlasts: number | null };
   features: string[];
+  /** "Most popular" (dark card). */
+  popular?: boolean;
+}
+
+/** jobfy-server `GET /api/site/pricing` (design 25). */
+export interface PricingData {
+  plans: Plan[];
+  adRates: { label: string; size: string; price: number; unit: 'week' | 'SMS' }[];
+  /** 0.2 = Yearly is 20% off. */
+  yearlyDiscount: number;
 }
 
 /* -------------------------------------------------------------- Content */
 
+export type BlogCategory = 'exam-prep' | 'career' | 'internship' | 'salary' | 'interview' | 'govt-job';
+
+/** Blog card (jobfy-server `GET /api/blog`, design 09). */
 export interface BlogPost {
   id: ID;
   slug: string;
   title: string;
   excerpt: string;
-  cover: string | null;
-  body: string;
-  category: 'exam-prep' | 'career' | 'internship' | 'salary' | 'interview' | 'govt-job';
+  category: BlogCategory;
   tags: string[];
+  /** Cloudinary cover, or null → gradient + category icon. */
+  cover: string | null;
   author: string;
   readMinutes: number;
   views: number;
+  likes: number;
+  comments: number;
   publishedAt: ISODate;
+}
+
+export interface BlogListPage {
+  /** Big card on top: page 1 without filters only. */
+  featured: BlogPost | null;
+  posts: BlogPost[];
+  pagination: { page: number; total: number; totalPages: number };
+  popular: { slug: string; title: string; publishedAt: ISODate }[];
+}
+
+/** Blog Details (`GET /api/blog/:slug`, design 10). `content` is sanitised HTML; every h2 has an id. */
+export interface BlogArticle {
+  post: BlogPost & {
+    content: string;
+    seoTitle: string;
+    seoDescription: string;
+    faqs: { question: string; answer: string }[];
+    updatedAt: ISODate;
+  };
+  toc: { id: string; text: string }[];
+  related: BlogPost[];
+  /** "PWD SAE (Civil) — 120 posts · View Circular" card. */
+  circular: { id: ID; slug: string; title: string; org: string; posts: number | null; deadline: ISODate | null } | null;
+  viewer: { loggedIn: boolean; liked: boolean; saved: boolean };
 }
 
 export type HomeSectionKey =
@@ -472,4 +639,93 @@ export interface SiteSettings {
   homeSections: { key: HomeSectionKey; visible: boolean; order: number; config: Record<string, unknown> }[];
   branding: { siteName: string; primaryColor: string; logo: string | null; favicon: string | null };
   blockedKeywords: string[];
+}
+
+/* --------------------------------------------------------------- Ask AI */
+// Shapes of jobfy-server /api/me/ai (Step 19, aiController.js).
+
+/** Job / circular card inside an AI reply (design 05). */
+export interface AiCard {
+  type: 'job' | 'circular';
+  id: ID;
+  title: string;
+  /** "Northern Power Co. · Rajshahi · 20k–26k" / "Power Dev. Board · Govt · 9 days left". */
+  subtitle: string;
+  initials: string;
+  color: Swatch;
+  /** Match % when the reply was written. */
+  score: number | null;
+  href: string;
+}
+
+export interface AiMessage {
+  id: ID;
+  role: 'user' | 'assistant';
+  text: string;
+  cards: AiCard[];
+  /** Lime tip box. */
+  tip: string;
+  /** Built-in answer (no AI key on the server). */
+  offline: boolean;
+  createdAt: ISODate;
+}
+
+export interface AiChatSummary {
+  id: ID;
+  title: string;
+  updatedAt: ISODate;
+}
+
+export interface AiChat extends AiChatSummary {
+  messages: AiMessage[];
+}
+
+export interface AiUsage {
+  used: number;
+  limit: number;
+  /** False when the server has no AI key (built-in answers). */
+  live?: boolean;
+}
+
+/* ------------------------------------------------- Public profile, Settings */
+
+/** jobfy-server `GET /api/people/:key/page`: everything /u/:username shows. */
+export interface PersonPage {
+  person: {
+    id: ID;
+    username: string | null;
+    role: Role;
+    name: string;
+    nameBn: string;
+    avatar: string | null;
+    division: Division | null;
+    companyId: ID | null;
+    createdAt: ISODate | null;
+    designation?: string;
+  };
+  /** Profile kept to logged-in members and the viewer is logged out. */
+  locked: boolean;
+  self?: boolean;
+  profile?: CandidateProfile | null;
+  company?: { id: ID; name: string; slug: string; initials: string; color: string; location: string; industry: string } | null;
+  stats?: { followers: number; following: number; posts: number };
+  recentPosts?: { id: ID; type: string; text: string; comments: number; reactions: number; createdAt: ISODate }[];
+  viewer?: { loggedIn: boolean; following: boolean; canMessage: boolean; canFollow: boolean };
+}
+
+export interface AccountSession {
+  id: string;
+  /** "Chrome · Windows" */
+  device: string;
+  /** Masked: "103.4.x.x" */
+  ip: string;
+  lastSeenAt: ISODate;
+  createdAt: ISODate;
+  current: boolean;
+}
+
+/** jobfy-server `GET /api/me/account`. */
+export interface AccountState {
+  account: PublicUser & { privacy: AccountPrivacy };
+  sessions: AccountSession[];
 }

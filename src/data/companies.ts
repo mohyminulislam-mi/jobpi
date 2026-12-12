@@ -1,4 +1,4 @@
-import type { Company, CompanyReview } from '@/lib/types';
+import type { Company } from '@/lib/types';
 import { daysAgo, daysFromNow } from './time';
 
 /** Names, initials and colours from designs 01, 02, 04, 11, 21. */
@@ -233,29 +233,3 @@ export const companies: Company[] = [
   },
 ];
 
-export const companyReviews: CompanyReview[] = [
-  {
-    id: 'r-1',
-    companyId: 'c-abc',
-    userId: '65f000000000000000000004',
-    rating: 5,
-    text: 'Fresher hisebe join korechilam, site-e senior engineer-ra hate kolome shikhiyeche. Salary somoy moto.',
-    createdAt: daysAgo(40),
-  },
-  {
-    id: 'r-2',
-    companyId: 'c-abc',
-    userId: '65f000000000000000000002',
-    rating: 4,
-    text: 'Kaj-er chap beshi, kintu learning bhalo. Overtime pay dey.',
-    createdAt: daysAgo(90),
-  },
-  {
-    id: 'r-3',
-    companyId: 'c-meghna',
-    userId: '65f000000000000000000002',
-    rating: 5,
-    text: 'Attachment-e hostel o lunch free chilo, sheshe certificate o recommendation letter dise.',
-    createdAt: daysAgo(200),
-  },
-];

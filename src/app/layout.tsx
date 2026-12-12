@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Inter, Hind_Siliguri } from 'next/font/google';
 import './globals.css';
+import { NOINDEX, SITE_URL } from '@/lib/site';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -17,6 +18,10 @@ const bangla = Hind_Siliguri({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  applicationName: 'jobpi.com.bd',
+  openGraph: { siteName: 'jobpi.com.bd', locale: 'bn_BD', type: 'website' },
+  ...(NOINDEX ? { robots: { index: false, follow: false } } : {}),
   title: {
     default: 'jobpi.com.bd — Diploma Job in Bangladesh',
     template: '%s | jobpi.com.bd',

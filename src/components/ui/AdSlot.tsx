@@ -1,13 +1,23 @@
+'use client';
+
+import Image from 'next/image';
+import Link from 'next/link';
+import { useEffect, useRef } from 'react';
+import { Megaphone } from 'lucide-react';
 import { CompanyAvatar } from './Avatar';
 import { cn } from '@/lib/cn';
 
 export interface Ad {
+  /** Campaign id from jobfy-server: views / clicks are counted only when set. */
+  id?: string;
   advertiser: string;
   initials?: string;
   title: string;
   subtitle?: string;
   cta?: string;
   href: string;
+  /** Uploaded slot-size creative; without it the ad is a text card. */
+  image?: string | null;
 }
 
 interface AdSlotProps {
@@ -16,40 +26,115 @@ interface AdSlotProps {
   /** Shown in the chip, e.g. "300×250", "In-feed", "Sponsored post". */
   sizeLabel: string;
   layout: 'banner' | 'sidebar' | 'tall';
-  /** Nothing renders when there is no active ad for this slot. */
+  /** Nothing renders when there is no active ad for this slot (unless `house`). */
   ad: Ad | null | undefined;
+  /** Empty slot → jobpi's own "Advertise here" card (not tracked, not counted as an ad). */
+  house?: boolean;
   className?: string;
 }
 
+const VIEW_MS = 1000;
+
+/** Counts one view per campaign × slot × browser tab session once half the ad has been on screen for 1 s (IAB rule). */
+function useViewTracking(ref: React.RefObject<HTMLElement>, adId: string | undefined, slotId: string) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!adId || !el || typeof IntersectionObserver === 'undefined') return;
+    const key = `jobpi:ad-view:${adId}:${slotId}`;
+    try {
+      if (sessionStorage.getItem(key)) return;
+    } catch {
+      /* storage blocked: still count, the server dedupes too */
+    }
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const send = () => {
+      observer.disconnect();
+      try {
+        sessionStorage.setItem(key, '1');
+      } catch {
+        /* ignore */
+      }
+      fetch(`/api/ads/${encodeURIComponent(adId)}/view`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slotId }),
+        keepalive: true,
+      }).catch(() => undefined);
+    };
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting && document.visibilityState === 'visible') timer ??= setTimeout(send, VIEW_MS);
+        else if (timer) {
+          clearTimeout(timer);
+          timer = undefined;
+        }
+      },
+      { threshold: 0.5 },
+    );
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      if (timer) clearTimeout(timer);
+    };
+  }, [ref, adId, slotId]);
+}
+
 /**
- * Presentational only. Step 7 (Ad system) adds the fetch by slot + targeting
- * and view/click tracking; pages pass the result in as `ad`.
+ * One ad slot (README §7). Pages fetch the ad server-side (getActiveAd →
+ * pageAds/toAdView); this shows it with the "Sponsored" label, reports the
+ * view, and sends clicks through /api/ads/:id/click, which counts the click
+ * and redirects to the advertiser's URL from the database.
  */
-export function AdSlot({ slotId, sizeLabel, layout, ad, className }: AdSlotProps) {
-  if (!ad) return null;
+export function AdSlot({ slotId, sizeLabel, layout, ad, house = false, className }: AdSlotProps) {
+  const ref = useRef<HTMLElement>(null);
+  useViewTracking(ref, ad?.id, slotId);
+
+  if (!ad) return house && layout !== 'banner' ? <HouseAd layout={layout} className={className} /> : null;
+
+  const href = ad.id ? `/api/ads/${encodeURIComponent(ad.id)}/click?slot=${encodeURIComponent(slotId)}` : ad.href;
+  const linkProps = { href, target: '_blank', rel: 'sponsored noopener noreferrer nofollow' } as const;
   const chip = (
-    <span className="absolute right-3 top-3 rounded-md bg-forest px-2 py-0.5 text-[10px] font-bold tracking-wide text-lime">
+    <span className="absolute right-3 top-3 z-10 rounded-md bg-forest px-2 py-0.5 text-[10px] font-bold tracking-wide text-lime">
       AD · {slotId} · {sizeLabel}
     </span>
   );
   const sponsored = <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-ad-text">Sponsored</p>;
+  const frame = cn('relative rounded-2xl border border-dashed border-ad-border bg-ad-card', className);
+
+  if (ad.image) {
+    return (
+      <aside ref={ref} aria-label={`Sponsored: ${ad.advertiser}`} className={cn(frame, 'p-3')}>
+        {chip}
+        <div className="mb-2 px-1">{sponsored}</div>
+        <a {...linkProps} className="block overflow-hidden rounded-xl">
+          <Image
+            src={ad.image}
+            alt={`${ad.advertiser}: ${ad.title}`}
+            width={layout === 'banner' ? 970 : 300}
+            height={layout === 'banner' ? 120 : layout === 'tall' ? 600 : 250}
+            sizes={layout === 'banner' ? '(min-width: 1024px) 900px, 100vw' : '320px'}
+            className="h-auto w-full"
+          />
+        </a>
+      </aside>
+    );
+  }
+
   const cta = (
     <a
-      href={ad.href}
-      target="_blank"
-      rel="sponsored noopener noreferrer"
+      {...linkProps}
       className={cn(
         'inline-flex h-10 items-center justify-center rounded-xl bg-forest px-4 text-sm font-semibold text-white hover:bg-forest-700',
         layout !== 'banner' && 'w-full',
       )}
     >
-      {ad.cta ?? 'Learn more'}
+      {ad.cta || 'Learn more'}
     </a>
   );
   const logo = <CompanyAvatar name={ad.advertiser} initials={ad.initials} color="brown" size={layout === 'banner' ? 'lg' : 'md'} />;
 
   return (
-    <aside aria-label={`Sponsored: ${ad.advertiser}`} className={cn('relative rounded-2xl border border-dashed border-ad-border bg-ad-card', className)}>
+    <aside ref={ref} aria-label={`Sponsored: ${ad.advertiser}`} className={frame}>
       {chip}
       {layout === 'banner' ? (
         <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
@@ -70,6 +155,34 @@ export function AdSlot({ slotId, sizeLabel, layout, ad, className }: AdSlotProps
           <div className="mt-auto pt-6">{cta}</div>
         </div>
       )}
+    </aside>
+  );
+}
+
+/** jobpi's own card in an empty sidebar slot. */
+function HouseAd({ layout, className }: { layout: 'sidebar' | 'tall'; className?: string }) {
+  return (
+    <aside
+      aria-label="Advertise on jobpi"
+      className={cn(
+        'flex flex-col rounded-2xl border border-dashed border-ad-border bg-ad-card p-6',
+        layout === 'tall' ? 'min-h-[480px]' : 'min-h-[300px]',
+        className,
+      )}
+    >
+      <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-forest text-lime">
+        <Megaphone className="h-5 w-5" aria-hidden />
+      </span>
+      <p className="mt-4 text-lg font-bold leading-snug text-ink">Ekhane tomar ad</p>
+      <p className="mt-1 text-sm text-ink-muted">
+        Diploma engineer ar polytechnic student-der kache pouchao — technology ar division diye target koro.
+      </p>
+      <Link
+        href="/pricing#advertise"
+        className="mt-auto inline-flex h-10 w-full items-center justify-center rounded-xl border border-forest px-4 text-sm font-semibold text-forest hover:bg-forest hover:text-white"
+      >
+        Advertise on jobpi
+      </Link>
     </aside>
   );
 }

@@ -7,13 +7,13 @@ import { FilterNavProvider, PendingArea } from '@/components/jobs/find/FilterNav
 import { ActiveFilters, SortSelect } from '@/components/jobs/find/ResultsBar';
 import { JobAlertCard, ProfileStrengthCard, UpcomingDeadlines } from '@/components/jobs/find/Sidebar';
 import { Container } from '@/components/site/Container';
-import { AdSlot, Button, EmptyState, Pagination, SearchBar, type Ad as AdView } from '@/components/ui';
+import { AdSlot, Button, EmptyState, Pagination, SearchBar } from '@/components/ui';
 import { TECHNOLOGIES } from '@/lib/constants';
 import { getActiveAd, jobFacets, listSavedIds, searchListings, upcomingDeadlines } from '@/lib/db';
+import { pageAds } from '@/lib/ads';
 import { formatCount } from '@/lib/format';
 import { filterSummary, jobFiltersToSearch, parseJobFilters } from '@/lib/jobQuery';
 import { getViewer } from '@/lib/session';
-import type { Ad } from '@/lib/types';
 
 export const metadata: Metadata = {
   title: 'Find Diploma Jobs in Bangladesh | jobpi',
@@ -23,9 +23,6 @@ export const metadata: Metadata = {
 const PAGE_SIZE = 10;
 /** J-01 in-feed ad after every Nth listing (README §7). */
 const AD_EVERY = 5;
-
-const toAdView = (ad: Ad | null): AdView | null =>
-  ad && { advertiser: ad.advertiser, initials: ad.advertiserInitials, title: ad.title, subtitle: ad.subtitle, cta: ad.cta, href: ad.url };
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -51,6 +48,7 @@ export default async function FindJobsPage({ searchParams }: { searchParams: Sea
     getActiveAd('J-01', adCtx),
     getActiveAd('J-02', adCtx),
   ]);
+  const [adJ01View, adJ02View] = pageAds(adJ01, adJ02);
 
   const here = `/jobs${jobFiltersToSearch(filters)}`;
   const loginHref = `/login?next=${encodeURIComponent(here)}`;
@@ -118,9 +116,9 @@ export default async function FindJobsPage({ searchParams }: { searchParams: Sea
                             highlight={sort === 'match' && results.page === 1 && i === 0 && (l.match?.score ?? 0) >= 80}
                           />
                         </li>
-                        {adJ01 && (i + 1) % AD_EVERY === 0 && i < results.items.length - 1 && (
+                        {adJ01View && (i + 1) % AD_EVERY === 0 && i < results.items.length - 1 && (
                           <li>
-                            <AdSlot slotId="J-01" sizeLabel="In-feed" layout="banner" ad={toAdView(adJ01)} />
+                            <AdSlot slotId="J-01" sizeLabel="In-feed" layout="banner" ad={adJ01View} />
                           </li>
                         )}
                       </Fragment>
@@ -140,7 +138,7 @@ export default async function FindJobsPage({ searchParams }: { searchParams: Sea
             <aside className="flex flex-col gap-5 lg:col-start-2 xl:col-start-auto">
               <ProfileStrengthCard viewer={viewer} loginHref={loginHref} />
               <UpcomingDeadlines events={deadlines} now={now} />
-              <AdSlot slotId="J-02" sizeLabel="300×250" layout="sidebar" ad={toAdView(adJ02)} />
+              <AdSlot slotId="J-02" sizeLabel="300×250" layout="sidebar" ad={adJ02View} house />
               <JobAlertCard filters={filters} loggedIn={!!viewer} loginHref={loginHref} />
             </aside>
           </div>

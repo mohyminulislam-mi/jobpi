@@ -8,5 +8,5 @@ export async function POST(request: Request) {
   if (typeof login !== 'string' || !login.trim() || typeof body?.password !== 'string' || !body.password) {
     return NextResponse.json({ success: false, message: 'Mobile/email and password are required.' }, { status: 400 });
   }
-  return authProxy('/auth/login', { login: login.trim(), password: body.password, rememberMe: body.rememberMe === true });
+  return authProxy('/auth/login', { login: login.trim(), password: body.password, rememberMe: body.rememberMe === true }, request);
 }

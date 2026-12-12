@@ -15,5 +15,5 @@ export async function POST(request: Request) {
     phone,
     password,
     role: body.role === 'employer' ? 'employer' : 'student',
-  });
+  }, request);
 }

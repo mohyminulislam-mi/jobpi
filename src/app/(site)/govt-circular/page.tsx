@@ -6,11 +6,11 @@ import { CircularAlertCard, ExamTracker } from '@/components/circulars/Sidebar';
 import { circularHref, parseCircularQuery } from '@/components/circulars/shared';
 import { Container } from '@/components/site/Container';
 import { PageHero } from '@/components/site/PageHero';
-import { AdSlot, Button, EmptyState, type Ad as AdView } from '@/components/ui';
+import { AdSlot, Button, EmptyState } from '@/components/ui';
 import { CIRCULAR_STAGES, TECHNOLOGY_BY_KEY } from '@/lib/constants';
 import { circularCounts, examTracker, getActiveAd, listCirculars, listSavedIds } from '@/lib/db';
+import { pageAds } from '@/lib/ads';
 import { getViewer } from '@/lib/session';
-import type { Ad } from '@/lib/types';
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -23,9 +23,6 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
     alternates: { canonical: circularHref({ technology }) },
   };
 }
-
-const toAdView = (ad: Ad | null): AdView | null =>
-  ad && { advertiser: ad.advertiser, initials: ad.advertiserInitials, title: ad.title, subtitle: ad.subtitle, cta: ad.cta, href: ad.url };
 
 const EMPTY_TEXT: Record<string, string> = {
   open: 'Ekhon kono open circular nei. Circular Alert chalu rakho, notun circular ashlei janabo.',
@@ -51,6 +48,7 @@ export default async function GovtCircularPage({ searchParams }: { searchParams:
     getActiveAd('G-01', adCtx),
     getActiveAd('G-02', adCtx),
   ]);
+  const [adG01View, adG02View] = pageAds(adG01, adG02);
   const saved = new Set(savedIds);
   const loginHref = `/login?next=${encodeURIComponent(circularHref(query))}`;
   const stageLabel = CIRCULAR_STAGES.find((s) => s.key === query.stage)!.label;
@@ -63,7 +61,7 @@ export default async function GovtCircularPage({ searchParams }: { searchParams:
         subtitle="শুধু diploma engineer-দের জন্য সরকারি চাকরির circular — deadline reminder, admit card ও result update সহ।"
       />
       <Container className="pt-8">
-        <AdSlot slotId="G-01" sizeLabel="970×90" layout="banner" ad={toAdView(adG01)} className="mb-8" />
+        <AdSlot slotId="G-01" sizeLabel="970×90" layout="banner" ad={adG01View} className="mb-8" />
 
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
           <section aria-label={`${stageLabel} circulars`} className="min-w-0">
@@ -96,7 +94,7 @@ export default async function GovtCircularPage({ searchParams }: { searchParams:
           <aside className="flex flex-col gap-5">
             <ExamTracker items={tracker} />
             <CircularAlertCard technology={technology} loggedIn={!!viewer} loginHref={loginHref} />
-            <AdSlot slotId="G-02" sizeLabel="300×600" layout="tall" ad={toAdView(adG02)} />
+            <AdSlot slotId="G-02" sizeLabel="300×600" layout="tall" ad={adG02View} house />
           </aside>
         </div>
       </Container>

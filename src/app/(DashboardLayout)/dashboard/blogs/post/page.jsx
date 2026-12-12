@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { PageHeader } from "@/components/legacy/ui/PageHeader";
+import { AdminHeader } from "@/components/dashboard/adminUi";
 import BlogPostForm from "@/components/blogs/BlogPostForm";
 
 export const metadata = {
@@ -18,10 +18,7 @@ export default function CreateBlogPage() {
         Back to blogs
       </Link>
 
-      <PageHeader
-        title="Create Blog Post"
-        description="Write, optimize and publish a new article."
-      />
+      <AdminHeader crumb="Content › Blog & Pages › New" title="New Article" />
 
       <BlogPostForm />
     </div>

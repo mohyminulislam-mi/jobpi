@@ -129,6 +129,28 @@ export function ChatApp({
   }, [activeId]);
 
   /* ---- send */
+  // "AI reply suggest" (Step 19): 3 replies from Jobpi AI; one tap puts it in the box.
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [suggesting, setSuggesting] = useState(false);
+  useEffect(() => setSuggestions([]), [activeId]);
+  const suggest = async () => {
+    if (!activeId) return;
+    setSuggesting(true);
+    setError('');
+    try {
+      const r = await call<{ suggestions: string[] }>('/api/me/ai/reply-suggest', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ conversationId: activeId }),
+      });
+      setSuggestions(r.suggestions);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setSuggesting(false);
+    }
+  };
+
   const send = (body?: string) => {
     const msg = (body ?? text).trim();
     if (!activeId || (!msg && !file)) return;
@@ -344,12 +366,34 @@ export function ChatApp({
                       {r}
                     </button>
                   ))}
-                  <a
-                    href={`/ai?chat=${active.id}`}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-brand-300 px-3 py-1.5 text-sm font-semibold text-brand-700 hover:bg-brand-50"
+                  <button
+                    type="button"
+                    disabled={suggesting}
+                    onClick={suggest}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-brand-300 px-3 py-1.5 text-sm font-semibold text-brand-700 hover:bg-brand-50 disabled:opacity-50"
                   >
-                    <Sparkles className="h-3.5 w-3.5" aria-hidden /> AI reply suggest
-                  </a>
+                    <Sparkles className="h-3.5 w-3.5" aria-hidden /> {suggesting ? 'Bhabchi…' : 'AI reply suggest'}
+                  </button>
+                </div>
+              )}
+              {suggestions.length > 0 && (
+                <div className="mb-3 rounded-xl bg-brand-50 p-3">
+                  <p className="mb-2 text-xs font-semibold text-brand-700">Jobpi AI suggestion — chap dile box-e boshbe:</p>
+                  <div className="flex flex-wrap gap-2">
+                    {suggestions.map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => {
+                          setText(s);
+                          setSuggestions([]);
+                        }}
+                        className="rounded-full bg-white px-3 py-1.5 text-left text-sm text-ink shadow-card hover:text-brand-700"
+                      >
+                        {s}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               )}
               {file && (

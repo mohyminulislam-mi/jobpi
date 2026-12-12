@@ -29,6 +29,8 @@ interface RequestOptions {
   body?: unknown;
   /** Session token → Authorization: Bearer. */
   token?: string | null;
+  /** Extra request headers (login: the visitor's user agent / IP for the session list). */
+  headers?: Record<string, string>;
 }
 
 function url(path: string, query?: Query): string {
@@ -44,10 +46,10 @@ function url(path: string, query?: Query): string {
  * Calls the API and returns the whole JSON body (auth routes answer with
  * `{ success, token, user }` instead of `data`). Throws ApiError on any failure.
  */
-export async function apiJson<T>(path: string, { method = 'GET', query, body, token }: RequestOptions = {}): Promise<T> {
+export async function apiJson<T>(path: string, { method = 'GET', query, body, token, headers: extra }: RequestOptions = {}): Promise<T> {
   if (!API_URL) throw new ApiError('API_URL / NEXT_PUBLIC_API_URL is not configured', 500);
 
-  const headers: Record<string, string> = {};
+  const headers: Record<string, string> = { ...extra };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (token) headers.Authorization = `Bearer ${token}`;
 
@@ -68,6 +70,21 @@ export async function apiJson<T>(path: string, { method = 'GET', query, body, to
     throw new ApiError(json?.message ?? `API ${method} ${path} failed (${res.status})`, res.status);
   }
   return json;
+}
+
+/**
+ * The browser behind a request, for jobfy-server's session list ("Chrome ·
+ * Windows"): Next calls the API server-to-server, so it passes them on.
+ */
+export function clientHeaders(request: Request): Record<string, string> {
+  const out: Record<string, string> = {};
+  const ua = request.headers.get('user-agent');
+  const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || request.headers.get('x-real-ip');
+  if (ua) out['X-Client-UA'] = ua.slice(0, 400);
+  if (ip) out['X-Client-IP'] = ip.slice(0, 64);
+  // Lets jobfy-server trust X-Client-IP for its per-IP limits (same value on both servers)
+  if (process.env.PROXY_SECRET) out['X-Proxy-Secret'] = process.env.PROXY_SECRET;
+  return out;
 }
 
 /** Calls the API and returns its `data`. Throws ApiError on any failure. */

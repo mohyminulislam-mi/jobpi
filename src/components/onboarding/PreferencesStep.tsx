@@ -10,6 +10,7 @@ import { NeedsDiploma, runSave, saveStep, StepError, StepFooter, StepHeading, ty
 const MIN = 5000;
 const MAX = 150000;
 const STEP = 1000;
+const LANGUAGES = ['Bangla', 'English', 'Hindi', 'Arabic', 'Chinese', 'Japanese', 'Korean', 'Malay'];
 
 /** Step 5: expected monthly salary, preferred divisions, open to work. */
 export function PreferencesStep({ state, onSaved, onBack, onSkip, goTo, last }: StepProps) {
@@ -23,6 +24,7 @@ export function PreferencesStep({ state, onSaved, onBack, onSkip, goTo, last }: 
     pref?.divisions.length ? pref.divisions : state.account.division ? [state.account.division] : [],
   );
   const [openToWork, setOpenToWork] = useState(state.profile?.openToWork ?? true);
+  const [languages, setLanguages] = useState<string[]>(state.profile?.languages?.length ? state.profile.languages : ['Bangla']);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [divError, setDivError] = useState<string | null>(null);
@@ -48,7 +50,7 @@ export function PreferencesStep({ state, onSaved, onBack, onSkip, goTo, last }: 
     }
     setDivError(null);
     runSave(setBusy, setError, () =>
-      saveStep('preferences', { salaryMin: salary[0], salaryMax: salary[1], divisions, openToWork }),
+      saveStep('preferences', { salaryMin: salary[0], salaryMax: salary[1], divisions, openToWork, languages }),
       onSaved,
     );
   }
@@ -84,6 +86,30 @@ export function PreferencesStep({ state, onSaved, onBack, onSkip, goTo, last }: 
           ))}
         </div>
         {divError && <p className="mt-1 text-xs text-danger">{divError}</p>}
+      </fieldset>
+
+      <fieldset className="mt-8">
+        <legend className="mb-2 text-sm font-semibold text-ink">Languages</legend>
+        <div className="flex flex-wrap gap-2">
+          {LANGUAGES.map((l) => {
+            const on = languages.includes(l);
+            return (
+              <button
+                key={l}
+                type="button"
+                aria-pressed={on}
+                onClick={() => setLanguages((ls) => (on ? ls.filter((x) => x !== l) : [...ls, l]))}
+                className={
+                  on
+                    ? 'rounded-full bg-brand-600 px-4 py-1.5 text-sm font-semibold text-white'
+                    : 'rounded-full border border-line bg-white px-4 py-1.5 text-sm text-ink hover:border-brand-300'
+                }
+              >
+                {l}
+              </button>
+            );
+          })}
+        </div>
       </fieldset>
 
       <div className="mt-8 rounded-2xl bg-page px-5 py-4">

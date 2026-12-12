@@ -10,6 +10,8 @@ import CoverImageField from "./CoverImageField";
 import { cardClass, inputClass, labelClass } from "./formStyles";
 import { createBlog, updateBlog } from "@/lib/api/blogs";
 import { slugify } from "@/lib/slugify";
+import { apiRequest } from "@/lib/api";
+import { BLOG_CATEGORIES } from "@/components/blog/shared";
 import { useToast } from "@/lib/toastContext";
 
 // CKEditor needs the browser, so it is loaded on the client only
@@ -23,17 +25,8 @@ const BlogEditor = dynamic(() => import("./BlogEditor"), {
   ),
 });
 
-const CATEGORIES = [
-  "Development",
-  "Technology",
-  "Career",
-  "Mindset",
-  "SEO",
-  "Digital Marketing",
-  "Entrepreneurship",
-  "Tutorial",
-  "Other",
-];
+// Public blog categories (design 09) — key is stored, label shown
+const CATEGORIES = BLOG_CATEGORIES.map((c) => ({ value: c.key, label: c.label }));
 
 const hasText = (html = "") =>
   Boolean(html.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, "").trim());
@@ -50,6 +43,9 @@ function toFormState(blog) {
     seoDescription: blog?.seoDescription || "",
     focusKeyword: blog?.focusKeyword || "",
     faqs: Array.isArray(blog?.faqs) ? blog.faqs : [],
+    authorName: blog?.authorName || "Polytechnic Info Desk",
+    featured: Boolean(blog?.featured),
+    circularId: blog?.circularId || "",
   };
 }
 
@@ -74,9 +70,17 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
   const wasPublished = savedBlog?.status === "published";
 
   const categories =
-    form.category && !CATEGORIES.includes(form.category)
-      ? [form.category, ...CATEGORIES]
+    form.category && !CATEGORIES.some((c) => c.value === form.category)
+      ? [{ value: form.category, label: form.category }, ...CATEGORIES]
       : CATEGORIES;
+
+  // "View Circular" card under the article (design 10)
+  const [circulars, setCirculars] = useState([]);
+  useEffect(() => {
+    apiRequest("/admin/circulars?tab=all")
+      .then((r) => setCirculars(r.data.items))
+      .catch(() => setCirculars([]));
+  }, []);
 
   const updateField = (field, value) => {
     setForm((prev) => ({ ...prev, [field]: value }));
@@ -134,6 +138,9 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
     data.append("seoDescription", form.seoDescription.trim());
     data.append("focusKeyword", form.focusKeyword.trim());
     data.append("faqs", JSON.stringify(faqs));
+    data.append("authorName", form.authorName.trim());
+    data.append("featured", String(form.featured));
+    data.append("circularId", form.circularId);
     data.append("status", status);
 
     if (cover.file) {
@@ -421,8 +428,8 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
             >
               <option value="">Select category</option>
               {categories.map((category) => (
-                <option key={category} value={category}>
-                  {category}
+                <option key={category.value} value={category.value}>
+                  {category.label}
                 </option>
               ))}
             </select>
@@ -444,6 +451,50 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
               Separate tags with commas.
             </p>
           </div>
+
+          <div>
+            <label htmlFor="authorName" className={labelClass}>
+              Author
+            </label>
+            <input
+              id="authorName"
+              type="text"
+              maxLength={80}
+              value={form.authorName}
+              onChange={(e) => updateField("authorName", e.target.value)}
+              className={inputClass}
+            />
+          </div>
+
+          <div>
+            <label htmlFor="circularId" className={labelClass}>
+              Govt circular card
+            </label>
+            <select
+              id="circularId"
+              value={form.circularId}
+              onChange={(e) => updateField("circularId", e.target.value)}
+              className={`${inputClass} cursor-pointer`}
+            >
+              <option value="">None</option>
+              {circulars.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.title}{c.orgShort ? ` — ${c.orgShort}` : ""}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1.5 text-xs text-slate-400">Article-er niche &ldquo;View Circular&rdquo; card.</p>
+          </div>
+
+          <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700">
+            <input
+              type="checkbox"
+              checked={form.featured}
+              onChange={(e) => updateField("featured", e.target.checked)}
+              className="h-4 w-4 accent-brand-600"
+            />
+            Featured (Blog page-er boro card)
+          </label>
         </section>
       </aside>
     </form>

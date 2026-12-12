@@ -45,8 +45,8 @@ const NAV: NavItem[] = [
   { href: '/employer/candidates', label: 'Search Candidates', icon: Search, soon: true },
   { href: '/employer/internships', label: 'Internships', icon: GraduationCap },
   { href: '/messages', label: 'Messages', icon: MessageSquare },
-  { href: '/employer/company', label: 'Company Profile', icon: Building2, soon: true },
-  { href: '/employer/billing', label: 'Billing & Plan', icon: ReceiptText, soon: true },
+  { href: '/employer/company', label: 'Company Profile', icon: Building2 },
+  { href: '/employer/billing', label: 'Billing & Plan', icon: ReceiptText },
 ];
 
 export interface SidebarCompany {
