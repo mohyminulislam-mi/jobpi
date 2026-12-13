@@ -16,12 +16,13 @@ import type { CompanyPage, CompanyReview } from '@/lib/types';
 
 type Tab = 'overview' | 'jobs' | 'internships' | 'reviews' | 'posts';
 const TABS: Tab[] = ['overview', 'jobs', 'internships', 'reviews', 'posts'];
-type Props = { params: { slug: string }; searchParams: { tab?: string } };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ tab?: string }> };
 
 export const dynamic = 'force-dynamic';
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const page = await getCompanyPage(params.slug, getSessionToken());
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
+  const page = await getCompanyPage(params.slug, (await getSessionToken()));
   if (!page) return { title: 'Company not found' };
   const { company, jobs } = page;
   return {
@@ -104,8 +105,10 @@ function ReviewItem({ r }: { r: CompanyReview }) {
 }
 
 /** Company Profile (README 3.9, design 21). Tabs live in the URL (?tab=jobs) so each view can be linked. */
-export default async function CompanyProfilePage({ params, searchParams }: Props) {
-  const [page, adC01] = await Promise.all([getCompanyPage(params.slug, getSessionToken()), getActiveAd('C-01')]);
+export default async function CompanyProfilePage(props: Props) {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
+  const [page, adC01] = await Promise.all([getCompanyPage(params.slug, (await getSessionToken())), getActiveAd('C-01')]);
   if (!page) notFound();
   const { company, jobs, internships, reviews, posts, stats, viewer } = page;
   const tab: Tab = TABS.includes(searchParams.tab as Tab) ? (searchParams.tab as Tab) : 'overview';

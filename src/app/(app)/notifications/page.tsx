@@ -16,7 +16,7 @@ export default async function NotificationsPage() {
   const [user, nav] = await Promise.all([getSessionUser(), getCurrentUser()]);
   if (!user) redirect('/login?next=/notifications');
   if (user.role !== 'student' && user.role !== 'employer') redirect('/dashboard');
-  const token = getSessionToken()!;
+  const token = (await getSessionToken())!;
 
   const [page, settings] = await Promise.all([
     listNotifications(token).catch(() => null),

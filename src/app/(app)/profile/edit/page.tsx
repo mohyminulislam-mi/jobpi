@@ -12,15 +12,16 @@ import { getSessionUser } from '@/lib/session';
 export const metadata: Metadata = { title: 'Edit Profile | jobpi', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
-type Props = { searchParams: { section?: string } };
+type Props = { searchParams: Promise<{ section?: string }> };
 
 /**
  * Edit Profile (README 4.3, design 17). Students only; without diploma
  * details yet, Setup Profile comes first (the forms here need the profile).
  */
-export default async function EditProfilePage({ searchParams }: Props) {
+export default async function EditProfilePage(props: Props) {
+  const searchParams = await props.searchParams;
   const user = await getSessionUser();
-  const token = getSessionToken();
+  const token = (await getSessionToken());
   if (!user || !token) redirect('/login?next=/profile/edit');
   if (user.role === 'admin' || user.role === 'manager') redirect('/dashboard/profile');
   // Employers edit their company page (Step 21) and account in Settings.

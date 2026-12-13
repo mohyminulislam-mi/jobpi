@@ -14,7 +14,8 @@ import { getViewer } from '@/lib/session';
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
-export async function generateMetadata({ searchParams }: { searchParams: SearchParams }): Promise<Metadata> {
+export async function generateMetadata(props: { searchParams: Promise<SearchParams> }): Promise<Metadata> {
+  const searchParams = await props.searchParams;
   const { technology } = parseCircularQuery(searchParams);
   const tech = technology ? `${TECHNOLOGY_BY_KEY[technology].label} ` : '';
   return {
@@ -33,7 +34,8 @@ const EMPTY_TEXT: Record<string, string> = {
 };
 
 /** Govt Circular (README 3.4, design 12). Stage + technology in the URL: /govt-circular?stage=admit&tech=civil. */
-export default async function GovtCircularPage({ searchParams }: { searchParams: SearchParams }) {
+export default async function GovtCircularPage(props: { searchParams: Promise<SearchParams> }) {
+  const searchParams = await props.searchParams;
   const now = new Date();
   const query = parseCircularQuery(searchParams);
   const viewer = await getViewer();

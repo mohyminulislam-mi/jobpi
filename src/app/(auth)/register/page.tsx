@@ -9,10 +9,11 @@ import { getSessionUser } from '@/lib/session';
 export const metadata: Metadata = { title: 'Create free account | jobpi' };
 export const dynamic = 'force-dynamic';
 
-type Props = { searchParams: { next?: string; role?: string } };
+type Props = { searchParams: Promise<{ next?: string; role?: string }> };
 
 /** Sign up: Job Seeker or Employer (`?role=employer`). Same split screen as Login. */
-export default async function RegisterPage({ searchParams }: Props) {
+export default async function RegisterPage(props: Props) {
+  const searchParams = await props.searchParams;
   const next = safeNext(searchParams.next);
   if (await getSessionUser().catch(() => null)) redirect(next ?? '/');
 

@@ -9,6 +9,6 @@ export const dynamic = 'force-dynamic';
 
 export default async function EmployerInternshipsPage() {
   const user = await getSessionUser();
-  const [items, company] = await Promise.all([listEmployerInternships(getSessionToken()!), getCompany(user!.companyId!)]);
+  const [items, company] = await Promise.all([listEmployerInternships((await getSessionToken())!), getCompany(user!.companyId!)]);
   return <InternshipList items={items} verified={company?.status === 'verified'} division={company?.division ?? 'dhaka'} />;
 }

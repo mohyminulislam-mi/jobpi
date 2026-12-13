@@ -10,8 +10,9 @@ export const metadata: Metadata = { title: 'Applicants | jobpi', robots: { index
 export const dynamic = 'force-dynamic';
 
 /** Applicant pipeline for one job (README 5.3, design 24). */
-export default async function JobApplicantsPage({ params }: { params: { id: string } }) {
-  const token = getSessionToken()!;
+export default async function JobApplicantsPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
+  const token = (await getSessionToken())!;
   const [data, jobs] = await Promise.all([listJobApplicants(token, params.id), listEmployerJobs(token)]);
   if (!data) notFound();
   const job = jobs.find((j) => j.id === data.job.id);

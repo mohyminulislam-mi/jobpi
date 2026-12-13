@@ -12,9 +12,10 @@ import { pageAds } from '@/lib/ads';
 import { formatDate } from '@/lib/format';
 import type { BlogCategory } from '@/lib/types';
 
-type Props = { searchParams: { category?: string; q?: string; page?: string } };
+type Props = { searchParams: Promise<{ category?: string; q?: string; page?: string }> };
 
-export function generateMetadata({ searchParams }: Props): Metadata {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const searchParams = await props.searchParams;
   const cat = isBlogCategory(searchParams.category) ? categoryOf(searchParams.category) : null;
   return {
     title: cat ? `${cat.label} — Career Blog` : 'Career Blog',
@@ -33,7 +34,8 @@ function href(params: { category?: BlogCategory | ''; q?: string; page?: number 
 }
 
 /** Career Blog (README 3.7, design 09): featured post, category chips, grid, sidebar. */
-export default async function BlogPage({ searchParams }: Props) {
+export default async function BlogPage(props: Props) {
+  const searchParams = await props.searchParams;
   const category = isBlogCategory(searchParams.category) ? searchParams.category : '';
   const q = (searchParams.q ?? '').trim().slice(0, 80);
   const page = Math.max(Number.parseInt(searchParams.page ?? '1', 10) || 1, 1);

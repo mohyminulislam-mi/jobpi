@@ -36,7 +36,7 @@ interface AdSlotProps {
 const VIEW_MS = 1000;
 
 /** Counts one view per campaign × slot × browser tab session once half the ad has been on screen for 1 s (IAB rule). */
-function useViewTracking(ref: React.RefObject<HTMLElement>, adId: string | undefined, slotId: string) {
+function useViewTracking(ref: React.RefObject<HTMLElement | null>, adId: string | undefined, slotId: string) {
   useEffect(() => {
     const el = ref.current;
     if (!adId || !el || typeof IntersectionObserver === 'undefined') return;

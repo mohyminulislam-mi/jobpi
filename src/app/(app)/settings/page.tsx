@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic';
 /** Account Settings (README 4.10, design 18) for students and employers. Staff use /dashboard/profile. */
 export default async function SettingsPage() {
   const user = await getSessionUser();
-  const token = getSessionToken();
+  const token = (await getSessionToken());
   if (!user || !token) redirect('/login?next=/settings');
   if (user.role === 'admin' || user.role === 'manager') redirect('/dashboard/profile');
 

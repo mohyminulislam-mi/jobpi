@@ -15,8 +15,9 @@ export const dynamic = 'force-dynamic';
 const RANGE_LABEL: Record<number, string> = { 7: '7 din', 30: '30 din', 90: '90 din', 365: '12 mash' };
 
 /** Employer Dashboard (README 5.1, design 23). */
-export default async function EmployerDashboardPage({ searchParams }: { searchParams: { days?: string } }) {
-  const token = getSessionToken()!;
+export default async function EmployerDashboardPage(props: { searchParams: Promise<{ days?: string }> }) {
+  const searchParams = await props.searchParams;
+  const token = (await getSessionToken())!;
   const o = await employerOverview(token, Number(searchParams.days) || 30);
   const totalTech = o.byTechnology.reduce((s, t) => s + t.count, 0);
   const planName = `${o.plan.id[0].toUpperCase()}${o.plan.id.slice(1)}`;

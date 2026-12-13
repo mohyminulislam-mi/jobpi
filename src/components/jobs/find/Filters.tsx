@@ -45,7 +45,7 @@ function FilterBody({ facets }: { facets: JobFacets }) {
   // Salary slider: local while dragging, pushed to the URL after a short pause.
   const urlSalary: [number, number] = [f.salaryMin ?? SALARY_BOUNDS[0], f.salaryMax ?? SALARY_BOUNDS[1]];
   const [salary, setSalary] = useState(urlSalary);
-  const timer = useRef<ReturnType<typeof setTimeout>>();
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => setSalary(urlSalary), [f.salaryMin, f.salaryMax]); // eslint-disable-line react-hooks/exhaustive-deps
   const onSalary = (v: [number, number]) => {
     setSalary(v);

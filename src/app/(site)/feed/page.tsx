@@ -41,7 +41,8 @@ type Search = { view?: string; tag?: string; tech?: string; post?: string };
 
 const one = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
 
-export async function generateMetadata({ searchParams }: { searchParams: Search }): Promise<Metadata> {
+export async function generateMetadata(props: { searchParams: Promise<Search> }): Promise<Metadata> {
+  const searchParams = await props.searchParams;
   const tag = one(searchParams.tag)?.replace(/^#/, '');
   return {
     title: tag ? `#${tag} — Social Feed | jobpi` : 'Social Feed — Diploma Engineers Community | jobpi',
@@ -53,9 +54,10 @@ export async function generateMetadata({ searchParams }: { searchParams: Search 
 }
 
 /** Social Feed (README 4.6, design 04). `?view=` tab, `?tag=` hashtag, `?post=<id>` share link. */
-export default async function FeedPage({ searchParams }: { searchParams: Search }) {
+export default async function FeedPage(props: { searchParams: Promise<Search> }) {
+  const searchParams = await props.searchParams;
   const viewer = await getViewer();
-  const token = getSessionToken();
+  const token = (await getSessionToken());
   const user = viewer?.user ?? null;
   const siteUser = user?.role === 'student' || user?.role === 'employer';
 
