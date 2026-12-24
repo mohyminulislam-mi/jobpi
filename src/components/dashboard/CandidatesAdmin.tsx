@@ -13,6 +13,9 @@ import { Modal } from '@/components/ui/Modal';
 import { SIDEBAR_BADGES_EVENT } from '@/components/layout/Sidebar';
 import {
   AdminHeader,
+  cardHeadClass,
+  cardTitleClass,
+  inputClass,
   KpiCard,
   Notice,
   Pager,
@@ -21,9 +24,11 @@ import {
   SearchInput,
   StatusTabs,
   StatusText,
+  selectClass,
   shortDate,
   tdClass,
   thClass,
+  theadClass,
   useDebounced,
   type Kpi,
   type NoticeState,
@@ -130,7 +135,7 @@ function CandidatePanel({ id, onClose, onDone }: { id: string; onClose: () => vo
   }
 
   const close = (
-    <button type="button" onClick={onClose} aria-label="Panel bondho koro" className="rounded-lg p-1.5 text-ink-muted hover:bg-page">
+    <button type="button" onClick={onClose} aria-label="Panel বন্ধ করো" className="rounded-lg p-1.5 text-ink-muted hover:bg-page">
       <X className="h-5 w-5" aria-hidden />
     </button>
   );
@@ -146,10 +151,10 @@ function CandidatePanel({ id, onClose, onDone }: { id: string; onClose: () => vo
   return (
     <Panel title="Candidate" aside={close}>
       <div className="flex items-center gap-3">
-        <UserAvatar name={c.name} src={c.image || null} size="lg" />
+        <UserAvatar name={c.name} src={c.image || null} size="md" />
         <div className="min-w-0">
-          <p className="text-lg font-bold text-ink">{c.name}</p>
-          <p className="truncate text-sm text-ink-muted">{[c.phone, c.email].filter(Boolean).join(' · ') || '—'}</p>
+          <p className="text-base font-semibold leading-5 text-ink">{c.name}</p>
+          <p className="truncate text-[13px] leading-[18px] text-ink-muted">{[c.phone, c.email].filter(Boolean).join(' · ') || '—'}</p>
         </div>
       </div>
       {c.headline && <p className="mt-3 text-sm text-ink">{c.headline}</p>}
@@ -203,15 +208,15 @@ function CandidatePanel({ id, onClose, onDone }: { id: string; onClose: () => vo
               rel="noopener noreferrer"
               className="mt-1 inline-block text-sm font-semibold text-brand-700 hover:underline"
             >
-              BTEB result site-e milao →
+              BTEB result site-এ মিলিয়ে দেখো →
             </a>
             <label className="mt-3 block">
-              <span className="sr-only">Reject-er karon</span>
+              <span className="sr-only">Reject করার কারণ</span>
               <input
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 maxLength={300}
-                placeholder="Reject korle karon (student dekhbe)"
+                placeholder="Reject করলে কারণ (student দেখবে)"
                 className="h-10 w-full rounded-xl border border-line px-3 text-sm focus:border-brand-400 focus:outline-none"
               />
             </label>
@@ -225,7 +230,7 @@ function CandidatePanel({ id, onClose, onDone }: { id: string; onClose: () => vo
             </div>
           </>
         ) : (
-          <p className="mt-2 text-sm text-ink-muted">Ei candidate ekhono roll / registration dey ni.</p>
+          <p className="mt-2 text-sm text-ink-muted">এই candidate এখনো roll / registration দেয়নি।</p>
         )}
       </div>
 
@@ -257,7 +262,7 @@ function CandidatePanel({ id, onClose, onDone }: { id: string; onClose: () => vo
             ))}
           </ul>
         ) : (
-          <p className="text-sm text-ink-muted">Ekhono kono job-e apply koreni.</p>
+          <p className="text-sm text-ink-muted">এখনো কোনো job-এ apply করেনি।</p>
         )}
       </div>
 
@@ -284,7 +289,7 @@ function CandidatePanel({ id, onClose, onDone }: { id: string; onClose: () => vo
           className="ml-auto"
           disabled={busy}
           onClick={() => {
-            if (c.banned || window.confirm(`${c.name}-ke ban korbe? Shob device theke logout hoye jabe.`)) void post('ban', { banned: !c.banned });
+            if (c.banned || window.confirm(`${c.name}-কে ban করবে? সব device থেকে logout হয়ে যাবে।`)) void post('ban', { banned: !c.banned });
           }}
         >
           {c.banned ? 'Unban' : 'Ban'}
@@ -325,21 +330,20 @@ function NoticeModal({
       setBusy(false);
     }
   }
-  const input = 'mt-1.5 w-full rounded-xl border border-line px-3 text-sm focus:border-brand-400 focus:outline-none';
   return (
-    <Modal open={open} onClose={onClose} title="Send notice" description={`Pabe: ${audience} (banned bade). Notification-e dekhabe.`}>
+    <Modal open={open} onClose={onClose} title="Send notice" description={`পাবে: ${audience}, banned বাদে। Notification-এ দেখাবে।`}>
       <form onSubmit={submit} className="space-y-4">
         <label className="block text-sm font-semibold text-ink">
           Title
-          <input name="title" required minLength={3} maxLength={120} className={cn(input, 'h-11')} />
+          <input name="title" required minLength={3} maxLength={120} className={inputClass} />
         </label>
         <label className="block text-sm font-semibold text-ink">
           Message
-          <textarea name="body" rows={3} maxLength={500} className={cn(input, 'py-2.5')} />
+          <textarea name="body" rows={3} maxLength={500} className={cn(inputClass, '!h-auto py-3')} />
         </label>
         <label className="block text-sm font-semibold text-ink">
-          Link <span className="font-normal text-ink-muted">(optional, jemon /govt-jobs)</span>
-          <input name="href" maxLength={300} pattern="/[^/].*" className={cn(input, 'h-11')} />
+          Link <span className="font-normal text-ink-muted">(optional, যেমন /govt-circular)</span>
+          <input name="href" maxLength={300} pattern="/[^/].*" className={inputClass} />
         </label>
         {error && (
           <p role="alert" className="text-sm text-danger">
@@ -351,7 +355,7 @@ function NoticeModal({
             Cancel
           </Button>
           <Button type="submit" icon={Bell} disabled={busy}>
-            {busy ? 'Pathano hocche…' : 'Send'}
+            {busy ? 'পাঠানো হচ্ছে…' : 'Send'}
           </Button>
         </div>
       </form>
@@ -411,10 +415,10 @@ export default function CandidatesAdmin({ initialTab = 'all', initialQuery = '' 
     setReload((n) => n + 1);
   };
 
-  const audience = `${(tab === 'banned' ? 0 : (data?.total ?? 0)).toLocaleString('en-US')} jon (${TABS.find((t) => t.key === tab)?.label}${technology ? ` · ${TECHNOLOGY_BY_KEY[technology as Technology].label}` : ''}${institute ? ` · ${institute}` : ''}${search ? ` · "${search}"` : ''})`;
+  const audience = `${(tab === 'banned' ? 0 : (data?.total ?? 0)).toLocaleString('en-US')} জন (${TABS.find((t) => t.key === tab)?.label}${technology ? ` · ${TECHNOLOGY_BY_KEY[technology as Technology].label}` : ''}${institute ? ` · ${institute}` : ''}${search ? ` · "${search}"` : ''})`;
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-6">
+    <div className="mx-auto max-w-[1400px] space-y-[22px]">
       <AdminHeader
         crumb="Content › Candidates"
         title="Candidates"
@@ -422,11 +426,11 @@ export default function CandidatesAdmin({ initialTab = 'all', initialQuery = '' 
           <>
             <a
               href={`/api/dash/admin/candidates/export?${filterKey}`}
-              className="inline-flex h-11 items-center gap-2 rounded-xl border border-line bg-white px-4 text-sm font-semibold text-ink hover:bg-page"
+              className="inline-flex h-9 items-center gap-2 rounded-[10px] border border-line bg-white px-3.5 text-sm font-semibold text-ink hover:bg-page"
             >
               <Download className="h-4 w-4" aria-hidden /> Export
             </a>
-            <Button icon={Bell} onClick={() => setSending(true)} disabled={tab === 'banned'}>
+            <Button size="sm" icon={Bell} onClick={() => setSending(true)} disabled={tab === 'banned'}>
               Send notice
             </Button>
           </>
@@ -434,11 +438,11 @@ export default function CandidatesAdmin({ initialTab = 'all', initialQuery = '' 
       />
 
       {data && (
-        <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-          <KpiCard icon={Users} tone="bg-brand-50 text-brand-600" kpi={data.kpis.total} label="Total engineers" period="vs last month" />
-          <KpiCard icon={ShieldCheck} tone="bg-teal-50 text-teal-600" kpi={data.kpis.verified} label="BTEB verified" period="vs last month" />
-          <KpiCard icon={GraduationCap} tone="bg-violet-50 text-violet-600" kpi={data.kpis.students} label="Students (still studying)" period="vs last month" />
-          <KpiCard icon={Briefcase} tone="bg-amber-50 text-amber-600" kpi={data.kpis.ready} label="Job-ready profiles (80%+)" period="vs last month" />
+        <div className="grid gap-[18px] sm:grid-cols-2 xl:grid-cols-4">
+          <KpiCard icon={Users} tone="bg-brand-600/10 text-brand-600" kpi={data.kpis.total} label="Total engineers" period="vs last month" />
+          <KpiCard icon={ShieldCheck} tone="bg-teal-600/10 text-teal-600" kpi={data.kpis.verified} label="BTEB verified" period="vs last month" />
+          <KpiCard icon={GraduationCap} tone="bg-indigo-500/10 text-indigo-500" kpi={data.kpis.students} label="Students (still studying)" period="vs last month" />
+          <KpiCard icon={Briefcase} tone="bg-amber-500/10 text-amber-500" kpi={data.kpis.ready} label="Job-ready profiles (80%+)" period="vs last month" />
         </div>
       )}
 
@@ -450,13 +454,13 @@ export default function CandidatesAdmin({ initialTab = 'all', initialQuery = '' 
       />
       <Notice notice={notice} />
 
-      <div className={cn('grid items-start gap-6', selected && 'xl:grid-cols-[1fr_400px]')}>
-        <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
-          <div className="flex flex-wrap items-center justify-between gap-3 p-5">
-            <h2 className="text-lg font-bold text-ink">Candidates</h2>
-            <div className="flex flex-wrap gap-3">
-              <SearchInput value={query} onChange={setQuery} placeholder="Name, phone, roll" className="w-64" />
-              <select value={technology} onChange={(e) => setTechnology(e.target.value)} aria-label="Technology" className="h-11 rounded-xl border border-line bg-white px-3 text-sm">
+      <div className={cn('!mt-4 grid grid-cols-1 items-start gap-5', selected && 'xl:grid-cols-[minmax(0,1fr)_354px]')}>
+        <section className="min-w-0 overflow-hidden rounded-2xl border border-line bg-white shadow-card">
+          <div className={cardHeadClass}>
+            <h2 className={cardTitleClass}>Candidates</h2>
+            <div className="flex flex-wrap gap-2">
+              <SearchInput value={query} onChange={setQuery} placeholder="Name, phone, roll" className="w-60" />
+              <select value={technology} onChange={(e) => setTechnology(e.target.value)} aria-label="Technology" className={selectClass}>
                 <option value="">Technology</option>
                 {TECHNOLOGIES.map((t) => (
                   <option key={t.key} value={t.key}>
@@ -464,7 +468,7 @@ export default function CandidatesAdmin({ initialTab = 'all', initialQuery = '' 
                   </option>
                 ))}
               </select>
-              <select value={institute} onChange={(e) => setInstitute(e.target.value)} aria-label="Institute" className="h-11 max-w-[220px] rounded-xl border border-line bg-white px-3 text-sm">
+              <select value={institute} onChange={(e) => setInstitute(e.target.value)} aria-label="Institute" className={cn(selectClass, 'w-[124px]')}>
                 <option value="">Institute</option>
                 {data?.institutes.map((i) => (
                   <option key={i} value={i}>
@@ -474,9 +478,9 @@ export default function CandidatesAdmin({ initialTab = 'all', initialQuery = '' 
               </select>
             </div>
           </div>
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[960px]">
-              <thead className="bg-page">
+              <thead className={theadClass}>
                 <tr>
                   <th className={thClass}>Name</th>
                   <th className={thClass}>Technology</th>
@@ -500,25 +504,25 @@ export default function CandidatesAdmin({ initialTab = 'all', initialQuery = '' 
                 ) : data.items.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="p-8 text-center text-ink-muted">
-                      Kono candidate nei.
+                      কোনো candidate নেই।
                     </td>
                   </tr>
                 ) : (
                   data.items.map((c) => (
                     <tr key={c.id} className={cn(selected === c.id && 'bg-brand-50/50')}>
                       <td className={tdClass}>
-                        <div className="flex items-center gap-3">
-                          <UserAvatar name={c.name} src={c.image || null} />
+                        <div className="flex items-center gap-2.5">
+                          <UserAvatar name={c.name} src={c.image || null} size="sm" />
                           <div className="min-w-0">
-                            <p className="font-bold text-ink">{c.name}</p>
-                            <p className="text-sm text-ink-muted">{c.phone || '—'}</p>
+                            <p className="whitespace-nowrap font-semibold leading-[18px] text-ink">{c.name}</p>
+                            <p className="text-xs leading-4 text-ink-muted">{c.phone || '—'}</p>
                           </div>
                         </div>
                       </td>
                       <td className={tdClass}>{c.technology ? TECHNOLOGY_BY_KEY[c.technology].label : '—'}</td>
-                      <td className={cn(tdClass, 'max-w-[220px] truncate')}>{c.institute || '—'}</td>
-                      <td className={tdClass}>{studyCell(c)}</td>
-                      <td className={tdClass}>{btebCell(c)}</td>
+                      <td className={cn(tdClass, 'max-w-[190px] truncate')} title={c.institute}>{c.institute ? c.institute.replace(/ Polytechnic Institute$/, ' Polytechnic') : '—'}</td>
+                      <td className={cn(tdClass, 'whitespace-nowrap')}>{studyCell(c)}</td>
+                      <td className={cn(tdClass, 'whitespace-nowrap')}>{btebCell(c)}</td>
                       <td className={tdClass}>{c.completeness}%</td>
                       <td className={tdClass}>{c.applied}</td>
                       <td className={tdClass}>
@@ -545,7 +549,7 @@ export default function CandidatesAdmin({ initialTab = 'all', initialQuery = '' 
                                 label: 'Ban',
                                 danger: true,
                                 hidden: c.banned,
-                                onClick: () => window.confirm(`${c.name}-ke ban korbe?`) && quick(c.id, 'ban', { banned: true }),
+                                onClick: () => window.confirm(`${c.name}-কে ban করবে?`) && quick(c.id, 'ban', { banned: true }),
                               },
                             ]}
                           />
@@ -561,7 +565,7 @@ export default function CandidatesAdmin({ initialTab = 'all', initialQuery = '' 
         </section>
 
         {selected && (
-          <div className="xl:sticky xl:top-24">
+          <div className="xl:sticky xl:top-[90px]">
             <CandidatePanel key={`${selected}-${reload}`} id={selected} onClose={() => setSelected(null)} onDone={done} />
           </div>
         )}

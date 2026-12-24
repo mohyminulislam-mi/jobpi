@@ -12,15 +12,19 @@ import { CompanyAvatar, type AvatarColor } from '@/components/ui/Avatar';
 import { Modal } from '@/components/ui/Modal';
 import {
   AdminHeader,
+  cardHeadClass,
+  cardTitleClass,
   Notice,
   Pager,
   RowMenu,
   SearchInput,
+  selectClass,
   StatusTabs,
   StatusText,
   shortDate,
   tdClass,
   thClass,
+  theadClass,
   useDebounced,
   type NoticeState,
 } from './adminUi';
@@ -112,12 +116,12 @@ export default function CircularsAdmin() {
   }
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-6">
+    <div className="mx-auto max-w-[1400px] space-y-[18px]">
       <AdminHeader
         crumb="Content › Govt Circulars"
         title="Govt Circulars"
         actions={
-          <Button href="/dashboard/circulars/new" icon={Plus}>
+          <Button size="sm" href="/dashboard/circulars/new" icon={Plus}>
             Add Circular
           </Button>
         }
@@ -126,11 +130,11 @@ export default function CircularsAdmin() {
       <Notice notice={notice} />
 
       <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
-        <div className="flex flex-wrap items-center justify-between gap-3 p-5">
-          <h2 className="text-lg font-bold text-ink">Circulars</h2>
-          <div className="flex flex-wrap gap-3">
-            <SearchInput value={query} onChange={setQuery} placeholder="Post ba organization" className="w-64" />
-            <select value={technology} onChange={(e) => setTechnology(e.target.value)} aria-label="Technology" className="h-11 rounded-xl border border-line bg-white px-3 text-sm">
+        <div className={cardHeadClass}>
+          <h2 className={cardTitleClass}>Circulars</h2>
+          <div className="flex flex-wrap gap-2">
+            <SearchInput value={query} onChange={setQuery} placeholder="Post বা organization" className="w-60" />
+            <select value={technology} onChange={(e) => setTechnology(e.target.value)} aria-label="Technology" className={selectClass}>
               <option value="">Technology</option>
               {TECHNOLOGIES.map((t) => (
                 <option key={t.key} value={t.key}>
@@ -140,9 +144,9 @@ export default function CircularsAdmin() {
             </select>
           </div>
         </div>
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[900px]">
-            <thead className="bg-page">
+            <thead className={theadClass}>
               <tr>
                 <th className={thClass}>Circular</th>
                 <th className={thClass}>Technology</th>
@@ -164,32 +168,32 @@ export default function CircularsAdmin() {
               ) : data.items.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="p-8 text-center text-ink-muted">
-                    Kono circular nei.
+                    কোনো circular নেই।
                   </td>
                 </tr>
               ) : (
                 data.items.map((c) => (
                   <tr key={c.id}>
                     <td className={tdClass}>
-                      <div className="flex items-center gap-3">
-                        <CompanyAvatar name={c.org || c.title} initials={(c.orgShort || c.org).slice(0, 3)} color={c.color} />
+                      <div className="flex items-center gap-2.5">
+                        <CompanyAvatar name={c.org || c.title} initials={(c.orgShort || c.org).slice(0, 3)} color={c.color} size="sm" />
                         <div className="min-w-0">
-                          <p className="font-bold text-ink">
+                          <p className="font-semibold leading-[18px] text-ink">
                             {c.title}
                             {c.urgent && <span className="ml-2 rounded-md bg-danger-soft px-1.5 py-0.5 text-xs font-bold text-danger">Urgent</span>}
                             {c.featured && <span className="ml-2 rounded-md bg-lime px-1.5 py-0.5 text-xs font-bold text-forest">Home</span>}
                           </p>
-                          <p className="truncate text-sm text-ink-muted">{c.org || '—'}</p>
+                          <p className="truncate text-xs leading-4 text-ink-muted">{c.org || '—'}</p>
                         </div>
                       </div>
                     </td>
                     <td className={tdClass}>
                       <div className="flex max-w-[220px] flex-wrap gap-1">
                         {c.technology.length === TECHNOLOGIES.length ? (
-                          <span className="rounded-md bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-700">Any</span>
+                          <span className="rounded-lg bg-brand-100 px-[9px] py-1 text-xs font-semibold text-brand-700">Any</span>
                         ) : (
                           c.technology.slice(0, 3).map((t) => (
-                            <span key={t} className="rounded-md bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-700">
+                            <span key={t} className="rounded-lg bg-brand-100 px-[9px] py-1 text-xs font-semibold text-brand-700">
                               {techLabel(t)}
                             </span>
                           ))
@@ -198,7 +202,7 @@ export default function CircularsAdmin() {
                       </div>
                     </td>
                     <td className={tdClass}>{c.posts || '—'}</td>
-                    <td className={cn(tdClass, 'text-sm')}>{shortDate(c.deadline)}</td>
+                    <td className={cn(tdClass, 'whitespace-nowrap')}>{shortDate(c.deadline)}</td>
                     <td className={tdClass}>{stageCell(c)}</td>
                     <td className={tdClass}>
                       <div className="flex items-center justify-end gap-2">
@@ -231,8 +235,8 @@ export default function CircularsAdmin() {
       <Modal
         open={!!deleting}
         onClose={() => setDeleting(null)}
-        title="Circular muche felbe?"
-        description={deleting ? `${deleting.title} — save kora user-der list theke-o chole jabe.` : undefined}
+        title="Circular মুছে ফেলবে?"
+        description={deleting ? `${deleting.title} — যারা save করেছে তাদের list থেকেও চলে যাবে।` : undefined}
         footer={
           <>
             <Button variant="ghost" onClick={() => setDeleting(null)}>
@@ -255,7 +259,7 @@ export default function CircularsAdmin() {
         <Link href="/govt-circular" className="font-semibold text-brand-700 hover:underline" target="_blank">
           Public Govt Circular page
         </Link>{' '}
-        — open circular-er deadline par hole nije thekei Expired dhora hoy.
+        — deadline পার হলে open circular নিজে থেকেই Expired ধরা হয়।
       </p>
     </div>
   );

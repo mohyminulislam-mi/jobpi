@@ -6,8 +6,8 @@ export const dynamic = 'force-dynamic';
 
 const ACTIONS = new Set(['forgot', 'reset']);
 
-export async function POST(request: NextRequest, props: { params: Promise<{ action: string }> }) {
-  const params = await props.params;
+export async function POST(request: NextRequest, ctx: { params: Promise<{ action: string }> }) {
+  const params = await ctx.params;
   if (!ACTIONS.has(params.action)) return NextResponse.json({ success: false, message: 'Not found' }, { status: 404 });
   return proxyToApi(request, 'auth/password', [params.action], { optionalAuth: true });
 }

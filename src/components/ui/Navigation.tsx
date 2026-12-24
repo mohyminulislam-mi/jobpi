@@ -22,7 +22,7 @@ export function Breadcrumb({ items, tone = 'light', className }: { items: Crumb[
                   {c.label}
                 </Link>
               ) : (
-                <span aria-current={last ? 'page' : undefined} className={cn(last && (tone === 'dark' ? 'text-white/80' : 'font-semibold text-ink'))}>
+                <span aria-current={last ? 'page' : undefined} className={cn(last && (tone === 'dark' ? 'text-white/60' : 'font-semibold text-ink'))}>
                   {c.label}
                 </span>
               )}

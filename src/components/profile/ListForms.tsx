@@ -57,7 +57,7 @@ export function EducationListForm({ state, onSaved }: { state: MyProfileState; o
       year: Number(v(i, 'year')),
     }));
     const bad = education.findIndex((x) => !x.institute || !x.year);
-    if (bad >= 0) return setError(`Education ${bad + 1}: institute ar year dao.`);
+    if (bad >= 0) return setError(`Education ${bad + 1}: institute আর year দাও।`);
     runSave(setBusy, setError, () => saveStep('education', { education }), (s) => {
       setRows((s.profile?.education ?? []).filter((x) => x.level !== 'diploma').map(keyed));
       onSaved(s);
@@ -66,7 +66,7 @@ export function EducationListForm({ state, onSaved }: { state: MyProfileState; o
 
   return (
     <form onSubmit={onSubmit} noValidate className="mt-10 border-t border-line pt-8">
-      <SubHeading title="SSC / HSC / BSc" hint="Diploma-r age-pore-r porashona. Profile-e Education-er niche dekhabe." />
+      <SubHeading title="SSC / HSC / BSc" hint="Diploma-র আগে-পরের পড়াশোনা। Profile-এ Education-এর নিচে দেখাবে।" />
       <div className="flex flex-col gap-4">
         {rows.map((row, i) => (
           <div key={row._k} className="rounded-2xl border border-line p-4">
@@ -123,7 +123,7 @@ export function CertificatesForm({ state, onSaved }: { state: MyProfileState; on
       url: v(i, 'url'),
     }));
     const bad = certificates.findIndex((x) => !x.name || !x.year);
-    if (bad >= 0) return setError(`Certificate ${bad + 1}: naam ar year dao.`);
+    if (bad >= 0) return setError(`Certificate ${bad + 1}: নাম আর year দাও।`);
     runSave(setBusy, setError, () => saveStep('certificates', { certificates }), (s) => {
       setRows((s.profile?.certificates ?? []).map(keyed));
       onSaved(s);

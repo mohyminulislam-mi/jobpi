@@ -2,12 +2,12 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Filter, SlidersHorizontal } from 'lucide-react';
-import { Button, Checkbox, Modal, RangeSlider, SegmentedControl } from '@/components/ui';
+import { Button, Checkbox, Modal, RangeSlider, SegmentedControl, Toggle } from '@/components/ui';
 import { cn } from '@/lib/cn';
-import { DIVISIONS, EXPERIENCE_LEVELS, JOB_KINDS, TECHNOLOGIES } from '@/lib/constants';
+import { DIVISIONS, EXPERIENCE_LEVELS, JOB_FACILITIES, JOB_KINDS, JOB_SHIFTS, JOB_WORKPLACES, TECHNOLOGIES } from '@/lib/constants';
 import type { JobFacets, JobFilters } from '@/lib/db';
 import { formatCount } from '@/lib/format';
-import type { Experience } from '@/lib/types';
+import type { Experience, Technology } from '@/lib/types';
 import { useFilterNav } from './FilterNav';
 
 export const SALARY_BOUNDS: [number, number] = [5000, 60000];
@@ -24,9 +24,9 @@ function toggle<T>(list: T[] | undefined, v: T): T[] | undefined {
 
 function Section({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section className="border-t border-line py-5 first:border-t-0 first:pt-0">
-      <div className="mb-3 flex items-center justify-between">
-        <h3 className="font-bold text-ink">{title}</h3>
+    <section className="border-t border-line py-[18px] first:border-t-0 first:pt-0 last:pb-0">
+      <div className="mb-2 flex items-center justify-between">
+        <h3 className="text-[15px] font-bold text-ink">{title}</h3>
         {action}
       </div>
       {children}
@@ -35,9 +35,16 @@ function Section({ title, action, children }: { title: string; action?: React.Re
 }
 
 const selectCls =
-  'h-11 w-full appearance-none rounded-xl border border-line bg-white px-4 pr-10 text-sm font-medium text-ink focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100';
+  'h-11 w-full appearance-none rounded-xl border border-line cursor-pointer bg-white px-4 pr-10 text-sm font-semibold text-ink focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100';
 
-function FilterBody({ facets }: { facets: JobFacets }) {
+/** What the "only my eligible jobs" switch fills in, from the student's profile. */
+export interface EligibleProfile {
+  technology: Technology;
+  cgpa?: number;
+  passingYear?: number;
+}
+
+function FilterBody({ facets, eligible }: { facets: JobFacets; eligible: EligibleProfile | null }) {
   const { filters: f, apply } = useFilterNav();
   const [allTech, setAllTech] = useState(false);
   const [allDiv, setAllDiv] = useState(false);
@@ -63,13 +70,32 @@ function FilterBody({ facets }: { facets: JobFacets }) {
   const techs = allTech ? TECHNOLOGIES : TECHNOLOGIES.slice(0, SHORT_LIST);
   const divs = allDiv ? DIVISIONS : DIVISIONS.slice(0, SHORT_DIV);
   const seeAll = (open: boolean, set: (v: boolean) => void) => (
-    <button type="button" onClick={() => set(!open)} className="text-sm font-semibold text-brand-600 hover:text-brand-700">
+    <button type="button" onClick={() => set(!open)} className="cursor-pointer text-sm font-semibold text-brand-600 hover:text-brand-700">
       {open ? 'Show less' : 'See all'}
     </button>
   );
 
+  // On = the filters are exactly the profile's own values, so the URL says it all.
+  const onlyEligible =
+    !!eligible && f.technology?.length === 1 && f.technology[0] === eligible.technology && f.cgpa === eligible.cgpa && f.passingYear === eligible.passingYear;
+
   return (
     <div>
+      {eligible && (
+        <Toggle
+          label="শুধু আমার eligible job"
+          description="Profile-এর technology, CGPA আর passing year দিয়ে"
+          checked={onlyEligible}
+          onChange={(on) =>
+            apply(
+              on
+                ? { technology: [eligible.technology], cgpa: eligible.cgpa, passingYear: eligible.passingYear }
+                : { technology: undefined, cgpa: undefined, passingYear: undefined },
+            )
+          }
+          className="mb-5"
+        />
+      )}
       <Section title="Job Type">
         {JOB_KINDS.map((k) => (
           <Checkbox
@@ -139,8 +165,28 @@ function FilterBody({ facets }: { facets: JobFacets }) {
             </select>
             <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle" aria-hidden />
           </label>
-          <p className="text-xs text-ink-subtle">Shudhu sei job dekhabe jekhane tumi eligible.</p>
+          <p className="text-xs text-ink-subtle">শুধু সেই job দেখাবে যেখানে তুমি eligible।</p>
         </div>
+      </Section>
+
+      <Section title="Workplace">
+        {JOB_WORKPLACES.map((x) => (
+          <Checkbox key={x.key} label={x.label} checked={f.workplace?.includes(x.key) ?? false} onChange={() => apply({ workplace: toggle(f.workplace, x.key) })} />
+        ))}
+        {JOB_SHIFTS.map((x) => (
+          <Checkbox key={x.key} label={x.label} checked={f.shift?.includes(x.key) ?? false} onChange={() => apply({ shift: toggle(f.shift, x.key) })} />
+        ))}
+      </Section>
+
+      <Section title="সুবিধা">
+        {JOB_FACILITIES.map((x) => (
+          <Checkbox key={x.key} label={x.label} checked={f.facilities?.includes(x.key) ?? false} onChange={() => apply({ facilities: toggle(f.facilities, x.key) })} />
+        ))}
+        <Checkbox
+          label="সরাসরি company (agency ছাড়া)"
+          checked={f.postedBy === 'company'}
+          onChange={() => apply({ postedBy: f.postedBy === 'company' ? undefined : 'company' })}
+        />
       </Section>
 
       <Section title="Salary (BDT / month)">
@@ -168,12 +214,15 @@ export function activeCount(f: JobFilters) {
     (f.kind?.length ?? 0) +
     (f.technology?.length ?? 0) +
     (f.division?.length ?? 0) +
-    [f.experience, f.passingYear, f.cgpa, f.salaryMin ?? f.salaryMax].filter((v) => v != null).length
+    (f.workplace?.length ?? 0) +
+    (f.shift?.length ?? 0) +
+    (f.facilities?.length ?? 0) +
+    [f.postedBy, f.experience, f.passingYear, f.cgpa, f.salaryMin ?? f.salaryMax].filter((v) => v != null).length
   );
 }
 
 /** Left filter column on desktop; a button + modal sheet on mobile/tablet. */
-export function Filters({ facets, total }: { facets: JobFacets; total: number }) {
+export function Filters({ facets, total, eligible = null }: { facets: JobFacets; total: number; eligible?: EligibleProfile | null }) {
   const { filters, replace, pending } = useFilterNav();
   const [open, setOpen] = useState(false);
   const n = activeCount(filters);
@@ -188,7 +237,7 @@ export function Filters({ facets, total }: { facets: JobFacets; total: number })
         type="button"
         onClick={reset}
         disabled={n === 0}
-        className="text-sm font-semibold text-brand-600 hover:text-brand-700 disabled:text-ink-subtle"
+        className="cursor-pointer text-sm font-semibold text-brand-600 hover:text-brand-700 disabled:cursor-default disabled:text-ink-subtle"
       >
         Reset
       </button>
@@ -199,7 +248,7 @@ export function Filters({ facets, total }: { facets: JobFacets; total: number })
     <>
       <aside className="hidden rounded-2xl border border-line bg-white p-6 shadow-card lg:block">
         {header}
-        <FilterBody facets={facets} />
+        <FilterBody facets={facets} eligible={eligible} />
       </aside>
 
       <div className="lg:hidden">
@@ -221,7 +270,7 @@ export function Filters({ facets, total }: { facets: JobFacets; total: number })
             </div>
           }
         >
-          <FilterBody facets={facets} />
+          <FilterBody facets={facets} eligible={eligible} />
         </Modal>
       </div>
     </>

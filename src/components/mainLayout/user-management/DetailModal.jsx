@@ -27,7 +27,7 @@ function Avatar({ user, size = "md" }) {
       <img
         src={user.image}
         alt={`${user.name || "User"} profile`}
-        className={`${dimensions} shrink-0 rounded-full border border-slate-200 object-cover`}
+        className={`${dimensions} shrink-0 rounded-full border border-line object-cover`}
       />
     );
   }
@@ -72,15 +72,15 @@ export default function DetailModal({ user, onClose, onEdit }) {
       onClose={onClose}
     >
       <div className="px-5 py-5 sm:px-6">
-        <div className="flex items-center gap-4 rounded-2xl bg-slate-50 p-4">
+        <div className="flex items-center gap-4 rounded-2xl bg-page p-4">
           <Avatar user={user} size="lg" />
 
           <div className="min-w-0">
-            <h3 className="truncate text-lg font-semibold text-slate-900">
+            <h3 className="truncate text-lg font-semibold text-ink">
               {user.name || "Unnamed user"}
             </h3>
 
-            <p className="break-all text-sm text-slate-500">
+            <p className="break-all text-sm text-ink-muted">
               {user.email || "No email"}
             </p>
 
@@ -88,7 +88,7 @@ export default function DetailModal({ user, onClose, onEdit }) {
               className={`mt-2 inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
                 user.isActive
                   ? "bg-emerald-50 text-emerald-700"
-                  : "bg-slate-200 text-slate-600"
+                  : "bg-line text-ink-soft"
               }`}
             >
               {user.isActive ? "Active" : "Inactive"}
@@ -96,14 +96,14 @@ export default function DetailModal({ user, onClose, onEdit }) {
           </div>
         </div>
 
-        <dl className="mt-5 divide-y divide-slate-100">
+        <dl className="mt-5 divide-y divide-line">
           {rows.map(([label, value]) => (
             <div
               key={label}
               className="grid grid-cols-[125px_minmax(0,1fr)] gap-3 py-3 text-sm"
             >
-              <dt className="text-slate-500">{label}</dt>
-              <dd className="break-words font-medium text-slate-800">
+              <dt className="text-ink-muted">{label}</dt>
+              <dd className="break-words font-medium text-ink">
                 {value ?? "—"}
               </dd>
             </div>
@@ -114,7 +114,7 @@ export default function DetailModal({ user, onClose, onEdit }) {
           <button
             type="button"
             onClick={onClose}
-            className="cursor-pointer rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="cursor-pointer rounded-xl border border-line px-4 py-2.5 text-sm font-medium text-ink-soft hover:bg-page"
           >
             Close
           </button>

@@ -12,7 +12,7 @@ export async function feedRequest<T>(url: string, init: { method?: string; body?
     body: init.body === undefined ? undefined : isForm ? (init.body as FormData) : JSON.stringify(init.body),
   });
   const json = await res.json().catch(() => null);
-  if (!res.ok || !json?.success) throw new Error(json?.message ?? 'Kichu ekta somossa hoyeche. Abar chesta koro.');
+  if (!res.ok || !json?.success) throw new Error(json?.message ?? 'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করো।');
   return json.data as T;
 }
 

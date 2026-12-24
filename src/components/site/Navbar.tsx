@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Bell, ChevronDown, FileText, LayoutDashboard, LogOut, Menu, MessageSquareText, Settings, User, X } from 'lucide-react';
+import { Bell, ChevronDown, FileText, LayoutDashboard, LogOut, Menu, MessageSquare, Settings, User, X } from 'lucide-react';
 import { Badge, Button, UserAvatar } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import type { NavUser } from '@/lib/session';
@@ -86,10 +86,21 @@ function UserMenu({ user }: { user: NavUser }) {
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-haspopup="menu"
-        className="flex items-center gap-3 rounded-xl p-1 pr-2 text-left hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
+        className="flex cursor-pointer items-center gap-2.5 rounded-xl p-1 text-left hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
       >
-        {user.role === 'employer' && <Badge variant="dark" className="rounded-full px-3 py-1.5 text-sm">Employer</Badge>}
-        <UserAvatar name={user.name} color="teal" size="md" />
+        {user.role === 'employer' && (
+          // Hidden on phones: no room next to the hamburger
+          <span className="hidden sm:inline-flex">
+            <Badge variant="dark" className="!rounded-xl !px-3 !py-[5px] !text-[13px]">Employer</Badge>
+          </span>
+        )}
+        <UserAvatar
+          name={user.company?.name ?? user.name}
+          initials={user.company?.initials}
+          color={user.company?.color ?? 'teal'}
+          size="md"
+          className="[&>span]:h-10 [&>span]:w-10"
+        />
         {user.role !== 'employer' && (
           <span className="hidden leading-tight xl:block">
             <span className="block max-w-[140px] truncate whitespace-nowrap text-sm font-bold text-ink">{user.name}</span>
@@ -117,7 +128,7 @@ function UserMenu({ user }: { user: NavUser }) {
             type="button"
             role="menuitem"
             onClick={logout}
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-danger hover:bg-danger-soft"
+            className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-danger hover:bg-danger-soft"
           >
             <LogOut className="h-4 w-4" aria-hidden />
             Log out
@@ -141,30 +152,30 @@ export function Navbar({ user, messageCount: messageProp, notificationCount: not
 
   return (
     <header className="sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur">
-      <Container className="flex h-[72px] items-center gap-4 xl:gap-8">
+      <Container className="flex h-[75px] items-center gap-4 lg:gap-3 xl:gap-10">
         <Logo />
 
-        <nav aria-label="Main" className="hidden flex-1 items-center gap-0.5 lg:flex xl:gap-1">
+        <nav aria-label="Main" className="hidden flex-1 items-center gap-0.5 lg:flex xl:gap-1.5">
           {links.map((l) => (
             <Link
               key={l.href}
               href={l.href}
               aria-current={isActive(l.href) ? 'page' : undefined}
               className={cn(
-                'flex items-center gap-2 whitespace-nowrap rounded-xl px-3 py-2 text-[15px] font-medium transition-colors xl:px-4',
-                isActive(l.href) ? 'bg-brand-100 text-brand-700' : 'text-ink hover:bg-brand-50',
+                'flex items-center gap-2 whitespace-nowrap rounded-xl px-2 py-2 text-sm font-medium transition-colors xl:px-3.5 xl:text-[15px]',
+                isActive(l.href) ? 'bg-brand-100 font-semibold text-brand-700' : 'text-ink-soft hover:bg-brand-50',
               )}
             >
               {l.label}
               {l.isNew && <Badge variant="new" size="sm">New</Badge>}
-              {l.dot && <span className="h-2 w-2 rounded-full bg-brand-600" aria-hidden />}
+              {l.dot && <span className="h-[7px] w-[7px] rounded-full bg-brand-600" aria-hidden />}
             </Link>
           ))}
         </nav>
 
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
-          <div className="hidden items-center gap-1 sm:flex">
-            <CountIcon href="/messages" label="Messages" count={messageCount} icon={MessageSquareText} />
+          <div className="hidden items-center gap-2 sm:flex">
+            <CountIcon href="/messages" label="Messages" count={messageCount} icon={MessageSquare} />
             <CountIcon href="/notifications" label="Notifications" count={notificationCount} icon={Bell} />
           </div>
           <span className="mx-2 hidden h-8 w-px bg-line sm:block" aria-hidden />
@@ -184,7 +195,7 @@ export function Navbar({ user, messageCount: messageProp, notificationCount: not
             aria-expanded={mobileOpen}
             aria-controls="mobile-nav"
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-            className="rounded-xl p-2 text-ink hover:bg-brand-50 lg:hidden"
+            className="cursor-pointer rounded-xl p-2 text-ink hover:bg-brand-50 lg:hidden"
           >
             {mobileOpen ? <X className="h-6 w-6" aria-hidden /> : <Menu className="h-6 w-6" aria-hidden />}
           </button>

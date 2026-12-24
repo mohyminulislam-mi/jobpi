@@ -21,7 +21,7 @@ export function NewsletterCard({ source = 'blog' }: { source?: string }) {
         body: JSON.stringify({ email: email.trim(), source }),
       });
       const json = await res.json().catch(() => null);
-      if (!res.ok || !json?.success) throw new Error(json?.message ?? 'Subscribe hoy ni. Abar chesta koro.');
+      if (!res.ok || !json?.success) throw new Error(json?.message ?? 'Subscribe হয়নি। আবার চেষ্টা করো।');
       setDone(json.message);
     } catch (err) {
       setError((err as Error).message);

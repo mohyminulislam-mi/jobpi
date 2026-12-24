@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Banknote, Building2, Clock, FileDown, Plus, Star } from 'lucide-react';
+import { Banknote, Building2, Clock, FileText, Plus, Star } from 'lucide-react';
 
 import { apiRequest } from '@/lib/api';
 import { cn } from '@/lib/cn';
@@ -9,7 +9,31 @@ import { Button } from '@/components/ui/Button';
 import { CompanyAvatar, type AvatarColor } from '@/components/ui/Avatar';
 import { Toggle } from '@/components/ui/Choice';
 import { Modal } from '@/components/ui/Modal';
-import { AdminHeader, KpiCard, Notice, Pager, Panel, RowMenu, SearchInput, StatusText, shortDate, tdClass, thClass, useDebounced, type Kpi, type NoticeState } from './adminUi';
+import {
+  AdminHeader,
+  cardHeadClass,
+  cardTitleClass,
+  formSelectClass,
+  inputClass,
+  KpiCard,
+  labelClass,
+  Notice,
+  Pager,
+  Panel,
+  RowMenu,
+  SearchInput,
+  selectClass,
+  StatusText,
+  shortDate,
+  tdClass,
+  textareaClass,
+  thClass,
+  theadClass,
+  toggleRowClass,
+  useDebounced,
+  type Kpi,
+  type NoticeState,
+} from './adminUi';
 
 /* Plans & Payments (design 38). Server: /api/admin/payments. Employers pay from /employer/billing (SSLCommerz auto, bKash TrxID → Mark paid here); admins can also enter payments. */
 
@@ -48,11 +72,11 @@ interface Plan {
 
 const TYPE_LABEL: Record<PayType, string> = { subscription: 'Subscription', advertising: 'Advertising', boost: 'Boost' };
 const METHOD: Record<Method, { label: string; tone: string }> = {
-  bkash: { label: 'bKash', tone: 'bg-pink-50 text-pink-600' },
-  nagad: { label: 'Nagad', tone: 'bg-amber-50 text-amber-700' },
-  sslcommerz: { label: 'Card', tone: 'bg-violet-50 text-violet-700' },
-  bank: { label: 'Bank', tone: 'bg-sky-50 text-sky-700' },
-  cash: { label: 'Cash', tone: 'bg-page text-ink' },
+  bkash: { label: 'bKash', tone: 'bg-pink-100 text-pink-700' },
+  nagad: { label: 'Nagad', tone: 'bg-amber-100 text-amber-700' },
+  sslcommerz: { label: 'Card', tone: 'bg-violet-100 text-violet-700' },
+  bank: { label: 'Bank', tone: 'bg-sky-100 text-sky-700' },
+  cash: { label: 'Cash', tone: 'bg-chip text-ink' },
 };
 const GATEWAYS: { key: 'bkash' | 'nagad' | 'sslcommerz' | 'bank'; label: string }[] = [
   { key: 'bkash', label: 'bKash' },
@@ -122,9 +146,8 @@ function NewPaymentModal({ open, onClose, onSaved }: { open: boolean; onClose: (
     }
   }
 
-  const input = 'mt-1.5 h-11 w-full rounded-xl border border-line bg-white px-3 text-sm focus:border-brand-400 focus:outline-none';
   return (
-    <Modal open={open} onClose={onClose} title="Payment entry" description="bKash / bank-e taka pele ekhane lekho. Paid subscription company-r plan chalu kore." size="lg">
+    <Modal open={open} onClose={onClose} title="Payment entry" description="bKash / bank-এ টাকা পেলে এখানে লেখো। Paid subscription হলে company-র plan চালু হয়।" size="lg">
       <form onSubmit={submit} className="space-y-4">
         <div className="flex flex-wrap gap-2">
           {(Object.keys(TYPE_LABEL) as PayType[]).map((t) => (
@@ -133,16 +156,16 @@ function NewPaymentModal({ open, onClose, onSaved }: { open: boolean; onClose: (
               type="button"
               aria-pressed={type === t}
               onClick={() => setType(t)}
-              className={cn('rounded-xl border px-4 py-2 text-sm font-semibold', type === t ? 'border-forest bg-forest text-white' : 'border-line bg-white text-ink')}
+              className={cn('h-9 cursor-pointer rounded-[10px] border px-3.5 text-sm font-semibold', type === t ? 'border-forest bg-forest text-white' : 'border-line bg-white text-ink')}
             >
               {TYPE_LABEL[t]}
             </button>
           ))}
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block text-sm font-semibold text-ink">
+          <label className={labelClass}>
             Company {type !== 'subscription' && <span className="font-normal text-ink-muted">(optional)</span>}
-            <input value={companyQ} onChange={(e) => { setCompanyQ(e.target.value); setCompanyId(''); }} placeholder="Search company" className={input} />
+            <input value={companyQ} onChange={(e) => { setCompanyQ(e.target.value); setCompanyId(''); }} placeholder="Search company" className={inputClass} />
             {companies.length > 0 && !companyId && (
               <ul className="mt-1 max-h-40 overflow-auto rounded-xl border border-line bg-white">
                 {companies.map((c) => (
@@ -153,7 +176,7 @@ function NewPaymentModal({ open, onClose, onSaved }: { open: boolean; onClose: (
                         setCompanyId(c.id);
                         setCompanyQ(c.name);
                       }}
-                      className="w-full px-3 py-2 text-left text-sm hover:bg-page"
+                      className="w-full cursor-pointer px-3 py-2 text-left text-sm font-normal hover:bg-page"
                     >
                       {c.name}
                     </button>
@@ -162,24 +185,24 @@ function NewPaymentModal({ open, onClose, onSaved }: { open: boolean; onClose: (
               </ul>
             )}
           </label>
-          <label className="block text-sm font-semibold text-ink">
-            Customer name {companyId && <span className="font-normal text-ink-muted">(faka = company)</span>}
-            <input name="customer" maxLength={150} placeholder="Edu Care Coaching" className={input} />
+          <label className={labelClass}>
+            Customer name {companyId && <span className="font-normal text-ink-muted">(ফাঁকা = company)</span>}
+            <input name="customer" maxLength={150} placeholder="Edu Care Coaching" className={inputClass} />
           </label>
         </div>
         {type === 'subscription' ? (
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block text-sm font-semibold text-ink">
+            <label className={labelClass}>
               Plan
-              <select name="plan" defaultValue="starter" className={input}>
+              <select name="plan" defaultValue="starter" className={formSelectClass}>
                 <option value="starter">Starter</option>
                 <option value="premium">Premium</option>
                 <option value="enterprise">Enterprise</option>
               </select>
             </label>
-            <label className="block text-sm font-semibold text-ink">
+            <label className={labelClass}>
               Months
-              <select name="months" defaultValue="1" className={input}>
+              <select name="months" defaultValue="1" className={formSelectClass}>
                 {[1, 3, 6, 12].map((m) => (
                   <option key={m} value={m}>
                     {m}
@@ -189,19 +212,19 @@ function NewPaymentModal({ open, onClose, onSaved }: { open: boolean; onClose: (
             </label>
           </div>
         ) : (
-          <label className="block text-sm font-semibold text-ink">
+          <label className={labelClass}>
             Item
-            <input name="item" maxLength={120} placeholder={type === 'advertising' ? 'H-01 + G-01 · 2 weeks' : 'Featured boost ×3'} className={input} />
+            <input name="item" maxLength={120} placeholder={type === 'advertising' ? 'H-01 + G-01 · 2 weeks' : 'Featured boost ×3'} className={inputClass} />
           </label>
         )}
         <div className="grid gap-4 sm:grid-cols-4">
-          <label className="block text-sm font-semibold text-ink">
+          <label className={labelClass}>
             Amount (৳)
-            <input name="amount" required inputMode="numeric" pattern="\d+" className={input} />
+            <input name="amount" required inputMode="numeric" pattern="\d+" className={inputClass} />
           </label>
-          <label className="block text-sm font-semibold text-ink">
+          <label className={labelClass}>
             Method
-            <select name="method" defaultValue="bkash" className={input}>
+            <select name="method" defaultValue="bkash" className={formSelectClass}>
               {(Object.keys(METHOD) as Method[]).map((m) => (
                 <option key={m} value={m}>
                   {m === 'sslcommerz' ? 'SSLCommerz' : METHOD[m].label}
@@ -209,21 +232,21 @@ function NewPaymentModal({ open, onClose, onSaved }: { open: boolean; onClose: (
               ))}
             </select>
           </label>
-          <label className="block text-sm font-semibold text-ink">
+          <label className={labelClass}>
             TrxID / ref
-            <input name="reference" maxLength={60} className={input} />
+            <input name="reference" maxLength={60} className={inputClass} />
           </label>
-          <label className="block text-sm font-semibold text-ink">
+          <label className={labelClass}>
             Status
-            <select name="status" defaultValue="paid" className={input}>
+            <select name="status" defaultValue="paid" className={formSelectClass}>
               <option value="paid">Paid</option>
               <option value="unpaid">Unpaid (invoice)</option>
             </select>
           </label>
         </div>
-        <label className="block text-sm font-semibold text-ink">
+        <label className={labelClass}>
           Note
-          <input name="note" maxLength={500} className={input} />
+          <input name="note" maxLength={500} className={inputClass} />
         </label>
         {error && (
           <p role="alert" className="text-sm text-danger">
@@ -273,34 +296,33 @@ function PlanModal({ plan, onClose, onSaved }: { plan: Plan | null; onClose: () 
     }
   }
 
-  const input = 'mt-1.5 h-11 w-full rounded-xl border border-line px-3 text-sm focus:border-brand-400 focus:outline-none';
   return (
-    <Modal open={!!plan} onClose={onClose} title={plan ? `Edit ${plan.name}` : ''} description="Pricing page-e dekhabe. Job limit (active job sonkha) code-e thake." size="lg">
+    <Modal open={!!plan} onClose={onClose} title={plan ? `Edit ${plan.name}` : ''} description="Pricing page-এ দেখাবে। Job limit (active job সংখ্যা) code-এ থাকে।" size="lg">
       {plan && (
         <form key={plan.id} onSubmit={submit} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block text-sm font-semibold text-ink">
+            <label className={labelClass}>
               Name
-              <input name="name" defaultValue={plan.name} required maxLength={40} className={input} />
+              <input name="name" defaultValue={plan.name} required maxLength={40} className={inputClass} />
             </label>
-            <label className="block text-sm font-semibold text-ink">
+            <label className={labelClass}>
               Tagline
-              <input name="tagline" defaultValue={plan.tagline} maxLength={60} className={input} />
+              <input name="tagline" defaultValue={plan.tagline} maxLength={60} className={inputClass} />
             </label>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <label className="block text-sm font-semibold text-ink">
-              Monthly price (৳) {plan.id !== 'free' && <span className="font-normal text-ink-muted">— faka = Custom</span>}
-              <input name="price" defaultValue={plan.price ?? ''} disabled={plan.id === 'free'} inputMode="numeric" pattern="\d*" className={input} />
+            <label className={labelClass}>
+              Monthly price (৳) {plan.id !== 'free' && <span className="font-normal text-ink-muted">— ফাঁকা = Custom</span>}
+              <input name="price" defaultValue={plan.price ?? ''} disabled={plan.id === 'free'} inputMode="numeric" pattern="\d*" className={inputClass} />
             </label>
-            <label className="block text-sm font-semibold text-ink">
-              Listing days <span className="font-normal text-ink-muted">— faka = unlimited</span>
-              <input name="listingDays" defaultValue={plan.listingDays ?? ''} inputMode="numeric" pattern="\d*" className={input} />
+            <label className={labelClass}>
+              Listing days <span className="font-normal text-ink-muted">— ফাঁকা = unlimited</span>
+              <input name="listingDays" defaultValue={plan.listingDays ?? ''} inputMode="numeric" pattern="\d*" className={inputClass} />
             </label>
           </div>
-          <label className="block text-sm font-semibold text-ink">
-            Features <span className="font-normal text-ink-muted">(protita line ekta)</span>
-            <textarea name="features" defaultValue={plan.features.join('\n')} rows={6} className="mt-1.5 w-full rounded-xl border border-line px-3 py-2 text-sm focus:border-brand-400 focus:outline-none" />
+          <label className={labelClass}>
+            Features <span className="font-normal text-ink-muted">(প্রতি লাইনে একটা)</span>
+            <textarea name="features" defaultValue={plan.features.join('\n')} rows={6} className={textareaClass} />
           </label>
           <label className="flex items-center gap-2 text-sm font-semibold text-ink">
             <input type="checkbox" name="popular" defaultChecked={!!plan.popular} className="h-4 w-4 accent-brand-600" />
@@ -402,77 +424,70 @@ export default function PaymentsAdmin() {
   exportParams.delete('page');
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-6">
+    <div className="mx-auto max-w-[1400px] space-y-[22px]">
       <AdminHeader
         crumb="Monetize › Payments"
         title="Plans & Payments"
         actions={
           <>
-            <select value={month} onChange={(e) => setMonth(e.target.value)} aria-label="Month" className="h-10 rounded-xl border border-line bg-white px-4 text-sm font-semibold">
+            <select value={month} onChange={(e) => setMonth(e.target.value)} aria-label="Month" className={selectClass}>
               {monthList.map((m) => (
                 <option key={m.key} value={m.key}>
                   {m.label}
                 </option>
               ))}
             </select>
-            <Button variant="outline" icon={FileDown} href={`/api/dash/admin/payments/export?${exportParams}`} prefetch={false}>
+            <Button size="sm" variant="outline" icon={FileText} href={`/api/dash/admin/payments/export?${exportParams}`} prefetch={false}>
               Export
             </Button>
-            <Button icon={Plus} onClick={() => setAdding(true)}>
+            <Button size="sm" icon={Plus} onClick={() => setAdding(true)}>
               Payment entry
             </Button>
           </>
         }
       />
 
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-[18px] sm:grid-cols-2 xl:grid-cols-4">
         {data ? (
           <>
-            <KpiCard icon={Banknote} tone="bg-brand-50 text-brand-600" kpi={data.kpis.revenue} label="Revenue this month" period="vs last month" format={taka} />
-            <KpiCard icon={Building2} tone="bg-violet-50 text-violet-600" kpi={data.kpis.payingCompanies} label="Paying companies" period="vs last month" />
-            <KpiCard icon={Star} tone="bg-amber-50 text-amber-500" kpi={data.kpis.adRevenue} label="Ad revenue" period="vs last month" format={taka} />
-            <div className="rounded-2xl border border-line bg-white p-6 shadow-card">
-              <div className="flex items-start justify-between">
-                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-danger-soft text-danger">
-                  <Clock className="h-6 w-6" aria-hidden />
-                </span>
-                <span className="text-sm text-ink-muted">vs last month</span>
-              </div>
-              <p className="mt-5 flex items-baseline gap-2">
-                <span className="text-4xl font-extrabold tracking-tight text-forest">{taka(data.kpis.unpaid.value)}</span>
-                {data.kpis.unpaid.change !== 0 && (
-                  <span className={cn('text-sm font-bold', data.kpis.unpaid.change > 0 ? 'text-danger' : 'text-brand-600')}>
-                    {data.kpis.unpaid.change > 0 ? '▲' : '▼'} {Math.abs(data.kpis.unpaid.change)}
-                  </span>
-                )}
-              </p>
-              <p className="mt-1 text-ink-muted">Unpaid invoices ({data.kpis.unpaid.count})</p>
-            </div>
+            <KpiCard icon={Banknote} tone="bg-brand-600/10 text-brand-600" kpi={data.kpis.revenue} label="Revenue this month" period="vs last month" format={taka} />
+            <KpiCard icon={Building2} tone="bg-indigo-500/10 text-indigo-500" kpi={data.kpis.payingCompanies} label="Paying companies" period="vs last month" />
+            <KpiCard icon={Star} tone="bg-amber-500/10 text-amber-500" kpi={data.kpis.adRevenue} label="Ad revenue" period="vs last month" format={taka} />
+            <KpiCard
+              icon={Clock}
+              tone="bg-danger/10 text-danger"
+              kpi={data.kpis.unpaid}
+              label={`Unpaid invoices (${data.kpis.unpaid.count})`}
+              period="vs last month"
+              format={taka}
+              invert
+              changeUnit=""
+            />
           </>
         ) : (
-          [0, 1, 2, 3].map((i) => <div key={i} className="h-40 animate-pulse rounded-2xl bg-white" />)
+          [0, 1, 2, 3].map((i) => <div key={i} className="h-[157px] animate-pulse rounded-2xl bg-white" />)
         )}
       </div>
 
       <Notice notice={notice} />
 
-      <div className="grid items-start gap-6 xl:grid-cols-[1fr_400px]">
-        <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
-          <div className="flex flex-wrap items-center justify-between gap-3 p-5">
-            <h2 className="text-lg font-bold text-ink">Transactions</h2>
-            <div className="flex flex-wrap gap-3">
+      <div className="grid grid-cols-1 items-start gap-[22px] xl:grid-cols-[minmax(0,1fr)_339px]">
+        <section className="min-w-0 overflow-hidden rounded-2xl border border-line bg-white shadow-card">
+          <div className={cardHeadClass}>
+            <h2 className={cardTitleClass}>Transactions</h2>
+            <div className="flex flex-wrap gap-2">
               <SearchInput value={query} onChange={setQuery} placeholder="Invoice, company" className="w-60" />
-              <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status" className="h-11 rounded-xl border border-line bg-white px-3 text-sm">
-                <option value="">All status</option>
+              <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status" className={selectClass}>
+                <option value="">Status</option>
                 <option value="paid">Paid</option>
                 <option value="unpaid">Unpaid</option>
                 <option value="failed">Failed</option>
               </select>
             </div>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[860px]">
-              <thead className="bg-page">
+          <div className="relative overflow-x-auto">
+            <table className="w-full min-w-[740px] [&_td]:!px-2.5 [&_td:first-child]:!pl-4 [&_td:last-child]:!pr-4 [&_th]:!px-2.5 [&_th:first-child]:!pl-4">
+              <thead className={theadClass}>
                 <tr>
                   <th className={thClass}>Invoice</th>
                   <th className={thClass}>Customer</th>
@@ -496,29 +511,29 @@ export default function PaymentsAdmin() {
                 ) : data.items.length === 0 ? (
                   <tr>
                     <td colSpan={8} className="p-8 text-center text-ink-muted">
-                      Ei mash-e kono transaction nei.
+                      এই মাসে কোনো transaction নেই।
                     </td>
                   </tr>
                 ) : (
                   data.items.map((p) => (
                     <tr key={p.id}>
-                      <td className={cn(tdClass, 'whitespace-nowrap text-sm')}>#{p.invoice}</td>
+                      <td className={cn(tdClass, 'min-w-[100px]')}>#{p.invoice}</td>
                       <td className={tdClass}>
-                        <div className="flex items-center gap-3">
-                          <CompanyAvatar name={p.customer} initials={p.company?.initials} color={p.company?.color} />
+                        <div className="flex items-center gap-2.5">
+                          <CompanyAvatar name={p.customer} initials={p.company?.initials} color={p.company?.color} size="sm" />
                           <div className="min-w-0">
-                            <p className="font-bold text-ink">{p.customer}</p>
-                            {p.item && <p className="text-sm text-ink-muted">{p.item}</p>}
+                            <p className="font-semibold leading-[18px] text-ink">{p.customer}</p>
+                            {p.item && <p className="text-xs leading-4 text-ink-muted">{p.item}</p>}
                           </div>
                         </div>
                       </td>
                       <td className={tdClass}>{TYPE_LABEL[p.type]}</td>
                       <td className={cn(tdClass, 'whitespace-nowrap')}>৳{p.amount.toLocaleString('en-US')}</td>
                       <td className={tdClass}>
-                        {p.status === 'unpaid' ? '—' : <span className={cn('rounded-lg px-2.5 py-1 text-sm font-bold', METHOD[p.method].tone)}>{METHOD[p.method].label}</span>}
+                        {p.status === 'unpaid' ? '—' : <span className={cn('rounded-lg px-[9px] py-1 text-xs font-semibold', METHOD[p.method].tone)}>{METHOD[p.method].label}</span>}
                       </td>
                       <td className={tdClass}>{statusCell(p.status)}</td>
-                      <td className={cn(tdClass, 'whitespace-nowrap text-sm')}>{shortDate(p.paidAt ?? p.createdAt)}</td>
+                      <td className={tdClass}>{shortDate(p.paidAt ?? p.createdAt)}</td>
                       <td className={tdClass}>
                         <RowMenu
                           label={`Actions for ${p.invoice}`}
@@ -538,27 +553,27 @@ export default function PaymentsAdmin() {
           {data && <Pager page={data.page} pages={data.pages} total={data.total} onPage={setPage} />}
         </section>
 
-        <div className="space-y-6 xl:sticky xl:top-24">
+        <div className="space-y-5">
           <Panel title="Employer plans">
             {!setup ? (
               <div className="h-48 animate-pulse rounded-xl bg-page" />
             ) : (
-              <ul className="divide-y divide-line">
+              <ul className="-mt-2.5">
                 {setup.plans.map((p) => (
-                  <li key={p.id} className="flex items-center justify-between gap-3 py-4">
+                  <li key={p.id} className="grid min-h-[70px] grid-cols-[minmax(0,1fr)_64px_36px] items-center gap-2 border-b border-line py-3.5">
                     <div className="min-w-0">
-                      <p className="text-lg font-bold text-ink">
+                      <p className="text-base font-semibold leading-5 text-ink">
                         {p.name}
-                        {p.popular && <span className="ml-2 rounded-md bg-lime px-1.5 py-0.5 align-middle text-xs font-bold text-forest">Popular</span>}
+                        {p.popular && <span className="ml-2 rounded-md bg-lime px-1.5 py-0.5 align-middle text-[11px] font-semibold text-forest">Popular</span>}
                       </p>
-                      <p className="text-sm text-ink-muted">
+                      <p className="text-[13px] leading-[18px] text-ink-muted">
                         {p.price === null ? 'Custom' : `৳${p.price.toLocaleString('en-US')}`} · {p.limits.activeJobs === null ? 'Unlimited' : `${p.limits.activeJobs} job${p.limits.activeJobs > 1 ? 's' : ''}`}
                       </p>
                     </div>
-                    <span className="text-sm text-ink-muted">{p.companies.toLocaleString('en-US')} cos.</span>
-                    <Button size="sm" variant="ghost" className="text-brand-700" onClick={() => setEditingPlan(p)}>
+                    <span className="whitespace-nowrap text-[13px] text-ink-muted">{p.companies.toLocaleString('en-US')} cos.</span>
+                    <button type="button" aria-label={`Edit ${p.name}`} className="cursor-pointer text-right text-[13px] font-semibold text-brand-600 hover:underline" onClick={() => setEditingPlan(p)}>
                       Edit
-                    </Button>
+                    </button>
                   </li>
                 ))}
               </ul>
@@ -566,11 +581,13 @@ export default function PaymentsAdmin() {
           </Panel>
 
           <Panel title="Payment gateways">
-            {setup &&
-              GATEWAYS.map((g) => (
-                <Toggle key={g.key} label={g.label} checked={!!setup.gateways[g.key]} onChange={(v) => toggleGateway(g.key, v)} className="border-b border-line py-3 last:border-0" />
-              ))}
-            <p className="mt-3 text-xs text-ink-muted">Employer Billing-e ei gateway gulo dekhay. SSLCommerz-er jonno server-e SSLCZ_STORE_ID / SSLCZ_STORE_PASSWORD, bKash-er jonno BKASH_NUMBER lagbe. bKash TrxID jama porle ekhane "Checking" (unpaid) → statement mile Mark paid.</p>
+            <div className="-mt-2.5">
+              {setup &&
+                GATEWAYS.map((g) => (
+                  <Toggle key={g.key} label={<span className="font-normal">{g.label}</span>} checked={!!setup.gateways[g.key]} onChange={(v) => toggleGateway(g.key, v)} className={toggleRowClass} />
+                ))}
+            </div>
+            <p className="mt-3 text-xs text-ink-muted">Employer Billing-এ এই gateway-গুলো দেখায়। SSLCommerz আর bKash চালাতে server-এর env-এ key / number লাগবে। bKash TrxID জমা পড়লে এখানে Unpaid দেখাবে — statement মিলিয়ে Mark paid করো।</p>
           </Panel>
         </div>
       </div>

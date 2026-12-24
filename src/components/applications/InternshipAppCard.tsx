@@ -23,7 +23,7 @@ export function InternshipAppCard({ app }: { app: InternshipApplicationWithInter
     try {
       const res = await fetch(`/api/me/internship-applications/${encodeURIComponent(app.id)}`, { method: 'DELETE' });
       const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(body?.message || 'Withdraw kora gelo na. Abar chesta koro.');
+      if (!res.ok) throw new Error(body?.message || 'Withdraw করা গেল না। আবার চেষ্টা করো।');
       setConfirm(false);
       router.refresh();
     } catch (e) {
@@ -34,14 +34,14 @@ export function InternshipAppCard({ app }: { app: InternshipApplicationWithInter
   };
 
   return (
-    <article className="rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
+    <article className="rounded-2xl border border-line bg-white p-5 shadow-card sm:p-[22px]">
       <div className="flex flex-wrap items-start gap-4">
-        <CompanyAvatar name={i.company.name} initials={i.company.initials} color={i.company.color} size="lg" />
+        <CompanyAvatar name={i.company.name} initials={i.company.initials} color={i.company.color} size="lg" className="!h-[54px] !w-[54px] !rounded-[14px]" />
         <div className="min-w-0 flex-1">
-          <h3 className="text-lg font-bold leading-tight text-forest sm:text-xl">
+          <h3 className="text-[17px] font-bold leading-6 text-ink sm:text-lg">
             {i.title} <Badge variant="internship">Internship</Badge>
           </h3>
-          <p className="mt-1 text-sm text-ink-muted">
+          <p className="text-sm text-ink-muted">
             {i.company.name} · {i.area} · {i.durationMonths} months · {stipendText(i.stipend)} · Applied {shortDate(app.createdAt)}
           </p>
           {app.letter && (
@@ -51,18 +51,18 @@ export function InternshipAppCard({ app }: { app: InternshipApplicationWithInter
           )}
         </div>
         <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
-          <Badge variant={badge.variant} className="mr-auto px-3 py-1 text-sm sm:mr-1">
+          <Badge variant={badge.variant} className="mr-auto sm:mr-2">
             {badge.label}
           </Badge>
           {internshipWithdrawable(app) && (
-            <Button variant="outline" onClick={() => setConfirm(true)}>
+            <Button variant="outline" size="sm" onClick={() => setConfirm(true)}>
               Withdraw
             </Button>
           )}
         </div>
       </div>
 
-      <div className="mt-6 overflow-x-auto pb-1">
+      <div className="relative mt-4 overflow-x-auto">
         <Stepper variant="tracker" steps={internshipSteps(app)} className="min-w-[24rem]" />
       </div>
 
@@ -71,7 +71,7 @@ export function InternshipAppCard({ app }: { app: InternshipApplicationWithInter
         onClose={() => setConfirm(false)}
         size="sm"
         title="Withdraw request?"
-        description={`${i.company.name}-er attachment request ar letter muche jabe. Deadline thakle abar apply korte parbe.`}
+        description={`${i.company.name}-এর attachment request আর letter মুছে যাবে। Deadline থাকলে আবার apply করতে পারবে।`}
         footer={
           <>
             <Button variant="outline" onClick={() => setConfirm(false)} disabled={busy}>

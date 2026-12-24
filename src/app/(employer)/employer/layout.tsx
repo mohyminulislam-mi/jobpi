@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation';
-import { EmployerSidebar } from '@/components/employer/EmployerSidebar';
+import { EmployerShell } from '@/components/employer/EmployerShell';
 import { Container } from '@/components/site/Container';
 import { Navbar } from '@/components/site/Navbar';
 import { CompanySetup } from '@/components/employer/CompanyProfileForm';
@@ -7,7 +7,7 @@ import { getCompany } from '@/lib/db';
 import { getCurrentUser, getSessionUser } from '@/lib/session';
 
 /**
- * Employer area (README 5): Navbar + left sidebar. middleware.ts handles a
+ * Employer area (README 5): Navbar + left sidebar (EmployerShell). middleware.ts handles a
  * missing cookie; here the token is checked and only employers get in
  * (students → home, staff → dashboard). jobfy-server checks the role and the
  * company again on every /api/employer call.
@@ -23,15 +23,14 @@ export default async function EmployerLayout({ children }: { children: React.Rea
   return (
     <>
       <Navbar user={nav} />
-      <main className="flex flex-1 flex-col bg-page pb-16 pt-6 sm:pt-8">
+      <main className="flex flex-1 flex-col bg-page pb-14 pt-6 lg:pt-[30px]">
         <Container>
           {company ? (
-            <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
-              <EmployerSidebar
-                company={{ name: company.name, initials: company.initials, color: company.color, plan: company.plan, status: company.status }}
-              />
-              <div className="min-w-0">{children}</div>
-            </div>
+            <EmployerShell
+              company={{ name: company.name, initials: company.initials, color: company.color, plan: company.plan, status: company.status }}
+            >
+              {children}
+            </EmployerShell>
           ) : (
             <CompanySetup />
           )}

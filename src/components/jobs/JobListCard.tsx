@@ -1,10 +1,10 @@
 import Link from 'next/link';
-import { BadgeCheck, Banknote, Clock, GraduationCap, MapPin, Sparkles, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, Banknote, Check, ChevronDown, Clock, GraduationCap, MapPin, Sparkles, X, type LucideIcon } from 'lucide-react';
 import { Badge, Button, CompanyAvatar, MatchRing, type BadgeVariant } from '@/components/ui';
 import { cn } from '@/lib/cn';
-import { EMPLOYMENT_TYPE_LABEL, EXPERIENCE_LEVELS, avatarInitials, technologyLabel } from '@/lib/constants';
+import { EMPLOYMENT_TYPE_LABEL, EXPERIENCE_LEVELS, avatarInitials, technologyLabel, workTags } from '@/lib/constants';
 import type { Listing } from '@/lib/db';
-import { daysLeft, deadlineLabel, formatSalaryRange, parseSalary, timeAgo } from '@/lib/format';
+import { daysLeft, deadlineText, deadlineTone, formatSalaryRange, parseSalary, shortDate } from '@/lib/format';
 import type { Swatch } from '@/lib/types';
 import { BookmarkButton } from './BookmarkButton';
 
@@ -25,12 +25,13 @@ interface CardModel {
   summary: string;
   chips: string[];
   posted: string;
+  deadline: string;
+  /** Work details: "Site", "Day shift", "থাকা"… */
+  tags: string[];
 }
 
-function deadlineBadge(deadline: string, now: Date): CardModel['badges'] {
-  const d = daysLeft(deadline, now);
-  return d >= 0 && d <= 7 ? [{ label: deadlineLabel(deadline, now), variant: 'danger' }] : [];
-}
+/** Text colour of the deadline: red in the last week. */
+const toneText = { danger: 'text-danger', warn: 'text-amber-700', ok: 'text-ink-muted' } as const;
 
 function model(l: Listing, now: Date): CardModel {
   if (l.type === 'job') {
@@ -41,7 +42,6 @@ function model(l: Listing, now: Date): CardModel {
     if (j.tags.includes('featured')) badges.push({ label: 'Featured', variant: 'featured' });
     if (j.tags.includes('remote')) badges.push({ label: 'Remote', variant: 'remote' });
     if (j.kind === 'internship') badges.push({ label: 'Internship', variant: 'internship' });
-    badges.push(...deadlineBadge(j.deadline, now));
 
     const internship = j.kind === 'internship';
     return {
@@ -74,7 +74,9 @@ function model(l: Listing, now: Date): CardModel {
       ],
       summary: j.summary,
       chips: internship ? j.benefits : j.skills,
-      posted: timeAgo(j.postedAt, now),
+      posted: shortDate(j.postedAt),
+      deadline: j.deadline,
+      tags: workTags(j),
     };
   }
 
@@ -91,7 +93,7 @@ function model(l: Listing, now: Date): CardModel {
     verified: true,
     initials: avatarInitials(c.orgShort),
     color: c.color,
-    badges: [{ label: 'Govt', variant: 'govt' }, ...deadlineBadge(c.deadline, now)],
+    badges: [{ label: 'Govt', variant: 'govt' }],
     meta: [
       { icon: MapPin, text: 'All Bangladesh' },
       { icon: Clock, text: `Govt · ${c.grade}` },
@@ -100,7 +102,9 @@ function model(l: Listing, now: Date): CardModel {
     ],
     summary: `Diploma in ${tech} পাস প্রার্থীরা online-এ আবেদন করতে পারবেন। MCQ + written + viva exam হবে।`,
     chips: [`Diploma in ${tech}`, 'Online Apply', `Fee BDT ${c.fee}`],
-    posted: timeAgo(c.applyStart, now),
+    posted: shortDate(c.applyStart),
+    deadline: c.deadline,
+    tags: [],
   };
 }
 
@@ -118,26 +122,34 @@ interface JobListCardProps {
 /** Wide card for Find Jobs (design 02): private job or govt circular. */
 export function JobListCard({ listing, saved, loggedIn, now, loginHref, highlight }: JobListCardProps) {
   const m = model(listing, now);
-  const score = listing.match?.score;
+  const match = listing.match;
+  const score = match?.score;
+  // Why this %: what fits first, then what does not. Experience is informational.
+  const reasons = (match?.checks ?? []).filter((c) => c.key !== 'experience' && c.required !== 'Any');
+  const deadline = (
+    <span className={cn('block whitespace-nowrap text-[13px] leading-[18px]', toneText[deadlineTone(m.deadline, now)])}>
+      Deadline: {deadlineText(m.deadline, now)}
+    </span>
+  );
 
   return (
     <article
       className={cn(
         'relative rounded-2xl border bg-white p-5 shadow-card transition-shadow hover:shadow-soft-lg sm:p-6',
-        highlight ? 'border-2 border-brand-500' : 'border-line',
+        highlight ? 'border-brand-600 shadow-[0_14px_34px_-10px_rgba(0,168,107,0.28)] ring-1 ring-brand-600' : 'border-line',
       )}
     >
-      <div className="flex gap-4">
-        <CompanyAvatar name={m.org} initials={m.initials} color={m.color} size="lg" className="hidden sm:inline-flex" />
+      <div className="flex gap-[18px]">
+        <CompanyAvatar name={m.org} initials={m.initials} color={m.color} size="lg" className="!hidden !h-[60px] !w-[60px] !rounded-[14px] sm:!inline-flex" />
         <div className="min-w-0 flex-1">
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">
-              <h3 className="text-lg font-bold leading-snug text-ink sm:text-xl">
+              <h3 className="text-lg font-bold leading-snug text-ink sm:text-[19px] sm:leading-6">
                 <Link href={m.href} className="hover:text-brand-700">
                   {m.title}
                 </Link>
               </h3>
-              <p className="mt-0.5 flex items-center gap-1.5 text-sm font-semibold text-brand-600">
+              <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[15px] font-semibold text-brand-600">
                 {m.orgHref ? (
                   <Link href={m.orgHref} className="hover:underline">
                     {m.org}
@@ -146,9 +158,10 @@ export function JobListCard({ listing, saved, loggedIn, now, loginHref, highligh
                   m.org
                 )}
                 {m.verified && <BadgeCheck className="h-4 w-4 fill-brand-600 text-white" aria-label="Verified" />}
+                <span className="text-[13px] font-normal text-ink-muted"><span className="hidden sm:inline">· </span>Posted {m.posted}</span>
               </p>
             </div>
-            <div className="hidden flex-wrap justify-end gap-1.5 sm:flex">
+            <div className="hidden flex-wrap justify-end gap-2 sm:flex">
               {m.badges.map((b) => (
                 <Badge key={b.label} variant={b.variant}>
                   {b.label}
@@ -169,7 +182,7 @@ export function JobListCard({ listing, saved, loggedIn, now, loginHref, highligh
             </div>
           )}
 
-          <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-ink-muted">
+          <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5 text-sm text-ink-muted">
             {m.meta.map(({ icon: Icon, text }) => (
               <li key={text} className="flex items-center gap-1.5">
                 <Icon className="h-4 w-4 text-brand-600" aria-hidden /> {text}
@@ -177,44 +190,74 @@ export function JobListCard({ listing, saved, loggedIn, now, loginHref, highligh
             ))}
           </ul>
 
-          <p className="mt-3 line-clamp-2 text-[15px] leading-relaxed text-ink-muted">{m.summary}</p>
+          <p className="mt-2.5 line-clamp-2 text-[15px] leading-[22px] text-ink-soft">{m.summary}</p>
+
+          {m.tags.length > 0 && (
+            <ul aria-label="Work details" className="mt-3 flex flex-wrap gap-2">
+              {m.tags.map((t) => (
+                <li key={t} className="rounded-lg bg-brand-100 px-2.5 py-1 text-[13px] font-semibold leading-[18px] text-brand-700">
+                  {t}
+                </li>
+              ))}
+            </ul>
+          )}
 
           {m.chips.length > 0 && (
             <ul className="mt-3 flex flex-wrap gap-2">
               {m.chips.map((c) => (
-                <li key={c} className="rounded-lg bg-page px-3 py-1 text-sm font-medium text-ink">
+                <li key={c} className="rounded-lg bg-chip px-[11px] py-1 text-[13px] font-semibold leading-[18px] text-ink-soft">
                   {c}
                 </li>
               ))}
             </ul>
           )}
 
-          <div className="mt-5 flex flex-col gap-4 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mt-4 flex flex-col gap-4 border-t border-line pt-[15px] sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
               {score != null ? (
                 <>
                   <MatchRing value={score} />
-                  <span>
-                    <span className="block text-sm font-semibold text-brand-700">Profile match</span>
-                    <span className="text-xs text-ink-subtle">{m.posted}</span>
-                  </span>
+                  <div>
+                    {reasons.length > 0 ? (
+                      <details className="group relative text-sm">
+                        <summary
+                          title={`কেন ${score}% match?`}
+                          className="flex cursor-pointer list-none items-center gap-1 whitespace-nowrap font-semibold leading-5 text-brand-600 hover:text-brand-700 [&::-webkit-details-marker]:hidden"
+                        >
+                          Profile match
+                          <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" aria-hidden />
+                        </summary>
+                        <ul className="absolute left-0 top-full z-20 mt-2 w-72 space-y-1.5 rounded-xl border border-line bg-white p-3 text-[13px] shadow-soft-lg">
+                          {[...reasons].sort((a, b) => Number(b.ok) - Number(a.ok)).map((c) => (
+                            <li key={c.key} className={cn('flex items-start gap-1', c.ok ? 'text-ink' : 'text-danger')}>
+                              {c.ok ? <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-600" aria-label="মিলেছে" /> : <X className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-label="মেলেনি" />}
+                              {c.label}: {c.yours || '—'} (চাই {c.required})
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    ) : (
+                      <span className="block text-sm font-semibold leading-5 text-brand-600">Profile match</span>
+                    )}
+                    {deadline}
+                  </div>
                 </>
               ) : (
-                <span className="text-sm text-ink-subtle">
+                <span className="text-sm">
                   {!loggedIn && (
                     <Link href={loginHref} className="block whitespace-nowrap font-semibold text-brand-600 hover:underline">
                       Login to see your match
                     </Link>
                   )}
-                  {m.posted}
+                  {deadline}
                 </span>
               )}
             </div>
-            <div className="flex gap-2">
-              <Button href={m.askAiHref} variant="outline" icon={Sparkles} className="flex-1 sm:flex-none">
+            <div className="flex gap-2.5">
+              <Button href={m.askAiHref} variant="outline" size="sm" icon={Sparkles} className="flex-1 sm:flex-none">
                 Ask AI about this
               </Button>
-              <Button href={m.applyHref} className="flex-1 sm:flex-none">
+              <Button href={m.applyHref} size="sm" className="flex-1 sm:flex-none">
                 Apply Now
               </Button>
             </div>

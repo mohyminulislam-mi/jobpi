@@ -4,7 +4,7 @@ import { CompanyProfileEditor } from '@/components/employer/CompanyProfileForm';
 import { getSessionToken } from '@/lib/auth';
 import { getMyCompany } from '@/lib/db';
 
-export const metadata: Metadata = { title: 'Company Profile | jobpi', robots: { index: false } };
+export const metadata: Metadata = { title: 'Company Profile', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
 // Employer → own company profile, verification papers, office photos (Step 22).

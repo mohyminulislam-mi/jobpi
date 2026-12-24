@@ -70,11 +70,11 @@ export function ExperienceStep({ state, onSaved, onBack, onSkip, goTo, last }: S
     const found: typeof errors = {};
     for (const r of filled) {
       const err: Partial<Record<keyof Row, string>> = {};
-      if (!r.title.trim()) err.title = 'Title / position dao.';
-      if (!r.company.trim()) err.company = 'Company / organization dao.';
-      if (!r.from) err.from = 'Shuru-r mash dao.';
-      if (!r.current && !r.to) err.to = 'Sesh-er mash dao, ba "Ekhono ekhane" tick dao.';
-      else if (!r.current && r.to < r.from) err.to = 'Shuru-r aage sesh hote pare na.';
+      if (!r.title.trim()) err.title = 'Title / position দাও।';
+      if (!r.company.trim()) err.company = 'Company / organization দাও।';
+      if (!r.from) err.from = 'শুরুর মাস দাও।';
+      if (!r.current && !r.to) err.to = 'শেষের মাস দাও, বা "এখনো এখানে" tick দাও।';
+      else if (!r.current && r.to < r.from) err.to = 'শুরুর আগে শেষ হতে পারে না।';
       if (Object.keys(err).length) found[r.key] = err;
     }
     setErrors(found);
@@ -98,7 +98,7 @@ export function ExperienceStep({ state, onSaved, onBack, onSkip, goTo, last }: S
   return (
     <form onSubmit={onSubmit} noValidate>
       <StepHeading index={2} title="Experience">
-        Fresher? Tomar industrial attachment-tai experience. Kothay, koto din, ki kaj korecho likho.
+        Fresher? তোমার industrial attachment-টাই experience। কোথায়, কত দিন, কী কাজ করেছো লেখো।
       </StepHeading>
 
       <div className="flex flex-col gap-5">
@@ -166,14 +166,14 @@ export function ExperienceStep({ state, onSaved, onBack, onSkip, goTo, last }: S
                     error={err.to}
                   />
                   <Checkbox
-                    label="Ekhono ekhane"
+                    label="এখনো এখানে"
                     checked={r.current}
                     onChange={(e) => set(r.key, { current: e.target.checked })}
                     className="mt-1"
                   />
                 </div>
                 <Textarea
-                  label="Ki kaj korecho (optional)"
+                  label="কী কাজ করেছো (optional)"
                   value={r.description}
                   onChange={(e) => set(r.key, { description: e.target.value })}
                   rows={3}

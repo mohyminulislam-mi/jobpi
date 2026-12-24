@@ -41,17 +41,16 @@ export function formatCount(n: number, plus = false): string {
   return `${n.toLocaleString('en-US')}${plus ? '+' : ''}`;
 }
 
+/** Number of the calendar day in Bangladesh (UTC+6), whatever timezone the server is in. */
+const dhakaDay = (d: Date) => Math.floor((d.getTime() + 6 * 3_600_000) / DAY);
+
 /**
- * Calendar days until the deadline: 0 = closes today, 1 = tomorrow.
+ * Calendar days (Asia/Dhaka) until the deadline: 0 = closes today, 1 = tomorrow.
  * Negative once the deadline time has passed.
  */
 export function daysLeft(deadline: string | Date, now: Date = new Date()): number {
   const end = new Date(deadline);
-  const a = new Date(now);
-  const b = new Date(end);
-  a.setHours(0, 0, 0, 0);
-  b.setHours(0, 0, 0, 0);
-  const days = Math.round((b.getTime() - a.getTime()) / DAY);
+  const days = dhakaDay(end) - dhakaDay(now);
   return end < now ? Math.min(days, -1) : days;
 }
 
@@ -63,11 +62,23 @@ export function deadlineLabel(deadline: string | Date, now: Date = new Date()): 
   return `${d} day${d === 1 ? '' : 's'} left`;
 }
 
+/** "24 Dec · ৩ দিন বাকি", "24 Dec · আজ শেষ দিন", "24 Dec · সময় শেষ". */
+export function deadlineText(deadline: string | Date, now: Date = new Date()): string {
+  const d = daysLeft(deadline, now);
+  const left = d < 0 ? 'সময় শেষ' : d === 0 ? 'আজ শেষ দিন' : `${toBanglaDigits(d)} দিন বাকি`;
+  return `${shortDate(deadline)} · ${left}`;
+}
+
+/** "24 Dec" (Dhaka). */
+export function shortDate(date: string | Date): string {
+  return new Date(date).toLocaleDateString('en-GB', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short' });
+}
+
 /** Deadline urgency for colour: ≤5 days red, ≤14 amber, else green. */
 export function deadlineTone(deadline: string | Date, now: Date = new Date()): 'danger' | 'warn' | 'ok' {
   const d = daysLeft(deadline, now);
   if (d <= 5) return 'danger';
-  if (d <= 14) return 'warn';
+  if (d < 14) return 'warn';
   return 'ok';
 }
 
@@ -86,18 +97,17 @@ export function timeAgo(date: string | Date, now: Date = new Date()): string {
   return formatDate(then);
 }
 
-/** "12 Dec 2026". */
+/** "12 Dec 2026", the Dhaka calendar day even when the server runs in UTC. */
 export function formatDate(date: string | Date): string {
-  return new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  return new Date(date).toLocaleDateString('en-GB', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', year: 'numeric' });
 }
+
+export const formatDhakaDate = formatDate;
 
 /** Deadline tile parts: { day: "09", month: "DEC" }. */
 export function dayMonth(date: string | Date): { day: string; month: string } {
-  const d = new Date(date);
-  return {
-    day: String(d.getDate()).padStart(2, '0'),
-    month: d.toLocaleDateString('en-GB', { month: 'short' }).toUpperCase(),
-  };
+  const [day, month] = shortDate(date).split(' ');
+  return { day: day.padStart(2, '0'), month: month.toUpperCase() };
 }
 
 /** Countdown for the Home govt circular card: { days, hours, minutes } until `date`. */

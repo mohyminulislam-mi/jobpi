@@ -12,11 +12,11 @@ export function HowItWorks() {
   return (
     <Card>
       <h2 className="mb-4 text-lg font-bold text-ink">How it works</h2>
-      <ol className="space-y-4">
+      <ol className="space-y-3">
         {STEPS.map((s, i) => (
           <li key={s} className="flex gap-3">
-            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-lime text-sm font-bold text-forest">{i + 1}</span>
-            <span className="pt-1 text-sm text-ink">{s}</span>
+            <span className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-lime text-sm font-extrabold text-forest">{i + 1}</span>
+            <span className="pt-1 text-sm leading-[22px] text-ink-soft">{s}</span>
           </li>
         ))}
       </ol>
@@ -28,9 +28,9 @@ export function HowItWorks() {
 export function CompanyInternCta({ employer }: { employer: boolean }) {
   return (
     <Card tone="dark">
-      <p className="text-xl font-extrabold">Company? Intern নিন</p>
+      <p className="text-lg font-bold">Company? Intern নিন</p>
       <p className="mt-2 text-sm text-white/70">Premium company listing-এ আপনার company suggestion-এর উপরে দেখাবে।</p>
-      <Button href={employer ? '/employer' : '/register?role=employer'} variant="lime" fullWidth className="mt-5">
+      <Button href={employer ? '/employer' : '/register?role=employer'} variant="lime" size="sm" fullWidth className="mt-4">
         List your company
       </Button>
     </Card>

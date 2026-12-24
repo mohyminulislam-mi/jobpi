@@ -27,7 +27,7 @@ export default function DeleteModal({ user, busy, onClose, onConfirm }) {
         <div className="mt-5 flex justify-end gap-2">
           <button
             onClick={onClose}
-            className="cursor-pointer rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="cursor-pointer rounded-xl border border-line px-4 py-2.5 text-sm font-medium text-ink-soft hover:bg-page"
           >
             Cancel
           </button>

@@ -1,4 +1,5 @@
 import {
+  Building2,
   Car,
   Cog,
   Cpu,
@@ -13,12 +14,17 @@ import {
 } from 'lucide-react';
 import type {
   ApplicationStage,
+  ArticleTechnology,
   CircularStage,
   Division,
   EmploymentType,
   Experience,
   InternshipPerk,
+  JobFacility,
   JobKind,
+  JobPoster,
+  JobShift,
+  JobWorkplace,
   Technology,
 } from './types';
 
@@ -35,27 +41,61 @@ export interface TechnologyMeta {
 
 /** Order = order on Home "Browse by Department" (design 01). */
 export const TECHNOLOGIES: TechnologyMeta[] = [
-  { key: 'civil', label: 'Civil', labelBn: 'সিভিল', icon: Ruler, tile: 'bg-brand-50 text-brand-600' },
-  { key: 'electrical', label: 'Electrical', labelBn: 'ইলেকট্রিক্যাল', icon: Zap, tile: 'bg-amber-50 text-amber-500' },
-  { key: 'mechanical', label: 'Mechanical', labelBn: 'মেকানিক্যাল', icon: Cog, tile: 'bg-teal-50 text-teal-600' },
-  { key: 'computer', label: 'Computer', labelBn: 'কম্পিউটার', icon: Cpu, tile: 'bg-violet-50 text-violet-500' },
-  { key: 'electronics', label: 'Electronics', labelBn: 'ইলেকট্রনিক্স', icon: Radio, tile: 'bg-pink-50 text-pink-500' },
-  { key: 'power', label: 'Power', labelBn: 'পাওয়ার', icon: PlugZap, tile: 'bg-red-50 text-red-500' },
-  { key: 'rac', label: 'RAC', labelBn: 'আরএসি', icon: Snowflake, tile: 'bg-sky-50 text-sky-500' },
-  { key: 'automobile', label: 'Automobile', labelBn: 'অটোমোবাইল', icon: Car, tile: 'bg-indigo-50 text-indigo-500' },
-  { key: 'chemical', label: 'Chemical', labelBn: 'কেমিক্যাল', icon: FlaskConical, tile: 'bg-emerald-50 text-emerald-600' },
-  { key: 'textile', label: 'Textile', labelBn: 'টেক্সটাইল', icon: Shirt, tile: 'bg-orange-50 text-orange-500' },
+  { key: 'civil', label: 'Civil', labelBn: 'সিভিল', icon: Ruler, tile: 'bg-brand-600/10 text-brand-600' },
+  { key: 'electrical', label: 'Electrical', labelBn: 'ইলেকট্রিক্যাল', icon: Zap, tile: 'bg-amber-500/10 text-amber-500' },
+  { key: 'mechanical', label: 'Mechanical', labelBn: 'মেকানিক্যাল', icon: Cog, tile: 'bg-teal-600/10 text-teal-600' },
+  { key: 'computer', label: 'Computer', labelBn: 'কম্পিউটার', icon: Cpu, tile: 'bg-indigo-500/10 text-indigo-500' },
+  { key: 'electronics', label: 'Electronics', labelBn: 'ইলেকট্রনিক্স', icon: Radio, tile: 'bg-pink-500/10 text-pink-500' },
+  { key: 'power', label: 'Power', labelBn: 'পাওয়ার', icon: PlugZap, tile: 'bg-red-500/10 text-red-500' },
+  { key: 'rac', label: 'RAC', labelBn: 'আরএসি', icon: Snowflake, tile: 'bg-sky-500/10 text-sky-500' },
+  { key: 'automobile', label: 'Automobile', labelBn: 'অটোমোবাইল', icon: Car, tile: 'bg-violet-500/10 text-violet-500' },
+  { key: 'chemical', label: 'Chemical', labelBn: 'কেমিক্যাল', icon: FlaskConical, tile: 'bg-teal-500/10 text-teal-500' },
+  { key: 'textile', label: 'Textile', labelBn: 'টেক্সটাইল', icon: Shirt, tile: 'bg-orange-500/10 text-orange-500' },
+  { key: 'architecture', label: 'Architecture', labelBn: 'আর্কিটেকচার', icon: Building2, tile: 'bg-stone-100 text-stone-600' },
 ];
+
+/** Technologies an article can be about. */
+export const ARTICLE_TECHNOLOGIES: { key: ArticleTechnology; label: string }[] = TECHNOLOGIES.map(({ key, label }) => ({ key, label }));
+
+/* ---------------------------------------------------- Job work details */
+
+export const JOB_WORKPLACES: { key: JobWorkplace; label: string }[] = [
+  { key: 'site', label: 'Site' },
+  { key: 'office', label: 'Office' },
+  { key: 'factory', label: 'Factory' },
+];
+export const JOB_SHIFTS: { key: JobShift; label: string }[] = [
+  { key: 'day', label: 'Day shift' },
+  { key: 'night', label: 'Night shift' },
+  { key: 'rotating', label: 'Rotating shift' },
+];
+export const JOB_FACILITIES: { key: JobFacility; label: string }[] = [
+  { key: 'housing', label: 'থাকা' },
+  { key: 'food', label: 'খাওয়া' },
+  { key: 'transport', label: 'যাতায়াত' },
+  { key: 'overtime', label: 'Overtime' },
+];
+
+/** Tags on job cards and the job page: "Site", "Day shift", "থাকা", "Agency". */
+export function workTags(j: { workplace?: JobWorkplace | ''; shift?: JobShift | ''; facilities?: JobFacility[]; postedBy?: JobPoster }): string[] {
+  const label = <K extends string>(list: { key: K; label: string }[], key: K | '' | undefined) => list.find((x) => x.key === key)?.label;
+  return [
+    label(JOB_WORKPLACES, j.workplace),
+    label(JOB_SHIFTS, j.shift),
+    ...(j.facilities ?? []).map((f) => label(JOB_FACILITIES, f)),
+    j.postedBy === 'agency' ? 'Agency' : undefined,
+  ].filter((x): x is string => !!x);
+}
 
 export const TECHNOLOGY_BY_KEY = Object.fromEntries(TECHNOLOGIES.map((t) => [t.key, t])) as Record<
   Technology,
   TechnologyMeta
 >;
 
-/** "civil" → "Civil"; empty list → "Any". */
+/** "civil" → "Civil"; empty list or every technology → "Any". */
 export function technologyLabel(tech: Technology | Technology[]): string {
   const list = Array.isArray(tech) ? tech : [tech];
-  if (list.length === 0) return 'Any';
+  if (list.length === 0 || list.length === TECHNOLOGIES.length) return 'Any';
   return list.map((t) => TECHNOLOGY_BY_KEY[t].label).join(', ');
 }
 

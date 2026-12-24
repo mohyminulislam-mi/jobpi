@@ -20,7 +20,7 @@ export function CopyButton({ text, label, className = '' }) {
       type="button"
       onClick={handleCopy}
       title={label ? `Copy ${label}` : `Copy ${text}`}
-      className={`inline-flex items-center gap-1 text-slate-400 hover:text-slate-700 p-1 rounded-md hover:bg-slate-100 transition-colors cursor-pointer ${className}`}
+      className={`inline-flex items-center gap-1 text-ink-subtle hover:text-ink-soft p-1 rounded-md hover:bg-chip transition-colors cursor-pointer ${className}`}
       aria-label="Copy to clipboard"
     >
       {copied ? (

@@ -43,7 +43,7 @@ const DEPARTMENTS = [
 function Field({ label, required, error, hint, children }) {
   return (
     <div className="min-w-0 space-y-1.5">
-      <label className="block text-sm font-medium text-slate-700">
+      <label className="block text-sm font-medium text-ink-soft">
         {label} {required && <span className="text-brand-600">*</span>}
       </label>
       {children}
@@ -53,14 +53,14 @@ function Field({ label, required, error, hint, children }) {
           {error}
         </p>
       ) : hint ? (
-        <p className="text-xs text-slate-500">{hint}</p>
+        <p className="text-xs text-ink-muted">{hint}</p>
       ) : null}
     </div>
   );
 }
 
 const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-400 focus:ring-4 focus:ring-brand-100 disabled:cursor-not-allowed disabled:bg-slate-50";
+  "w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-ink-subtle focus:border-brand-400 focus:ring-4 focus:ring-brand-100 disabled:cursor-not-allowed disabled:bg-page";
 
 export default function UserFormModal({
   mode,
@@ -277,10 +277,10 @@ export default function UserFormModal({
                 <UserRound className="h-4 w-4" />
               </span>
               <div>
-                <h3 className="text-sm font-semibold text-slate-900">
+                <h3 className="text-sm font-semibold text-ink">
                   Personal information
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-ink-muted">
                   Basic identity and contact details
                 </p>
               </div>
@@ -322,21 +322,21 @@ export default function UserFormModal({
               >
                 <div className="space-y-3">
                   {imagePreview || form.image ? (
-                    <div className="flex items-center gap-4 rounded-xl border border-gray-200 bg-gray-50 p-3">
+                    <div className="flex items-center gap-4 rounded-xl border border-line bg-page p-3">
                       <img
                         src={imagePreview || form.image}
                         alt="Profile preview"
-                        className="h-20 w-20 rounded-xl border border-gray-200 object-cover"
+                        className="h-20 w-20 rounded-xl border border-line object-cover"
                       />
 
                       <div className="min-w-0 flex-1">
-                        <p className="font-medium text-gray-800">
+                        <p className="font-medium text-ink">
                           {selectedImage
                             ? "Image ready to upload"
                             : "Profile image"}
                         </p>
 
-                        <p className="truncate text-xs text-gray-500">
+                        <p className="truncate text-xs text-ink-muted">
                           {selectedImage ? selectedImage.name : "Saved image"}
                         </p>
 
@@ -354,16 +354,16 @@ export default function UserFormModal({
                       </div>
                     </div>
                   ) : (
-                    <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-gray-300 bg-gray-50 px-6 py-8 transition hover:border-brand-400 hover:bg-brand-50/50">
+                    <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-line bg-page px-6 py-8 transition hover:border-brand-400 hover:bg-brand-50/50">
                       <span className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-brand-100 text-brand-600">
                         <Upload size={22} />
                       </span>
 
-                      <span className="text-sm font-semibold text-gray-800">
+                      <span className="text-sm font-semibold text-ink">
                         Click to select profile image
                       </span>
 
-                      <span className="mt-1 text-xs text-gray-500">
+                      <span className="mt-1 text-xs text-ink-muted">
                         JPG, PNG or WebP · Max 5 MB
                       </span>
 
@@ -380,16 +380,16 @@ export default function UserFormModal({
             </div>
           </div>
 
-          <div className="border-t border-slate-100 pt-5">
+          <div className="border-t border-line pt-5">
             <div className="mb-3 flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-chip text-ink-soft">
                 <Users className="h-4 w-4" />
               </span>
               <div>
-                <h3 className="text-sm font-semibold text-slate-900">
+                <h3 className="text-sm font-semibold text-ink">
                   Employee details
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-ink-muted">
                   Workplace identity and team
                 </p>
               </div>
@@ -434,16 +434,16 @@ export default function UserFormModal({
             </div>
           </div>
 
-          <div className="border-t border-slate-100 pt-5">
+          <div className="border-t border-line pt-5">
             <div className="mb-3 flex items-center gap-2">
               <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-100 text-brand-700">
                 <ShieldCheck className="h-4 w-4" />
               </span>
               <div>
-                <h3 className="text-sm font-semibold text-slate-900">
+                <h3 className="text-sm font-semibold text-ink">
                   Role & access
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-ink-muted">
                   Controls which admin features the account can use
                 </p>
               </div>
@@ -458,7 +458,7 @@ export default function UserFormModal({
                   <option value="manager">Manager</option>
                   <option value="admin">Admin</option>
                 </select>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-ink-muted">
                   Admin has full user-management access. Assign carefully.
                 </p>
               </Field>
@@ -466,19 +466,19 @@ export default function UserFormModal({
                 <button
                   type="button"
                   onClick={() => setField("isActive", !form.isActive)}
-                  className="flex w-full cursor-pointer items-center justify-between rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm hover:bg-slate-50"
+                  className="flex w-full cursor-pointer items-center justify-between rounded-xl border border-line px-3.5 py-2.5 text-sm hover:bg-page"
                   aria-pressed={Boolean(form.isActive)}
                 >
-                  <span className="flex items-center gap-2 text-slate-700">
+                  <span className="flex items-center gap-2 text-ink-soft">
                     <span
-                      className={`h-2.5 w-2.5 rounded-full ${form.isActive ? "bg-emerald-500" : "bg-slate-400"}`}
+                      className={`h-2.5 w-2.5 rounded-full ${form.isActive ? "bg-emerald-500" : "bg-ink-subtle"}`}
                     />
                     {form.isActive
                       ? "Active — can sign in"
                       : "Inactive — sign-in blocked"}
                   </span>
                   <span
-                    className={`relative h-6 w-11 rounded-full transition ${form.isActive ? "bg-brand-500" : "bg-slate-300"}`}
+                    className={`relative h-6 w-11 rounded-full transition ${form.isActive ? "bg-brand-500" : "bg-ink-subtle"}`}
                   >
                     <span
                       className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition ${form.isActive ? "left-[22px]" : "left-0.5"}`}
@@ -506,16 +506,16 @@ export default function UserFormModal({
             </Field>
           </div>
 
-          <div className="border-t border-slate-100 pt-5">
+          <div className="border-t border-line pt-5">
             <div className="mb-3 flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-chip text-ink-soft">
                 <KeyRound className="h-4 w-4" />
               </span>
               <div>
-                <h3 className="text-sm font-semibold text-slate-900">
+                <h3 className="text-sm font-semibold text-ink">
                   Account password
                 </h3>
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-ink-muted">
                   {isEdit
                     ? "Leave blank to keep the current password."
                     : "Set a password and share it securely."}
@@ -544,7 +544,7 @@ export default function UserFormModal({
                 <button
                   type="button"
                   onClick={() => setShowPassword((value) => !value)}
-                  className="absolute inset-y-0 right-3 cursor-pointer text-xs font-medium text-slate-500 hover:text-brand-700"
+                  className="absolute inset-y-0 right-3 cursor-pointer text-xs font-medium text-ink-muted hover:text-brand-700"
                 >
                   {showPassword ? "Hide" : "Show"}
                 </button>
@@ -553,11 +553,11 @@ export default function UserFormModal({
           </div>
         </div>
 
-        <footer className="flex flex-col-reverse gap-2 border-t border-slate-100 bg-slate-50/80 px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
+        <footer className="flex flex-col-reverse gap-2 border-t border-line bg-page px-5 py-4 sm:flex-row sm:justify-end sm:px-6">
           <button
             type="button"
             onClick={onClose}
-            className="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+            className="cursor-pointer rounded-xl border border-line bg-white px-4 py-2.5 text-sm font-medium text-ink-soft hover:bg-page"
           >
             Cancel
           </button>

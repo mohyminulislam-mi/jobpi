@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import { FileText, Star } from 'lucide-react';
-import { CompanyAvatar, UserAvatar, VerticalStepper, type Step } from '@/components/ui';
+import { Check, FileText, Star, X } from 'lucide-react';
+import { CompanyAvatar, UserAvatar, type Step } from '@/components/ui';
+import { cn } from '@/lib/cn';
 import { DIVISION_LABEL } from '@/lib/constants';
 import type { ConversationSummary } from '@/lib/db';
 import type { Message } from '@/lib/types';
@@ -24,6 +25,34 @@ function statusSteps(app: NonNullable<ConversationSummary['application']>): Step
   });
 }
 
+/** Compact application tracker: one line per stage, "Applied · 28 Nov" (design 06). */
+function StatusList({ steps }: { steps: Step[] }) {
+  return (
+    <ol className="space-y-3">
+      {steps.map((s, i) => (
+        <li key={i} className="flex items-center gap-2.5 text-sm leading-5" aria-current={s.status === 'current' ? 'step' : undefined}>
+          <span
+            className={cn(
+              'flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-bold',
+              s.status === 'done' && 'bg-brand-600 text-white',
+              s.status === 'current' && 'bg-lime text-forest',
+              s.status === 'upcoming' && 'bg-chip text-ink-muted',
+              s.status === 'failed' && 'bg-danger text-white',
+            )}
+            aria-hidden
+          >
+            {s.status === 'done' ? <Check className="h-3 w-3" strokeWidth={3} /> : s.status === 'failed' ? <X className="h-3 w-3" strokeWidth={3} /> : i + 1}
+          </span>
+          <span className={s.status === 'upcoming' ? 'text-ink-muted' : s.status === 'failed' ? 'font-semibold text-danger' : 'text-ink-soft'}>
+            <span className={s.status === 'current' ? 'font-bold text-ink' : undefined}>{s.label}</span>
+            {s.description && <> · {s.description}</>}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 /** Right column (xl): company / candidate card, application status, shared files. */
 export function ThreadSidebar({
   me,
@@ -40,19 +69,18 @@ export function ThreadSidebar({
   const person = others(c, me)[0];
 
   return (
-    <aside className="hidden min-h-0 flex-col gap-6 overflow-y-auto border-l border-line p-6 xl:flex" aria-label="Details">
+    <aside className="hidden min-h-0 flex-col gap-[22px] overflow-y-auto border-l border-line px-[22px] py-[26px] xl:flex" aria-label="Details">
       {c.kind === 'recruiter' && role === 'student' && c.company ? (
-        <div className="flex flex-col items-center gap-2 border-b border-line pb-6 text-center">
-          <CompanyAvatar name={c.company.name} initials={c.company.initials} color={c.company.color} size="xl" />
-          {/* Company profile page comes later (README 4.12). */}
-          <p className="text-lg font-bold text-ink">{c.company.name}</p>
-          <p className="flex items-center gap-1 text-sm text-ink-muted">
+        <div className="flex flex-col items-center border-b border-line pb-5 text-center">
+          <CompanyAvatar name={c.company.name} initials={c.company.initials} color={c.company.color} size="xl" className="!h-[72px] !w-[72px] !rounded-2xl !text-2xl" />
+          <p className="mt-3 text-[17px] font-bold leading-6 text-ink">{c.company.name}</p>
+          <p className="text-[13px] leading-5 text-ink-muted">
             {[c.company.industry, DIVISION_LABEL[c.company.division]].filter(Boolean).join(' · ')}
             {c.company.rating > 0 && (
-              <>
+              <span className="whitespace-nowrap">
                 {' · '}
-                {c.company.rating.toFixed(1)} <Star className="h-3.5 w-3.5 fill-current text-amber-500" aria-hidden />
-              </>
+                {c.company.rating.toFixed(1)} <Star className="-mt-0.5 inline h-3 w-3 fill-current" aria-label="rating" />
+              </span>
             )}
           </p>
         </div>
@@ -80,11 +108,11 @@ export function ThreadSidebar({
       ) : null}
 
       {c.application && (
-        <div className="border-b border-line pb-6">
-          <h3 className="mb-4 font-bold text-ink">Application Status</h3>
-          <VerticalStepper steps={statusSteps(c.application)} />
+        <div className="border-b border-line pb-5">
+          <h3 className="mb-3.5 text-[15px] font-bold leading-5 text-ink">Application Status</h3>
+          <StatusList steps={statusSteps(c.application)} />
           {role === 'employer' && c.job && (
-            <Link href={`/employer/jobs/${c.job.id}/applicants`} className="mt-2 inline-block text-sm font-semibold text-brand-600 hover:underline">
+            <Link href={`/employer/jobs/${c.job.id}/applicants`} className="mt-4 inline-block text-sm font-semibold text-brand-600 hover:underline">
               Move on the board →
             </Link>
           )}
@@ -92,11 +120,11 @@ export function ThreadSidebar({
       )}
 
       <div>
-        <h3 className="mb-3 font-bold text-ink">Shared Files</h3>
+        <h3 className="mb-3 text-[15px] font-bold leading-5 text-ink">Shared Files</h3>
         {files.length === 0 ? (
-          <p className="text-sm text-ink-muted">Kono file share kora hoy ni.</p>
+          <p className="text-sm text-ink-muted">কোনো file share করা হয়নি।</p>
         ) : (
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-2.5">
             {files.map((m) => (
               <li key={m.id}>
                 <a

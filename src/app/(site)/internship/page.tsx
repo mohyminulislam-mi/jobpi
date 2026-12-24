@@ -4,7 +4,7 @@ import { SearchX } from 'lucide-react';
 import type { ApplyState } from '@/components/internships/InternshipApply';
 import { InternshipCard } from '@/components/internships/InternshipCard';
 import { CompanyInternCta, HowItWorks } from '@/components/internships/Sidebar';
-import { INTERNSHIP_CHIPS, internshipHref, parseInternshipQuery, type InternshipQuery } from '@/components/internships/shared';
+import { INTERNSHIP_CHIPS, MAX_MONTHS, MIN_STIPENDS, internshipHref, parseInternshipQuery, type InternshipQuery } from '@/components/internships/shared';
 import { Container } from '@/components/site/Container';
 import { PageHero } from '@/components/site/PageHero';
 import { AdSlot, Button, EmptyState, Pagination, SearchBar } from '@/components/ui';
@@ -17,9 +17,14 @@ import { formatCount } from '@/lib/format';
 import { getViewer, type Viewer } from '@/lib/session';
 import type { Division } from '@/lib/types';
 
+/** Small select next to the quick filters. */
+const filterSelect =
+  'select-arrow h-9 cursor-pointer rounded-[10px] border border-line bg-white pl-3 font-medium text-ink focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100';
+
 export const metadata: Metadata = {
-  title: 'Industrial Attachment & Internship for Diploma Students | jobpi',
+  title: 'Industrial Attachment & Internship for Diploma Students',
   description: 'BTEB-এর ৭ম/৮ম সেমিস্টারের industrial attachment — verified company, stipend, hostel আর certificate সহ।',
+  alternates: { canonical: '/internship' },
 };
 
 const PAGE_SIZE = 12;
@@ -44,7 +49,7 @@ function applyState(i: InternshipWithCompany, viewer: Viewer | null, applied: Se
     applyingAs: parts.join(' · '),
     techMismatch:
       i.technology.length && !i.technology.includes(p.technology)
-        ? `Ei attachment ${technologyLabel(i.technology)}-er jonno; tomar technology ${TECHNOLOGY_BY_KEY[p.technology].label}.`
+        ? `এই attachment ${technologyLabel(i.technology)}-এর জন্য; তোমার technology ${TECHNOLOGY_BY_KEY[p.technology].label}.`
         : null,
     passed: p.status === 'passed',
   };
@@ -56,7 +61,7 @@ export default async function InternshipPage(props: { searchParams: Promise<Sear
   const query = parseInternshipQuery(searchParams);
   const here = internshipHref(query);
   const viewer = await getViewer();
-  const token = viewer?.user.role === 'student' ? (await getSessionToken()) : null;
+  const token = viewer?.user.role === 'student' ? await getSessionToken() : null;
 
   // "Near me" = the viewer's division (profile Basic Info).
   const myDivision: Division | undefined = viewer?.user.division ?? undefined;
@@ -72,6 +77,8 @@ export default async function InternshipPage(props: { searchParams: Promise<Sear
           division,
           paid: query.chip === 'paid' ? true : undefined,
           perk: query.chip === 'hostel' ? 'hostel' : undefined,
+          minStipend: query.minStipend,
+          maxMonths: query.maxMonths,
           page: query.page,
           limit: PAGE_SIZE,
         }),
@@ -101,16 +108,17 @@ export default async function InternshipPage(props: { searchParams: Promise<Sear
           locationOptions={DIVISIONS.map((d) => ({ value: d.key, label: d.label }))}
           defaults={{ q: query.q, tech: query.technology, div: query.division }}
           hidden={query.chip !== 'all' && query.chip !== 'near' ? { f: query.chip } : {}}
-          className="max-w-4xl"
+          compact
+          className="max-w-[900px]"
         />
       </PageHero>
 
-      <Container className="pt-8">
+      <Container className="pt-[30px]">
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
           <section aria-label="Internships" className="min-w-0">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="text-2xl font-extrabold tracking-tight text-ink">
+                <h2 className="text-[22px] font-extrabold leading-8 tracking-[-0.02em] text-ink">
                   {formatCount(total)} Internship {total === 1 ? 'Opportunity' : 'Opportunities'}
                 </h2>
                 {query.chip === 'near' && myDivision && <p className="text-sm text-ink-muted">{DIVISION_LABEL[myDivision]} division-e</p>}
@@ -122,7 +130,7 @@ export default async function InternshipPage(props: { searchParams: Promise<Sear
                     href={chipHref(c.key)}
                     aria-current={query.chip === c.key ? 'page' : undefined}
                     className={cn(
-                      'rounded-xl border px-4 py-2 text-sm font-semibold transition-colors',
+                      'inline-flex h-9 items-center rounded-xl border px-4 text-sm font-semibold transition-colors',
                       query.chip === c.key ? 'border-forest bg-forest text-white' : 'border-line bg-white text-ink-muted hover:text-ink',
                     )}
                   >
@@ -132,31 +140,64 @@ export default async function InternshipPage(props: { searchParams: Promise<Sear
               </nav>
             </div>
 
-            <div className="mt-5">
+            {/* Plain GET form: works without JavaScript */}
+            <form action="/internship" className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+              {query.q && <input type="hidden" name="q" value={query.q} />}
+              {query.technology && <input type="hidden" name="tech" value={query.technology} />}
+              {query.division && <input type="hidden" name="div" value={query.division} />}
+              {query.chip !== 'all' && <input type="hidden" name="f" value={query.chip} />}
+              <label className="flex items-center gap-2 font-semibold text-ink-muted">
+                Stipend
+                <select name="min" defaultValue={query.minStipend ?? ''} className={filterSelect}>
+                  <option value="">যেকোনো</option>
+                  {MIN_STIPENDS.map((n) => (
+                    <option key={n} value={n}>
+                      ৳{n.toLocaleString('en-US')}+
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="flex items-center gap-2 font-semibold text-ink-muted">
+                সময়
+                <select name="months" defaultValue={query.maxMonths ?? ''} className={filterSelect}>
+                  <option value="">যেকোনো</option>
+                  {MAX_MONTHS.map((n) => (
+                    <option key={n} value={n}>
+                      {n} মাস পর্যন্ত
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <Button type="submit" variant="outline" size="sm">
+                Filter
+              </Button>
+            </form>
+
+            <div className="mt-4">
               {nearMissing ? (
                 <EmptyState
-                  title="Tomar division jana nei"
-                  description="Near me dekhate profile-e division dao."
+                  title="তোমার division জানা নেই"
+                  description="Near me দেখাতে profile-এ division দাও।"
                   action={
                     <Button href={viewer ? '/onboarding?step=basic' : `/login?next=${encodeURIComponent(here)}`}>
-                      {viewer ? 'Division add koro' : 'Login'}
+                      {viewer ? 'Division add করো' : 'Login'}
                     </Button>
                   }
                 />
               ) : !page || page.items.length === 0 ? (
                 <EmptyState
                   icon={SearchX}
-                  title="Kono internship pawa jay nai"
-                  description="Filter kom kore dekho, ba onno division / technology try koro."
+                  title="কোনো internship পাওয়া যায়নি"
+                  description="Filter কমিয়ে দেখো, বা অন্য division / technology try করো।"
                   action={
                     <Button href="/internship" variant="outline">
-                      Sob filter muche felo
+                      সব filter মুছে ফেলো
                     </Button>
                   }
                 />
               ) : (
                 <>
-                  <ul className="grid gap-5 md:grid-cols-2">
+                  <ul className="grid gap-[22px] md:grid-cols-2">
                     {page.items.map((i) => (
                       <li key={i.id}>
                         <InternshipCard internship={i} saved={saved.has(i.id)} loggedIn={!!viewer} apply={applyState(i, viewer, applied, here)} />

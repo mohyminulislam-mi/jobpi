@@ -45,7 +45,7 @@ export function CircularFilters({
                   go({ ...query, stage: s.key });
                 }}
                 className={cn(
-                  'shrink-0 rounded-xl border px-4 py-2 text-sm font-semibold transition-colors',
+                  'inline-flex h-9 shrink-0 items-center rounded-xl border px-3.5 text-sm font-semibold transition-colors',
                   active ? 'border-forest bg-forest text-white' : 'border-line bg-white text-ink-muted hover:text-ink',
                 )}
               >

@@ -33,17 +33,19 @@ Design theke ber kora token. Exact hex Figma/eyedropper diye ekbar mile nio.
 | Token | Value (approx) | Kothay use |
 |---|---|---|
 | `brand` | `#00A86B` | Primary button, link, active tab, check icon |
-| `brand-50` | `#E6F7EF` | Active nav pill, soft chip, AI suggestion box |
-| `forest` | `#062E22` | Dark card (Eligibility, Exam Calendar, Daily limit), footer, hero banner, admin sidebar |
-| `lime` | `#D7FF3A` | Highlight CTA (Verify Diploma, Choose Premium), "NEW" badge, stat highlight card |
-| `page` | `#F3F8F5` | Page background |
+| `brand-50` / `brand-100` | `#E8F8F0` / `#D1FAE5` | Soft background / active nav pill, mint card, soft chip |
+| `forest` | `#052E22` | Dark card (Eligibility, Exam Calendar, Daily limit), footer, hero banner, admin sidebar |
+| `lime` | `#D4FF3A` | Highlight CTA (Verify Diploma, Choose Premium), "NEW" badge, stat highlight card |
+| `page` | `#F5FAF7` | Page background, input fill (admin content area: `#F3F7F5`) |
+| `ink` / `ink-soft` / `ink-muted` / `ink-subtle` | `#052E22` / `#2C4A3F` / `#5B7268` / `#8A9893` | Heading / body / secondary text / placeholder |
+| `line` / `chip` | `#E3EEE8` / `#EEF7F2` | Card border, divider / skill chip |
 | `ad` | `#FFF4E0` + dashed `#F5B94A` border | Sponsored / ad slot |
-| `danger` | `#E5484D` | "5 days left", Urgent, Rejected |
+| `danger` | `#DC2626` | "5 days left", Urgent, Rejected |
 | Tag colors | blue (Govt), purple (Internship/Poll), amber (Featured) | Badge |
 
 - **Font:** Inter (English) + **Hind Siliguri** ba Noto Sans Bengali (Bangla) — `next/font/google` diye dui tai load koro.
-- **Radius:** card `rounded-2xl` (16px), button/input `rounded-xl`, chip `rounded-full`.
-- **Card:** white, `border border-slate-100`, khub halka shadow.
+- **Radius:** card `rounded-2xl` (20px), button/input `rounded-xl`, chip `rounded-full`.
+- **Card:** white, `border border-line`, khub halka shadow.
 - **Company logo:** image na thakle initials-er rongin square (AB, PWD, NE...) — `<CompanyAvatar name color />`.
 
 ### Step 1.1 — Tailwind theme
@@ -220,7 +222,7 @@ Backend alada repo: `../jobfy-server` (Express 5 + Mongoose 9 + MongoDB, Cloudin
 
 **Step 14 ✅ Done (Govt Circular).**
 - Server ([catalogController.js](../jobfy-server/controllers/catalogController.js)): `GET /api/circulars?stage=&technology=&limit=` — protita tab-er nijer order (open: deadline, admit/exam: exam date, result/expired: notun age). **Open circular-er deadline par hole expired dhora hoy** (admin stage na bodlaleo) — list, count, Find Jobs search sob jaygay. Notun `GET /api/circulars/counts?technology=` (tab count) ar `GET /api/circulars/tracker?limit=` (Exam Tracker: samner admit/exam date, tarpor latest result).
-- Page: [/govt-circular](src/app/(site)/govt-circular/page.tsx) design 12 — PageHero, G-01 banner, tabs Open / Admit Card / Exam Date / Result / Expired + count, Technology select (URL: `?stage=admit&tech=civil`, list dim hoy load-er somoy). [CircularCard](src/components/circulars/CircularCard.tsx): Govt + technology chip, Circular PDF (seed-er `#` link lukano), Remind, Prep with AI (`/ai?circular=`), right-e "5 days left" + deadline + apply window-er progress bar (lal ≤5 din, amber ≤14), Apply Guide; onno stage-e exam date / result / expired. Sidebar: Exam Tracker, Circular Alert (lime, `/notifications#settings` — Step 17), G-02.
+- Page: [/govt-circular](src/app/(site)/govt-circular/page.tsx) design 12 — PageHero, G-01 banner, tabs Open / Admit Card / Exam Date / Result / Expired + count, Technology select (URL: `?stage=admit&tech=civil`, list dim hoy load-er somoy). [CircularCard](src/components/circulars/CircularCard.tsx): Govt + technology chip, Circular PDF (seed-er `#` link lukano), Remind, Prep with AI (`/ai?circular=`), right-e "5 days left" + deadline + apply window-er progress bar (lal ≤5 din, amber <14), Apply Guide; onno stage-e exam date / result / expired. Sidebar: Exam Tracker, Circular Alert (lime, `/notifications#settings` — Step 17), G-02.
 - **Remind = circular save** ([RemindButton](src/components/jobs/BookmarkButton.tsx), BookmarkButton-er sathe ek hook). Save kora circular My Applications-er Govt tab-e track hoy; reminder notification/SMS Step 17/24-e oi saved list theke jabe.
 - Detail [/govt-circular/[slug]](src/app/(site)/govt-circular/[slug]/page.tsx) (design nei, design 03-er moto): hero-te stage badge + Apply Online (official link, shudhu open) + PDF + Share; overview 6 tile, timeline tracker (Circular → Admit → Exam → Result) + date, Bangla Apply Guide (`#guide`), Prepare with AI band, same technology-r aro circular; right: countdown (deadline ba exam) + Remind (`#remind`, Home-er "Remind me" ekhane ashe), Eligibility (technology, deadline-er din boyos ≤ ageMax, studying hole ✕), G-02. Open thakle JobPosting JSON-LD; na-thaka slug → 404.
 - Ad seed (mock): G-01, G-02.
@@ -327,7 +329,13 @@ Backend alada repo: `../jobfy-server` (Express 5 + Mongoose 9 + MongoDB, Cloudin
 - Realtime: polling (Messages 8 s / list 30 s, badge 60 s, tab lukano thakle bondho) — Vercel serverless-e WebSocket chole na; dorkar hole Pusher / Ably.
 - SEO: [sitemap.ts](src/app/sitemap.ts) (static page + live job, circular, blog, verified company — `GET /api/site/sitemap`), [robots.ts](src/app/robots.ts) (app / dashboard / API / auth bad), root layout-e `metadataBase` ([src/lib/site.ts](src/lib/site.ts), `NEXT_PUBLIC_SITE_URL`; staging-e `NEXT_PUBLIC_NOINDEX=1`), JobPosting JSON-LD-e `url`, `identifier`, `directApply` + job page canonical.
 - Rate limit: `TRUST_PROXY` (server `trust proxy`), visitor IP [utils/clientIp.js](../jobfy-server/utils/clientIp.js) — Next `X-Client-IP` shudhu `X-Proxy-Secret` = `PROXY_SECRET` (duita server-e eki) mile gele bishshash kore; login / register / forgot password / ad event ei IP-e. Apply ghontay 30ta, message minute-e 20ta (account prati). AI daily limit Step 19-e ache.
-- Baki (production-e): 2FA login OTP, OTP login, Google / Facebook login; WhatsApp / email alert; bKash tokenized API (merchant account lagbe); boost online payment; ad view dedupe / rate limit memory-te (Redis); Facebook auto-post.
+- Baki (production-e): 2FA login OTP; WhatsApp / email alert; bKash tokenized API (merchant account lagbe); boost online payment; ad view dedupe / rate limit memory-te (Redis); Facebook auto-post.
+
+**Login + Telegram ✅ (Step 24-er por).**
+- Login / Sign up: Job Seeker / Employer tab ar nei — login ekta-i, account nijei role jane. Sign up default job seeker; form-er niche "Employer account খোলো" (`/register?role=employer`). Facebook button soriye dewa.
+- Mobile code login: `POST /api/auth/otp/send`, `/verify` ([otpController.js](../jobpi-server/controllers/otpController.js)) — shudhu student / employer; staff password diye. SMS gateway na thakle production-e button lukano, dev-e code server log-e.
+- Google login: [googleAuth.ts](src/lib/googleAuth.ts) + [googleController.js](../jobpi-server/controllers/googleController.js) — authorization code + PKCE. Notun user → `/register/google` (role + mobile). Oi email-e age theke account thakle ekbar password diye connect. Google-only account-er password nei (`passwordSet: false`): Settings-e password set / mobile bodlano / delete-er jonno 15 minute-er moddhe kora login lage.
+- Telegram auto-post: Dashboard → Site Settings → Telegram auto-post ([TelegramAdmin](src/components/dashboard/TelegramAdmin.tsx), [utils/telegram.js](../jobpi-server/utils/telegram.js)). Admin job approve korle channel-e jay, ek job ekbar-i. Rate limit hole queue-te thake (porer approve, daily cron ba "Send pending"). Bot token DB-te encrypted (key `JWT_SECRET` theke — oita bodlale token abar dite hobe).
 
 **Server-e notun model (Step 8 theke, je step-e lage):** `CandidateProfile`, `Company`, `CompanyReview`, `Job`, `GovtCircular`, `Internship`, `Application`, `SavedItem`, `Post`, `PostReaction`, `PollVote`, `PostComment`, `PostReport`, `Follow`, `Conversation`, `Message`, `Notification`, `AiChat`, `AiUsage`, `Session`, `ContactMessage`, `NewsletterSubscriber`, `BlogLike`, `BlogComment`, `Ad`, `AdStat`, `Plan`, `Otp`, `SmsLog`, `ReminderLog`, `SiteSettings`. Blog-er jonno server-er `Blogs` model-i use hobe (alada `BlogPost` model na). Index: `Job { status, technology, division, deadline }`, `slug` unique, `Application { userId, jobId }` unique.
 
@@ -442,7 +450,7 @@ Design layout: dark forest sidebar (MAIN: Overview, Analytics · CONTENT: Jobs, 
 
 ## 7. Ad system
 
-[design/40 Ad Slot Map.png](design/40%20Ad%20Slot%20Map.png) holo internal reference (public page na).
+[design/40 Ad Slot Map.png](design/40%20Ad%20Slot%20Map.png) holo internal reference (public page na) — admin-er jonno: `/dashboard/ads/slot-map` ([AdSlotMap](src/components/dashboard/AdSlotMap.tsx), Ads page-er "Slot map" button).
 
 - [x] `getActiveAd` → server `/api/ads/slot/J-02?technology=civil&division=dhaka` (Step 22); na thakle kichu render kore na, sidebar slot-e house ad (Step 23)
 - [x] Rules: protita ad-e "Sponsored" label, ek page-e max 3ta ad (`pageAds`, Step 23)
@@ -549,3 +557,5 @@ PROXY_SECRET=...          # server-er PROXY_SECRET-er sathe eki (Step 24)
 Server `.env.local`: `PORT`, `MONGODB_URI`, `JWT_SECRET` (64+ char), `JWT_EXPIRES_IN`, `CLIENT_URL=http://localhost:3000`, `CLOUDINARY_*`, `BOOTSTRAP_ADMIN_*`.
 
 Step 24 (sob optional — na dile oi feature bondho / simulated): `SITE_URL` (SMS link, payment redirect; na dile `CLIENT_URL`), `API_PUBLIC_URL` (SSLCommerz callback), `TRUST_PROXY=1`, `PROXY_SECRET`, `CRON_SECRET`, `SMS_PROVIDER=http` + `SMS_API_URL` + `SMS_API_KEY` + `SMS_SENDER_ID` (+ `SMS_SUCCESS_MATCH`), `SSLCZ_STORE_ID` + `SSLCZ_STORE_PASSWORD` (+ `SSLCZ_LIVE=true`), `BKASH_NUMBER`.
+
+Google login: server-e `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET` (Google Cloud Console → OAuth client → Web). Authorized redirect URI: `http://localhost:3000/api/auth/google/callback` ar `https://jobpi.com.bd/api/auth/google/callback`.

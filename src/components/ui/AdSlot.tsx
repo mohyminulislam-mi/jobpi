@@ -94,7 +94,7 @@ export function AdSlot({ slotId, sizeLabel, layout, ad, house = false, className
   const href = ad.id ? `/api/ads/${encodeURIComponent(ad.id)}/click?slot=${encodeURIComponent(slotId)}` : ad.href;
   const linkProps = { href, target: '_blank', rel: 'sponsored noopener noreferrer nofollow' } as const;
   const chip = (
-    <span className="absolute right-3 top-3 z-10 rounded-md bg-forest px-2 py-0.5 text-[10px] font-bold tracking-wide text-lime">
+    <span className="absolute right-2 top-2 z-10 rounded-md bg-forest/90 px-2 py-0.5 text-[10px] font-bold leading-[15px] tracking-[0.06em] text-lime">
       AD · {slotId} · {sizeLabel}
     </span>
   );
@@ -124,8 +124,8 @@ export function AdSlot({ slotId, sizeLabel, layout, ad, house = false, className
     <a
       {...linkProps}
       className={cn(
-        'inline-flex h-10 items-center justify-center rounded-xl bg-forest px-4 text-sm font-semibold text-white hover:bg-forest-700',
-        layout !== 'banner' && 'w-full',
+        'inline-flex items-center justify-center bg-forest text-white hover:bg-forest-700',
+        layout === 'banner' ? 'h-9 rounded-[10px] px-3.5 text-[13px] font-bold' : 'h-11 w-full rounded-xl px-4 text-[15px] font-semibold',
       )}
     >
       {ad.cta || 'Learn more'}
@@ -137,14 +137,14 @@ export function AdSlot({ slotId, sizeLabel, layout, ad, house = false, className
     <aside ref={ref} aria-label={`Sponsored: ${ad.advertiser}`} className={frame}>
       {chip}
       {layout === 'banner' ? (
-        <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:gap-[22px] sm:px-7 sm:py-4">
           {logo}
           <div className="min-w-0 flex-1">
             {sponsored}
-            <p className="mt-0.5 text-lg font-bold leading-snug text-ink">{ad.title}</p>
+            <p className="mt-0.5 text-lg font-bold leading-7 text-ink sm:text-xl sm:leading-7">{ad.title}</p>
             {ad.subtitle && <p className="text-sm text-ink-muted">{ad.subtitle}</p>}
           </div>
-          <div className="sm:pt-4">{cta}</div>
+          <div className="shrink-0 sm:pt-1.5">{cta}</div>
         </div>
       ) : (
         <div className={cn('flex flex-col p-6', layout === 'tall' ? 'min-h-[480px]' : 'min-h-[300px]')}>
@@ -173,9 +173,9 @@ function HouseAd({ layout, className }: { layout: 'sidebar' | 'tall'; className?
       <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-forest text-lime">
         <Megaphone className="h-5 w-5" aria-hidden />
       </span>
-      <p className="mt-4 text-lg font-bold leading-snug text-ink">Ekhane tomar ad</p>
+      <p className="mt-4 text-lg font-bold leading-snug text-ink">এখানে তোমার ad</p>
       <p className="mt-1 text-sm text-ink-muted">
-        Diploma engineer ar polytechnic student-der kache pouchao — technology ar division diye target koro.
+        Diploma engineer আর polytechnic student-দের কাছে পৌঁছাও — technology আর division দিয়ে target করো।
       </p>
       <Link
         href="/pricing#advertise"

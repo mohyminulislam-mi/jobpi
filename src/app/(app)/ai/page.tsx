@@ -8,7 +8,7 @@ import { TECHNOLOGY_BY_KEY } from '@/lib/constants';
 import { getAiChat, getAiUsage, getCircularBySlug, getJobBySlug, listAiChats } from '@/lib/db';
 import { getViewer } from '@/lib/session';
 
-export const metadata: Metadata = { title: 'Ask AI | jobpi', robots: { index: false } };
+export const metadata: Metadata = { title: 'Ask AI', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
 type Search = { c?: string; job?: string; circular?: string; mode?: string; q?: string };
@@ -41,7 +41,7 @@ export default async function AskAiPage(props: { searchParams: Promise<Search> }
   if (!chats || !usage) {
     return (
       <Container className="py-10">
-        <EmptyState title="Ask AI load kora gelo na" description="Server-e somossa. Ektu pore abar chesta koro." />
+        <EmptyState title="Ask AI load করা গেল না" description="Server-এ সমস্যা। একটু পরে আবার চেষ্টা করো।" />
       </Container>
     );
   }
@@ -52,15 +52,15 @@ export default async function AskAiPage(props: { searchParams: Promise<Search> }
     context = { job: job.slug, label: job.title };
     draft ||=
       searchParams.mode === 'prep'
-        ? `"${job.title}" (${job.company.name}) job-er interview-er jonno amake prepare koro — ki ki prosno ashte pare?`
-        : `"${job.title}" (${job.company.name}) job-ta ki amar jonno thik? Apply korar age ki ki dekhbo?`;
+        ? `"${job.title}" (${job.company.name}) job-এর interview-এর জন্য আমাকে prepare করো — কী কী প্রশ্ন আসতে পারে?`
+        : `"${job.title}" (${job.company.name}) job-টা কি আমার জন্য ঠিক? Apply করার আগে কী কী দেখবো?`;
   } else if (!chat && circular) {
     context = { circular: circular.slug, label: circular.title };
-    draft ||= `"${circular.title}" (${circular.org}) circular-er exam prep kivabe korbo? Syllabus ar 5ta MCQ dao.`;
+    draft ||= `"${circular.title}" (${circular.org}) circular-এর exam prep কীভাবে করবো? Syllabus আর ৫টা MCQ দাও।`;
   }
 
   return (
-    <div className="flex-1 bg-page py-6">
+    <div className="flex-1 bg-page py-6 lg:py-[30px]">
       <Container>
         <AskAiApp
           firstName={user.name.split(' ')[0] || user.name}

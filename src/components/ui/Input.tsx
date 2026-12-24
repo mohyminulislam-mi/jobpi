@@ -3,7 +3,7 @@ import { ChevronDown, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/cn';
 
 const control =
-  'w-full rounded-xl border border-line bg-white text-sm text-ink placeholder:text-ink-subtle ' +
+  'w-full rounded-xl border border-line bg-white text-sm font-normal text-ink placeholder:text-ink-subtle ' +
   'transition-shadow focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100 ' +
   'disabled:bg-page disabled:text-ink-subtle';
 
@@ -68,7 +68,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
           id={inputId}
           required={required}
           aria-invalid={error ? true : undefined}
-          className={cn(control, 'h-11 px-3.5', Icon && 'pl-10', !!error && 'border-danger', className)}
+          className={cn(control, 'h-12 px-3.5', Icon && 'pl-10', Icon && rest.type?.startsWith('date') && 'date-with-icon', !!error && 'border-danger', className)}
           {...rest}
         />
       </div>
@@ -102,7 +102,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
           ref={ref}
           id={selectId}
           required={required}
-          className={cn(control, 'h-11 appearance-none pl-3.5 pr-10', Icon && 'pl-10', className)}
+          className={cn(control, "h-12 cursor-pointer appearance-none pr-10 has-[option[value='']:checked]:text-ink-subtle", Icon ? 'pl-10' : 'pl-3.5', className)}
           {...rest}
         >
           {placeholder && <option value="">{placeholder}</option>}

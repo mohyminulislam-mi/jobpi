@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { KeyRound, Phone, ShieldCheck } from 'lucide-react';
 import { Button, Input } from '@/components/ui';
-import { FormMessage } from './RoleToggle';
+import { FormMessage } from './shared';
 
 async function post(action: 'forgot' | 'reset', body: Record<string, string>) {
   const res = await fetch(`/api/auth/password/${action}`, {
@@ -13,7 +13,7 @@ async function post(action: 'forgot' | 'reset', body: Record<string, string>) {
     body: JSON.stringify(body),
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok || !data.success) throw new Error(data.message || 'Kichu ekta gondogol hoyeche — abar cheshta koro.');
+  if (!res.ok || !data.success) throw new Error(data.message || 'কিছু একটা গণ্ডগোল হয়েছে — আবার চেষ্টা করো।');
   return data as { message?: string; data?: { simulated?: boolean } };
 }
 
@@ -27,12 +27,12 @@ export function ForgotPasswordForm() {
 
   async function ask(e?: FormEvent) {
     e?.preventDefault();
-    if (!login.trim()) return setError('Mobile number ba email dao.');
+    if (!login.trim()) return setError('Mobile number বা email দাও।');
     setBusy(true);
     setError(null);
     try {
       const r = await post('forgot', { login: login.trim() });
-      setInfo(`${r.message ?? 'Code pathano hoyeche.'}${r.data?.simulated ? ' (Dev: SMS gateway nei — code server log-e.)' : ''}`);
+      setInfo(`${r.message ?? 'Code পাঠানো হয়েছে।'}${r.data?.simulated ? ' (Dev: SMS gateway নেই — code server log-এ।)' : ''}`);
       setStep('reset');
     } catch (err) {
       setError((err as Error).message);
@@ -45,12 +45,12 @@ export function ForgotPasswordForm() {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     const password = String(form.get('password') ?? '');
-    if (password !== String(form.get('confirm') ?? '')) return setError('Duita password mileni.');
+    if (password !== String(form.get('confirm') ?? '')) return setError('Password দুটো মেলেনি।');
     setBusy(true);
     setError(null);
     try {
       const r = await post('reset', { login: login.trim(), code: String(form.get('code') ?? '').trim(), password });
-      setInfo(r.message ?? 'Password bodle geche.');
+      setInfo(r.message ?? 'Password বদলে গেছে।');
       setStep('done');
     } catch (err) {
       setError((err as Error).message);
@@ -61,8 +61,8 @@ export function ForgotPasswordForm() {
 
   return (
     <>
-      <h1 className="text-4xl font-extrabold tracking-tight text-forest">Password bhule gecho?</h1>
-      <p className="mt-2 text-lg text-ink-muted">Account-er mobile-e 6 digit code pathabo — tarpor notun password dao.</p>
+      <h1 className="text-[32px] font-bold leading-10 tracking-[-0.02em] text-ink">Password ভুলে গেছো?</h1>
+      <p className="mt-1 text-base text-ink-muted">Account-এর mobile-এ 6 digit code পাঠাবো — তারপর নতুন password দাও।</p>
 
       {step === 'ask' && (
         <form onSubmit={ask} className="mt-8 flex flex-col gap-5" noValidate>
@@ -75,11 +75,10 @@ export function ForgotPasswordForm() {
             value={login}
             onChange={(e) => setLogin(e.target.value)}
             required
-            className="h-14 text-base"
           />
           {error && <FormMessage tone="error">{error}</FormMessage>}
-          <Button type="submit" size="lg" fullWidth disabled={busy} className="h-14 text-lg">
-            {busy ? 'Pathacchi…' : 'Code pathao'}
+          <Button type="submit" size="lg" fullWidth disabled={busy}>
+            {busy ? 'Pathacchi…' : 'Code পাঠাও'}
           </Button>
         </form>
       )}
@@ -97,25 +96,24 @@ export function ForgotPasswordForm() {
             placeholder="6 digit"
             autoComplete="one-time-code"
             required
-            className="h-14 text-base tracking-[0.3em]"
+            className="tracking-[0.3em]"
           />
           <Input
             name="password"
             type="password"
             label="New password"
             icon={ShieldCheck}
-            placeholder="8+ character, 1ta number"
+            placeholder="8+ character, ১টা number"
             autoComplete="new-password"
             required
-            className="h-14 text-base"
           />
-          <Input name="confirm" type="password" label="Confirm password" icon={ShieldCheck} autoComplete="new-password" required className="h-14 text-base" />
+          <Input name="confirm" type="password" label="Confirm password" icon={ShieldCheck} autoComplete="new-password" required />
           {error && <FormMessage tone="error">{error}</FormMessage>}
-          <Button type="submit" size="lg" fullWidth disabled={busy} className="h-14 text-lg">
-            {busy ? 'Save hocche…' : 'Password bodlao'}
+          <Button type="submit" size="lg" fullWidth disabled={busy}>
+            {busy ? 'Save হচ্ছে…' : 'Password বদলাও'}
           </Button>
           <button type="button" onClick={() => void ask()} disabled={busy} className="text-sm font-semibold text-brand-600 hover:text-brand-700 disabled:opacity-50">
-            Code paoni? Abar pathao
+            Code পাওনি? আবার পাঠাও
           </button>
         </form>
       )}
@@ -123,16 +121,16 @@ export function ForgotPasswordForm() {
       {step === 'done' && (
         <div className="mt-8 flex flex-col gap-5">
           {info && <FormMessage tone="info">{info}</FormMessage>}
-          <Button href="/login" size="lg" fullWidth className="h-14 text-lg">
-            Login koro
+          <Button href="/login" size="lg" fullWidth>
+            Login করো
           </Button>
         </div>
       )}
 
       <p className="mt-8 text-center text-sm text-ink-muted">
-        Account-e mobile number nei?{' '}
+        Account-এ mobile number নেই?{' '}
         <Link href="/contact?type=report" className="font-semibold text-brand-600 hover:text-brand-700">
-          Support-e jogajog koro
+          Support-এ যোগাযোগ করো
         </Link>
         {' · '}
         <Link href="/login" className="font-semibold text-brand-600 hover:text-brand-700">

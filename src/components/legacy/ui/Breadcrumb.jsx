@@ -6,10 +6,10 @@ export function Breadcrumb({ items = [] }) {
   const { navigate } = useRouter();
 
   return (
-    <nav className="flex items-center gap-1.5 text-xs text-slate-500 mb-3" aria-label="Breadcrumb">
+    <nav className="flex items-center gap-1.5 text-xs text-ink-muted mb-3" aria-label="Breadcrumb">
       <button
         onClick={() => navigate('/dashboard')}
-        className="flex items-center gap-1 text-slate-500 hover:text-slate-900 transition-colors cursor-pointer"
+        className="flex items-center gap-1 text-ink-muted hover:text-ink transition-colors cursor-pointer"
       >
         <Home className="w-3.5 h-3.5" />
         <span>Dashboard</span>
@@ -19,15 +19,15 @@ export function Breadcrumb({ items = [] }) {
         const isLast = idx === items.length - 1;
         return (
           <React.Fragment key={idx}>
-            <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+            <ChevronRight className="w-3.5 h-3.5 text-ink-subtle shrink-0" />
             {isLast || !item.href ? (
-              <span className="font-semibold text-slate-800 truncate max-w-[200px] sm:max-w-none">
+              <span className="font-semibold text-ink truncate max-w-[200px] sm:max-w-none">
                 {item.label}
               </span>
             ) : (
               <button
                 onClick={() => navigate(item.href)}
-                className="text-slate-500 hover:text-slate-900 transition-colors truncate max-w-[150px] sm:max-w-none cursor-pointer"
+                className="text-ink-muted hover:text-ink transition-colors truncate max-w-[150px] sm:max-w-none cursor-pointer"
               >
                 {item.label}
               </button>
@@ -41,14 +41,14 @@ export function Breadcrumb({ items = [] }) {
 
 export function PageHeader({ title, description, actions, badge }) {
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-slate-200">
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-line">
       <div>
         <div className="flex items-center gap-2.5">
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight">{title}</h1>
+          <h1 className="text-xl sm:text-2xl font-bold text-ink tracking-tight">{title}</h1>
           {badge}
         </div>
         {description && (
-          <p className="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed max-w-3xl">
+          <p className="text-xs sm:text-sm text-ink-muted mt-1 leading-relaxed max-w-3xl">
             {description}
           </p>
         )}

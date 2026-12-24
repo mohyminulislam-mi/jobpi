@@ -28,6 +28,7 @@ import {
   X,
 } from "lucide-react";
 
+import { PiMark } from "@/components/site/PiMark";
 import { apiRequest, getSidebarMenus } from "@/lib/api";
 
 // Icon names stored on the Menu documents (scripts/seedMenus.js on the server).
@@ -57,7 +58,7 @@ const ICONS = {
 // Event a page fires after it changes something a badge counts (e.g. approving jobs).
 export const SIDEBAR_BADGES_EVENT = "dashboard:badges-changed";
 
-function useBadges() {
+export function useBadges() {
   const [badges, setBadges] = useState({});
 
   useEffect(() => {
@@ -81,11 +82,11 @@ function useBadges() {
 function Brand() {
   return (
     <Link href="/dashboard" className="flex items-center gap-2.5">
-      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-xl font-bold text-lime">
-        π
+      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 shadow-[inset_0_-3px_0_rgba(0,0,0,0.12)]">
+        <PiMark bold className="h-[13px] text-lime" />
       </span>
-      <span className="text-xl font-bold tracking-tight text-white">
-        jobpi <span className="text-xs font-semibold text-lime">admin</span>
+      <span className="text-[22px] font-extrabold leading-none tracking-[-0.03em] text-white">
+        jobpi <span className="text-[13px] font-semibold tracking-normal text-lime">admin</span>
       </span>
     </Link>
   );
@@ -99,16 +100,16 @@ function NavLink({ item, active, badge, onNavigate }) {
       href={item.path || "/dashboard"}
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
-      className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${
+      className={`flex h-[38px] items-center gap-3 rounded-[10px] px-3 text-sm font-medium transition ${
         active
-          ? "bg-forest-600 text-lime"
-          : "text-white/75 hover:bg-white/5 hover:text-white"
+          ? "bg-lime/[0.12] text-lime"
+          : "text-white/70 hover:bg-white/5 hover:text-white"
       }`}
     >
       <Icon className="h-[18px] w-[18px] shrink-0" />
       <span className="flex-1 truncate">{item.name}</span>
       {badge > 0 && (
-        <span className="rounded-full bg-danger px-2 py-0.5 text-[11px] font-bold text-white">
+        <span className="rounded-full bg-danger px-[7px] text-[11px] font-bold leading-[18px] text-white">
           {badge > 99 ? "99+" : badge}
         </span>
       )}
@@ -116,10 +117,9 @@ function NavLink({ item, active, badge, onNavigate }) {
   );
 }
 
-export function Sidebar({ mobileOpen, onCloseMobile }) {
+export function Sidebar({ badges, mobileOpen, onCloseMobile }) {
   const pathname = usePathname() || "/";
   const [menus, setMenus] = useState(null);
-  const badges = useBadges();
 
   useEffect(() => {
     let mounted = true;
@@ -149,7 +149,7 @@ export function Sidebar({ mobileOpen, onCloseMobile }) {
 
   const content = (
     <div className="flex h-full flex-col bg-forest text-white">
-      <div className="flex items-center justify-between px-5 pb-4 pt-5">
+      <div className="flex items-center justify-between px-6 pb-[29px] pt-[22px]">
         <Brand />
         {mobileOpen && (
           <button
@@ -163,7 +163,7 @@ export function Sidebar({ mobileOpen, onCloseMobile }) {
         )}
       </div>
 
-      <nav className="flex-1 space-y-5 overflow-y-auto px-3 pb-6 pt-2" aria-label="Dashboard">
+      <nav className="flex-1 space-y-[17px] overflow-y-auto px-4 pb-6 pt-2" aria-label="Dashboard">
         {menus === null ? (
           <div className="space-y-2 px-1">
             {[1, 2, 3, 4, 5, 6].map((i) => (
@@ -178,7 +178,7 @@ export function Sidebar({ mobileOpen, onCloseMobile }) {
             .map((section) => (
               <div key={section.id}>
                 {section.title && (
-                  <p className="mb-1.5 px-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/45">
+                  <p className="mb-[7px] px-2.5 text-[11px] font-semibold uppercase leading-4 tracking-[0.12em] text-white/45">
                     {section.title}
                   </p>
                 )}
@@ -202,7 +202,7 @@ export function Sidebar({ mobileOpen, onCloseMobile }) {
 
   return (
     <>
-      <aside className="sticky top-0 z-30 hidden h-screen w-64 shrink-0 lg:block">{content}</aside>
+      <aside className="sticky top-0 z-30 hidden h-screen w-[264px] shrink-0 lg:block">{content}</aside>
 
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">

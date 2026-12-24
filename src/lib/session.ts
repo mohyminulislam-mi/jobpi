@@ -4,7 +4,7 @@ import { getSessionToken } from '@/lib/auth';
 import { TECHNOLOGY_BY_KEY } from '@/lib/constants';
 import { getCompany, getMyProfile } from '@/lib/db';
 import { ApiError, apiJson } from '@/lib/server';
-import type { CandidateProfile, PublicUser, Role } from '@/lib/types';
+import type { CandidateProfile, Company, PublicUser, Role } from '@/lib/types';
 
 export type { Role };
 
@@ -15,6 +15,8 @@ export interface NavUser {
   role: Role;
   /** Under the name: "Diploma · Civil" (student), company name (employer), "Admin". */
   subtitle?: string;
+  /** Employers: the avatar shows the company (design 23). */
+  company?: { name: string; initials: string; color: Company['color'] };
 }
 
 /** `/api/auth/me` user → PublicUser (server sends null where the type has optional). */
@@ -31,7 +33,7 @@ const toPublicUser = (u: MeUser): PublicUser => ({
  * logged out or the token is no longer valid. Cached per request.
  */
 export const getSessionUser = cache(async (): Promise<PublicUser | null> => {
-  const token = (await getSessionToken());
+  const token = await getSessionToken();
   if (!token) return null;
   try {
     const { user } = await apiJson<{ user: MeUser }>('/auth/me', { token });
@@ -57,7 +59,7 @@ export async function getViewer(): Promise<Viewer | null> {
 
 /** The logged-in student's own full profile (roll, CV…); null before onboarding. */
 async function getOwnProfile(): Promise<CandidateProfile | null> {
-  const token = (await getSessionToken());
+  const token = await getSessionToken();
   return token ? (await getMyProfile(token)).profile : null;
 }
 
@@ -73,15 +75,18 @@ export async function getCurrentUser(): Promise<NavUser | null> {
   if (!user) return null;
 
   let subtitle: string | undefined;
+  let company: NavUser['company'];
   if (user.role === 'student') {
     // Only the subtitle depends on it: a profile hiccup must not break the Navbar.
     const profile = await getOwnProfile().catch(() => null);
     subtitle = profile ? `Diploma · ${TECHNOLOGY_BY_KEY[profile.technology].label}` : 'Diploma';
   } else if (user.role === 'employer') {
-    subtitle = user.companyId ? (await getCompany(user.companyId))?.name : undefined;
+    const c = user.companyId ? await getCompany(user.companyId) : null;
+    subtitle = c?.name;
+    company = c ? { name: c.name, initials: c.initials, color: c.color } : undefined;
   } else {
     subtitle = user.role === 'admin' ? 'Admin' : 'Staff';
   }
 
-  return { id: user.id, name: user.name, role: user.role, subtitle };
+  return { id: user.id, name: user.name, role: user.role, subtitle, company };
 }

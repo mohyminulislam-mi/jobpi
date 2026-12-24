@@ -14,6 +14,8 @@ interface SearchBarProps {
   defaults?: { q?: string; tech?: string; location?: string; div?: string };
   /** Other URL params to keep on submit (e.g. Find Jobs sidebar filters). */
   hidden?: Record<string, string>;
+  /** Lower bar for page heroes (Internship). */
+  compact?: boolean;
   className?: string;
 }
 
@@ -30,9 +32,10 @@ export function SearchBar({
   locationOptions,
   defaults = {},
   hidden = {},
+  compact = false,
   className,
 }: SearchBarProps) {
-  const cell = 'flex h-12 items-center gap-2.5 rounded-xl bg-page px-4 text-sm text-ink';
+  const cell = cn('flex items-center gap-3 rounded-xl bg-page px-[18px] text-[15px] text-ink', compact ? 'h-12' : 'h-14');
   return (
     <form
       action={action}
@@ -45,8 +48,8 @@ export function SearchBar({
       {Object.entries(hidden).map(([k, v]) => (
         <input key={k} type="hidden" name={k} value={v} />
       ))}
-      <label className={cn(cell, 'md:flex-[1.4]')}>
-        <Search className="h-4 w-4 shrink-0 text-ink-subtle" aria-hidden />
+      <label className={cn(cell, 'md:flex-[1.35]')}>
+        <Search className="h-[18px] w-[18px] shrink-0 text-brand-600" aria-hidden />
         <span className="sr-only">Keyword</span>
         <input
           name="q"
@@ -56,7 +59,7 @@ export function SearchBar({
         />
       </label>
       <label className={cn(cell, 'relative md:min-w-[170px] md:flex-1')}>
-        <GraduationCap className="h-4 w-4 shrink-0 text-ink-subtle" aria-hidden />
+        <GraduationCap className="h-[18px] w-[18px] shrink-0 text-brand-600" aria-hidden />
         <span className="sr-only">Technology</span>
         <select
           name="tech"
@@ -70,10 +73,10 @@ export function SearchBar({
             </option>
           ))}
         </select>
-        <ChevronDown className="pointer-events-none absolute right-4 h-4 w-4 text-ink-subtle" aria-hidden />
+        <ChevronDown className="pointer-events-none absolute right-4 h-4 w-4 text-brand-600" aria-hidden />
       </label>
       <label className={cn(cell, 'md:flex-1', locationOptions && 'relative md:min-w-[170px]')}>
-        <MapPin className="h-4 w-4 shrink-0 text-ink-subtle" aria-hidden />
+        <MapPin className="h-[18px] w-[18px] shrink-0 text-brand-600" aria-hidden />
         <span className="sr-only">Location</span>
         {locationOptions ? (
           <>
@@ -85,7 +88,7 @@ export function SearchBar({
                 </option>
               ))}
             </select>
-            <ChevronDown className="pointer-events-none absolute right-4 h-4 w-4 text-ink-subtle" aria-hidden />
+            <ChevronDown className="pointer-events-none absolute right-4 h-4 w-4 text-brand-600" aria-hidden />
           </>
         ) : (
           <input
@@ -98,7 +101,7 @@ export function SearchBar({
       </label>
       <button
         type="submit"
-        className="h-12 rounded-xl bg-brand-600 px-7 text-sm font-semibold text-white transition-colors hover:bg-brand-700"
+        className={cn('cursor-pointer rounded-xl bg-brand-600 text-[15px] font-semibold text-white transition-colors hover:bg-brand-700', compact ? 'h-12 px-5' : 'h-14 px-7')}
       >
         Search
       </button>

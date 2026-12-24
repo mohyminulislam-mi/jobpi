@@ -16,18 +16,18 @@ export function CvUpload({ profile, onChange }: { profile: CandidateProfile; onC
     if (!file) return;
     setError(null);
     if (file.type !== 'application/pdf') {
-      setError('CV PDF file hote hobe.');
+      setError('CV PDF file হতে হবে।');
       return;
     }
     if (file.size > 2 * 1024 * 1024) {
-      setError('CV 2 MB-er choto hote hobe.');
+      setError('CV 2 MB-এর ছোট হতে হবে।');
       return;
     }
     setBusy(true);
     try {
       onChange(await uploadFile('cv', file));
     } catch (e) {
-      setError(e instanceof SaveError ? e.message : 'Upload hoyni.');
+      setError(e instanceof SaveError ? e.message : 'Upload হয়নি।');
     } finally {
       setBusy(false);
       if (fileRef.current) fileRef.current.value = '';
@@ -40,7 +40,7 @@ export function CvUpload({ profile, onChange }: { profile: CandidateProfile; onC
     try {
       onChange(await removeFile('cv'));
     } catch (e) {
-      setError(e instanceof SaveError ? e.message : 'Remove hoyni.');
+      setError(e instanceof SaveError ? e.message : 'Remove হয়নি।');
     } finally {
       setBusy(false);
     }
@@ -72,7 +72,7 @@ export function CvUpload({ profile, onChange }: { profile: CandidateProfile; onC
         >
           {busy ? <Loader2 className="h-6 w-6 animate-spin text-brand-600" aria-hidden /> : <Upload className="h-6 w-6 text-brand-600" aria-hidden />}
           <span className="font-semibold text-ink">{busy ? 'Uploading…' : 'Upload CV'}</span>
-          <span className="text-xs text-ink-muted">PDF, 2 MB porjonto. Na thakle somossa nai — profile theke auto CV toiri hobe.</span>
+          <span className="text-xs text-ink-muted">PDF, 2 MB পর্যন্ত। না থাকলে সমস্যা নেই — profile থেকে auto CV তৈরি হবে।</span>
         </button>
       )}
       {error && <p className="mt-1.5 text-xs text-danger">{error}</p>}

@@ -30,7 +30,7 @@ export function Modal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-2xs animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-forest/50 backdrop-blur-2xs animate-in fade-in duration-150">
       <div
         className="fixed inset-0"
         onClick={onClose}
@@ -40,25 +40,25 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby={title ? 'modal-title' : undefined}
-        className={`relative w-full ${maxWidth} bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden z-10 animate-in zoom-in-95 duration-150 max-h-[90vh] flex flex-col`}
+        className={`relative w-full ${maxWidth} bg-white rounded-2xl shadow-xl border border-line overflow-hidden z-10 animate-in zoom-in-95 duration-150 max-h-[90vh] flex flex-col`}
       >
         {(title || showClose) && (
-          <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3 shrink-0">
+          <div className="px-5 py-4 border-b border-line flex items-center justify-between gap-3 shrink-0">
             <div>
               {title && (
-                <h3 id="modal-title" className="text-base font-semibold text-slate-900 tracking-tight">
+                <h3 id="modal-title" className="text-base font-semibold text-ink tracking-tight">
                   {title}
                 </h3>
               )}
               {description && (
-                <p className="text-xs text-slate-500 mt-0.5">{description}</p>
+                <p className="text-xs text-ink-muted mt-0.5">{description}</p>
               )}
             </div>
             {showClose && (
               <button
                 type="button"
                 onClick={onClose}
-                className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-slate-100 rounded-lg transition-colors cursor-pointer"
+                className="p-1.5 text-ink-subtle hover:text-ink-soft hover:bg-chip rounded-lg transition-colors cursor-pointer"
                 aria-label="Close dialog"
               >
                 <X className="w-4 h-4" />
@@ -89,8 +89,8 @@ export function ConfirmDialog({
           <AlertTriangle className="w-5 h-5" />
         </div>
         <div className="flex-1">
-          <h4 className="text-base font-semibold text-slate-900 tracking-tight">{title}</h4>
-          <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">{message}</p>
+          <h4 className="text-base font-semibold text-ink tracking-tight">{title}</h4>
+          <p className="text-xs text-ink-soft mt-1.5 leading-relaxed">{message}</p>
           <div className="mt-5 flex items-center justify-end gap-2.5">
             <Button variant="secondary" size="sm" onClick={onClose}>
               {cancelLabel}

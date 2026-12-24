@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { BellRing } from 'lucide-react';
 import { Badge, Button, Card, type BadgeVariant } from '@/components/ui';
 import { TECHNOLOGY_BY_KEY } from '@/lib/constants';
 import type { ExamTrackerItem } from '@/lib/db';
@@ -17,15 +16,15 @@ export function ExamTracker({ items }: { items: ExamTrackerItem[] }) {
   if (items.length === 0) return null;
   return (
     <Card>
-      <h2 className="mb-4 text-lg font-bold text-ink">Exam Tracker</h2>
+      <h2 className="mb-1 text-lg font-bold text-ink">Exam Tracker</h2>
       <ul className="divide-y divide-line">
         {items.map((e) => (
           <li key={`${e.href}-${e.stage}`}>
-            <Link href={e.href} className="flex items-start gap-3 py-3 first:pt-0 last:pb-0 hover:opacity-80">
-              <Badge variant={stageChip[e.stage].variant} className="mt-0.5 px-2.5 py-1">
+            <Link href={e.href} className="flex items-start gap-3 py-3 hover:opacity-80">
+              <Badge variant={stageChip[e.stage].variant} className="">
                 {stageChip[e.stage].label}
               </Badge>
-              <span className="text-sm text-ink">
+              <span className="text-sm leading-[22px] text-ink-soft">
                 {e.title} — {e.stage === 'result' ? 'Published' : e.date ? circularDate(e.date) : 'Soon'}
               </span>
             </Link>
@@ -41,12 +40,9 @@ export function CircularAlertCard({ technology, loggedIn, loginHref }: { technol
   const what = technology ? `${TECHNOLOGY_BY_KEY[technology].label}-এর` : 'তোমার technology-র';
   return (
     <Card tone="lime">
-      <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-forest text-lime">
-        <BellRing className="h-5 w-5" aria-hidden />
-      </span>
-      <p className="mt-4 text-xl font-extrabold">Circular Alert</p>
-      <p className="mt-2 text-sm text-forest/80">{what} circular আসলেই SMS পাবে।</p>
-      <Button href={loggedIn ? '/notifications#settings' : loginHref} variant="dark" fullWidth className="mt-5">
+      <p className="text-lg font-bold">Circular Alert</p>
+      <p className="mt-1.5 text-sm text-forest/80">{what} circular আসলেই SMS পাবে।</p>
+      <Button href={loggedIn ? '/notifications#settings' : loginHref} variant="dark" size="sm" fullWidth className="mt-4">
         Turn on SMS Alert
       </Button>
     </Card>

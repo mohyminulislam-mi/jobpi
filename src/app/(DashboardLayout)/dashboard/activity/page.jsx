@@ -211,7 +211,7 @@ export default function ActivityPage() {
         ].map((stat) => (
           <div
             key={stat.label}
-            className="flex items-center gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-2xs"
+            className="flex items-center gap-4 rounded-xl border border-line bg-white p-4 shadow-2xs"
           >
             <div
               className={`flex h-10 w-10 items-center justify-center rounded-xl ${stat.color}`}
@@ -219,20 +219,20 @@ export default function ActivityPage() {
               <stat.icon className="h-5 w-5" />
             </div>
             <div>
-              <p className="text-2xl font-bold tracking-tight text-slate-900">
+              <p className="text-2xl font-bold tracking-tight text-ink">
                 {stat.count}
               </p>
-              <p className="text-xs font-medium text-slate-500">{stat.label}</p>
+              <p className="text-xs font-medium text-ink-muted">{stat.label}</p>
             </div>
           </div>
         ))}
       </section>
 
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-2xs">
-        <div className="flex flex-col gap-4 border-b border-slate-100 p-4 lg:flex-row lg:items-center lg:justify-between">
+      <section className="overflow-hidden rounded-xl border border-line bg-white shadow-2xs">
+        <div className="flex flex-col gap-4 border-b border-line p-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <h2 className="font-semibold text-slate-900">Recent activity</h2>
-            <p className="mt-0.5 text-xs text-slate-500">
+            <h2 className="font-semibold text-ink">Recent activity</h2>
+            <p className="mt-0.5 text-xs text-ink-muted">
               {lastUpdated
                 ? `Last synced ${lastUpdated.toLocaleTimeString()}`
                 : "Waiting for activity"}
@@ -286,17 +286,17 @@ export default function ActivityPage() {
             }
           />
         ) : (
-          <div className="divide-y divide-slate-100">
+          <div className="divide-y divide-line">
             {filteredActivities.map((item) => (
               <article
                 key={item.id}
-                className="grid gap-3 px-4 py-4 transition-colors hover:bg-slate-50/70 sm:grid-cols-[minmax(0,1.3fr)_minmax(140px,0.8fr)_minmax(180px,1fr)] sm:items-center sm:px-5"
+                className="grid gap-3 px-4 py-4 transition-colors hover:bg-page sm:grid-cols-[minmax(0,1.3fr)_minmax(140px,0.8fr)_minmax(180px,1fr)] sm:items-center sm:px-5"
               >
                 <div className="flex min-w-0 items-start gap-3">
                   <div
                     className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ring-1 ${
                       ACTION_STYLES[item.action] ||
-                      "bg-slate-50 text-slate-600 ring-slate-600/10"
+                      "bg-page text-ink-soft ring-ink-muted/10"
                     }`}
                   >
                     <ActionIcon activity={item} />
@@ -306,20 +306,20 @@ export default function ActivityPage() {
                       <span
                         className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${
                           ACTION_STYLES[item.action] ||
-                          "bg-slate-50 text-slate-600 ring-slate-600/10"
+                          "bg-page text-ink-soft ring-ink-muted/10"
                         }`}
                       >
                         {item.action}
                       </span>
-                      <span className="text-xs font-medium text-slate-700">
+                      <span className="text-xs font-medium text-ink-soft">
                         {item.module}
                       </span>
                     </div>
-                    <p className="mt-1 truncate text-sm font-medium text-slate-900">
+                    <p className="mt-1 truncate text-sm font-medium text-ink">
                       {item.details || item.record || item.path}
                     </p>
                     {item.record && item.details !== item.record && (
-                      <p className="mt-0.5 truncate font-mono text-[11px] text-slate-500">
+                      <p className="mt-0.5 truncate font-mono text-[11px] text-ink-muted">
                         {item.record}
                       </p>
                     )}
@@ -327,20 +327,20 @@ export default function ActivityPage() {
                 </div>
 
                 <div className="flex min-w-0 items-center gap-2 sm:pl-2">
-                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-600">
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-chip text-ink-soft">
                     <UserRound className="h-4 w-4" />
                   </div>
                   <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold text-slate-800">
+                    <p className="truncate text-xs font-semibold text-ink">
                       {item.user}
                     </p>
-                    <p className="truncate text-[11px] text-slate-500">
+                    <p className="truncate text-[11px] text-ink-muted">
                       {item.email || item.role}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 text-xs text-slate-500 sm:justify-end">
+                <div className="flex items-center gap-2 text-xs text-ink-muted sm:justify-end">
                   <Clock3 className="h-3.5 w-3.5 shrink-0" />
                   <time dateTime={item.timestamp}>
                     {formatTimestamp(item.timestamp)}
@@ -352,7 +352,7 @@ export default function ActivityPage() {
         )}
 
         {!loading && filteredActivities.length > 0 && (
-          <div className="flex items-center justify-between border-t border-slate-100 bg-slate-50/70 px-4 py-3 text-xs text-slate-500">
+          <div className="flex items-center justify-between border-t border-line bg-page px-4 py-3 text-xs text-ink-muted">
             <span>
               Showing {filteredActivities.length} of {activities.length} recent
               events

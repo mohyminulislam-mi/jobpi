@@ -66,19 +66,19 @@ export function ApplyWizard({ ctx, ad }: { ctx: ApplyContext; ad: Ad | null }) {
   /** Checks the current step; returns false (and shows errors) if it can't move on. */
   function validate(): boolean {
     const found: Record<string, string> = {};
-    if (step === 1 && draft.cv === 'upload' && !draft.cvFile) found.cv = 'CV file select koro, ba Auto CV nao.';
+    if (step === 1 && draft.cv === 'upload' && !draft.cvFile) found.cv = 'CV file select করো, বা Auto CV নাও।';
     if (step === 2) {
       job.screeningQuestions.forEach((q) => {
         const v = (draft.answers[q.id] ?? '').trim();
-        if (q.required && !v) found[q.id] = 'Ei prosner uttor dao.';
-        else if (v && q.type === 'number' && !Number.isFinite(Number(v))) found[q.id] = 'Number dao.';
+        if (q.required && !v) found[q.id] = 'এই প্রশ্নের উত্তর দাও।';
+        else if (v && q.type === 'number' && !Number.isFinite(Number(v))) found[q.id] = 'সংখ্যা দাও।';
       });
       const s = draft.expectedSalary.trim();
       if (s && !(Number.isInteger(Number(s)) && Number(s) >= 0 && Number(s) <= 1000000)) {
-        found.expectedSalary = 'Shudhu sonkha dao (taka / mash).';
+        found.expectedSalary = 'শুধু সংখ্যা দাও (টাকা / মাস)।';
       }
     }
-    if (step === 3 && !confirm) found.confirm = 'Confirm koro je tottho sothik.';
+    if (step === 3 && !confirm) found.confirm = 'Confirm করো যে তথ্য সঠিক।';
     setErrors(found);
     return Object.keys(found).length === 0;
   }
@@ -102,11 +102,11 @@ export function ApplyWizard({ ctx, ad }: { ctx: ApplyContext; ad: Ad | null }) {
     try {
       const res = await fetch('/api/me/applications', { method: 'POST', body });
       const json = await res.json().catch(() => null);
-      if (!res.ok || !json?.success) throw new Error(json?.message ?? 'Submit hoyni. Abar try koro.');
+      if (!res.ok || !json?.success) throw new Error(json?.message ?? 'Submit হয়নি। আবার try করো।');
       setSubmitted(json.data as Application);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (e) {
-      setError(e instanceof Error && e.message !== 'Failed to fetch' ? e.message : 'Network problem. Abar try koro.');
+      setError(e instanceof Error && e.message !== 'Failed to fetch' ? e.message : 'Network problem। আবার try করো।');
     } finally {
       setBusy(false);
     }
@@ -128,15 +128,15 @@ export function ApplyWizard({ ctx, ad }: { ctx: ApplyContext; ad: Ad | null }) {
 
   return (
     <>
-      <Card padding="md" className="mt-5 sm:px-8">
+      <Card padding="md" className="mt-3">
         <Stepper steps={steps} />
         <p className="mt-3 text-sm font-semibold text-ink sm:hidden">
           Step {step + 1} of {APPLY_STEPS.length}: {APPLY_STEPS[step]}
         </p>
       </Card>
 
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_minmax(0,24rem)]">
-        <Card padding="lg" className="p-6 sm:p-10">
+      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:mt-[30px] lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-7">
+        <Card padding="lg">
           <form onSubmit={onSubmit} noValidate>
             {step === 0 && <ProfileStep ctx={ctx} />}
             {step === 1 && <DocumentsStep ctx={ctx} draft={draft} update={update} errors={errors} />}
@@ -153,15 +153,15 @@ export function ApplyWizard({ ctx, ad }: { ctx: ApplyContext; ad: Ad | null }) {
 
             <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
               {step > 0 ? (
-                <Button variant="outline" size="lg" icon={ArrowLeft} onClick={() => go(step - 1)} disabled={busy}>
+                <Button variant="outline" icon={ArrowLeft} onClick={() => go(step - 1)} disabled={busy}>
                   Back
                 </Button>
               ) : (
-                <Button variant="outline" size="lg" icon={ArrowLeft} href={`/jobs/${job.slug}`}>
+                <Button variant="outline" icon={ArrowLeft} href={`/jobs/${job.slug}`}>
                   Job details
                 </Button>
               )}
-              <Button type="submit" size="lg" iconRight={busy ? undefined : last ? Send : ArrowRight} disabled={busy}>
+              <Button type="submit" className="!px-8" iconRight={busy ? undefined : last ? Send : ArrowRight} disabled={busy}>
                 {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
                 {busy ? 'Submitting…' : last ? 'Submit Application' : 'Continue'}
               </Button>
@@ -169,7 +169,14 @@ export function ApplyWizard({ ctx, ad }: { ctx: ApplyContext; ad: Ad | null }) {
           </form>
         </Card>
 
-        <ApplySidebar ctx={ctx} draft={draft} />
+        <ApplySidebar
+          ctx={ctx}
+          draft={draft}
+          onUploadCv={() => {
+            update({ cv: 'upload' });
+            go(1);
+          }}
+        />
       </div>
     </>
   );

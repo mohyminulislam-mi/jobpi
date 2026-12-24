@@ -24,7 +24,23 @@ const nextConfig = {
     remotePatterns: [{ protocol: 'https', hostname: 'res.cloudinary.com' }],
   },
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      { source: '/sw.js', headers: [{ key: 'Cache-Control', value: 'no-cache' }] },
+    ];
+  },
+  // Old Vercel address → real domain. Set REDIRECT_OLD_HOST=1 only after jobpi.com.bd is live,
+  // otherwise the working address would point at a dead one.
+  async redirects() {
+    if (process.env.REDIRECT_OLD_HOST !== '1') return [];
+    return [
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'jobpi-mi.vercel.app' }],
+        destination: 'https://jobpi.com.bd/:path*',
+        statusCode: 301,
+      },
+    ];
   },
 };
 

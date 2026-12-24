@@ -7,12 +7,11 @@ import {
   Briefcase,
   Building2,
   ChevronDown,
-  ChevronRight,
-  Flag,
   Landmark,
   MessageCircle,
   Plus,
   ShieldCheck,
+  Star,
   TrendingDown,
   TrendingUp,
   Users,
@@ -23,6 +22,7 @@ import { apiRequest } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { compactNumber } from '@/lib/format';
 import { KpiCard } from './adminUi';
+import { SearchMissesCard } from './SearchMissesCard';
 
 /* ------------------------------------------------------------------ types */
 
@@ -77,25 +77,25 @@ function MonthlyChart({ data }: { data: Overview['monthly'] }) {
   // Applications are many times the jobs; scale each to its own max so both read
   return (
     <div>
-      <div className="flex h-72 items-end gap-2 sm:gap-3" role="img" aria-label="Applications and new jobs per month">
+      <div className="flex h-[231px] items-end gap-1.5 sm:gap-3" role="img" aria-label="Applications and new jobs per month">
         {data.map((d) => (
-          <div key={d.label} className="flex flex-1 items-end justify-center gap-1">
+          <div key={d.label} className="flex h-full flex-1 items-end justify-center gap-1">
             <span
-              className="w-1/2 max-w-[28px] rounded-t-md bg-brand-600"
+              className="w-1/2 max-w-[28px] rounded-t-[5px] bg-brand-600"
               style={{ height: `${Math.max(2, (d.applications / maxApps) * 100)}%` }}
               title={`${d.label}: ${d.applications} applications`}
             />
             <span
-              className="w-1/2 max-w-[28px] rounded-t-md bg-lime"
+              className="w-1/2 max-w-[28px] rounded-t-[5px] bg-lime"
               style={{ height: `${Math.max(2, (d.jobs / maxJobs) * 60)}%` }}
               title={`${d.label}: ${d.jobs} new jobs`}
             />
           </div>
         ))}
       </div>
-      <div className="mt-3 flex gap-2 sm:gap-3">
+      <div className="mt-2 flex gap-1.5 sm:gap-3">
         {data.map((d) => (
-          <span key={d.label} className="flex-1 text-center text-sm text-ink-muted">
+          <span key={d.label} className="min-w-0 flex-1 text-center text-[10px] text-ink-muted sm:text-xs">
             {d.label}
           </span>
         ))}
@@ -138,7 +138,7 @@ function RangeSelect({ days, onChange }: { days: number; onChange: (d: number) =
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="flex h-11 items-center gap-6 rounded-xl border border-line bg-white px-4 text-ink shadow-card"
+        className="flex h-[38px] cursor-pointer items-center gap-4 rounded-xl border border-line bg-white px-3.5 text-sm text-ink"
       >
         {RANGES.find((r) => r.days === days)?.label}
         <ChevronDown className="h-4 w-4 text-ink-muted" aria-hidden />
@@ -185,7 +185,7 @@ function QuickAdd() {
         type="button"
         onClick={() => setOpen(!open)}
         aria-expanded={open}
-        className="flex h-11 items-center gap-2 rounded-xl bg-brand-600 px-5 font-bold text-white hover:bg-brand-700"
+        className="flex h-9 cursor-pointer items-center gap-2 rounded-[10px] bg-brand-600 px-3.5 text-sm font-semibold text-white hover:bg-brand-700"
       >
         <Plus className="h-4 w-4" aria-hidden /> Quick add
       </button>
@@ -210,6 +210,18 @@ export default function OverviewAdmin() {
   const [days, setDays] = useState(30);
   const [data, setData] = useState<Overview | null>(null);
   const [error, setError] = useState('');
+  const [adsExpiring, setAdsExpiring] = useState<number | null>(null);
+
+  // Not part of the overview API; staff without the ads permission get a 403 and no row.
+  useEffect(() => {
+    let live = true;
+    apiRequest('/admin/ads?tab=expiring')
+      .then((res) => live && setAdsExpiring(res.data.counts.expiring))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
 
   useEffect(() => {
     let live = true;
@@ -222,25 +234,29 @@ export default function OverviewAdmin() {
     };
   }, [days]);
 
+  const period = days === 30 ? 'vs last month' : 'vs last period';
   const today = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' });
   const actions = data
     ? [
         { label: 'Jobs pending review', n: data.pending.jobs, href: '/dashboard/jobs?tab=pending', icon: Briefcase, tone: 'bg-danger-soft text-danger' },
-        { label: 'Company verification', n: data.pending.companies, href: '/dashboard/companies?tab=pending', icon: Building2, tone: 'bg-amber-50 text-amber-700' },
-        { label: 'BTEB verifications', n: data.pending.bteb, href: '/dashboard/candidates?tab=queue', icon: ShieldCheck, tone: 'bg-amber-50 text-amber-700' },
-        { label: 'Reported posts', n: data.pending.reportedPosts, href: '/dashboard/feed', icon: Flag, tone: 'bg-danger-soft text-danger' },
+        { label: 'Company verification', n: data.pending.companies, href: '/dashboard/companies?tab=pending', icon: Building2, tone: 'bg-amber-100 text-amber-700' },
+        { label: 'BTEB verifications', n: data.pending.bteb, href: '/dashboard/candidates?tab=queue', icon: ShieldCheck, tone: 'bg-amber-100 text-amber-700' },
+        { label: 'Reported posts', n: data.pending.reportedPosts, href: '/dashboard/feed', icon: MessageCircle, tone: 'bg-danger-soft text-danger' },
+        ...(adsExpiring === null
+          ? []
+          : [{ label: 'Ads expiring (7 days)', n: adsExpiring, href: '/dashboard/ads?tab=expiring', icon: Star, tone: 'bg-sky-100 text-sky-700' }]),
       ]
     : [];
   const maxTech = Math.max(1, ...(data?.byTechnology.map((t) => t.jobs) ?? [1]));
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-6">
+    <div className="mx-auto max-w-[1400px] space-y-[22px]">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-ink-muted">Welcome back · {today}</p>
-          <h1 className="text-3xl font-extrabold tracking-tight text-forest md:text-4xl">Dashboard Overview</h1>
+          <p className="text-sm leading-5 text-ink-muted">Welcome back · {today}</p>
+          <h1 className="text-[28px] font-bold leading-[34px] tracking-[-0.03em] text-ink">Dashboard Overview</h1>
         </div>
-        <div className="flex gap-3">
+        <div className="flex items-center gap-2.5">
           <RangeSelect days={days} onChange={setDays} />
           <QuickAdd />
         </div>
@@ -255,30 +271,30 @@ export default function OverviewAdmin() {
       {!data ? (
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4" aria-busy>
           {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="h-44 animate-pulse rounded-2xl bg-white" />
+            <div key={i} className="h-[157px] animate-pulse rounded-2xl bg-white" />
           ))}
         </div>
       ) : (
         <>
-          <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-            <KpiCard icon={Briefcase} tone="bg-brand-50 text-brand-600" kpi={data.kpis.liveJobs} label="Live jobs" />
-            <KpiCard icon={Users} tone="bg-violet-50 text-violet-600" kpi={data.kpis.engineers} label="Registered engineers" />
-            <KpiCard icon={Building2} tone="bg-sky-50 text-sky-600" kpi={data.kpis.companies} label="Companies" />
-            <KpiCard icon={Banknote} tone="bg-amber-50 text-amber-600" kpi={data.kpis.revenue} label={`Revenue (${data.days} days)`} format={taka} />
+          <div className="grid gap-[18px] sm:grid-cols-2 xl:grid-cols-4">
+            <KpiCard icon={Briefcase} tone="bg-brand-600/10 text-brand-600" kpi={data.kpis.liveJobs} label="Live jobs" period={period} />
+            <KpiCard icon={Users} tone="bg-indigo-500/10 text-indigo-500" kpi={data.kpis.engineers} label="Registered engineers" period={period} />
+            <KpiCard icon={Building2} tone="bg-sky-500/10 text-sky-500" kpi={data.kpis.companies} label="Companies" period={period} />
+            <KpiCard icon={Banknote} tone="bg-amber-500/10 text-amber-500" kpi={data.kpis.revenue} label={`Revenue (${data.days} days)`} format={taka} period={period} />
           </div>
 
-          <div className="grid gap-6 xl:grid-cols-[1fr_400px]">
+          <div className="grid grid-cols-1 gap-[21px] xl:grid-cols-[minmax(0,1fr)_405px]">
             <section aria-labelledby="chart" className="rounded-2xl border border-line bg-white p-6 shadow-card">
-              <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-                <h2 id="chart" className="text-xl font-bold text-forest">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+                <h2 id="chart" className="text-[17px] font-bold leading-6 text-ink">
                   Applications & new jobs
                 </h2>
-                <p className="flex gap-4 text-sm text-ink">
+                <p className="flex gap-3.5 text-[13px] text-ink">
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-3 w-3 rounded-sm bg-brand-600" aria-hidden /> Applications
+                    <span className="h-2.5 w-2.5 rounded-[3px] bg-brand-600" aria-hidden /> Applications
                   </span>
                   <span className="inline-flex items-center gap-1.5">
-                    <span className="h-3 w-3 rounded-sm bg-lime" aria-hidden /> Jobs
+                    <span className="h-2.5 w-2.5 rounded-[3px] bg-lime" aria-hidden /> Jobs
                   </span>
                 </p>
               </div>
@@ -286,17 +302,16 @@ export default function OverviewAdmin() {
             </section>
 
             <section aria-labelledby="actions" className="rounded-2xl border border-line bg-white p-6 shadow-card">
-              <h2 id="actions" className="mb-4 text-xl font-bold text-forest">
+              <h2 id="actions" className="mb-3 text-[17px] font-bold leading-6 text-ink">
                 Needs your action
               </h2>
-              <ul className="space-y-3">
+              <ul className="space-y-2.5">
                 {actions.map((a) => (
                   <li key={a.label}>
-                    <Link href={a.href} className="flex items-center gap-3 rounded-xl bg-page px-4 py-4 text-ink transition hover:bg-brand-50">
-                      <a.icon className="h-5 w-5 text-ink-muted" aria-hidden />
-                      <span className="flex-1 font-medium">{a.label}</span>
-                      <span className={cn('rounded-lg px-2.5 py-0.5 text-sm font-bold', a.n ? a.tone : 'bg-white text-ink-subtle')}>{a.n}</span>
-                      <ChevronRight className="h-4 w-4 text-ink-subtle" aria-hidden />
+                    <Link href={a.href} className="flex h-[52px] items-center gap-2 rounded-[14px] bg-page px-3.5 text-[15px] text-ink transition hover:bg-brand-50">
+                      <a.icon className="h-4 w-4 text-ink" aria-hidden />
+                      <span className="flex-1">{a.label}</span>
+                      <span className={cn('rounded-lg px-[9px] py-1 text-xs font-bold', a.n ? a.tone : 'bg-white text-ink-subtle')}>{a.n}</span>
                     </Link>
                   </li>
                 ))}
@@ -304,31 +319,31 @@ export default function OverviewAdmin() {
             </section>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-3">
+          <div className="grid gap-[21px] lg:grid-cols-3">
             <section aria-labelledby="tech" className="rounded-2xl border border-line bg-white p-6 shadow-card">
-              <h2 id="tech" className="mb-4 text-xl font-bold text-forest">
+              <h2 id="tech" className="mb-2.5 text-[17px] font-bold leading-6 text-ink">
                 Jobs by technology
               </h2>
               {data.byTechnology.length ? (
-                <ul className="space-y-4">
+                <ul className="space-y-3">
                   {data.byTechnology.map((t) => (
                     <li key={t.key}>
-                      <p className="flex justify-between text-ink">
-                        {t.label} <span className="font-bold">{t.jobs}</span>
+                      <p className="flex justify-between text-[13px] leading-5 text-ink-soft">
+                        {t.label} <span className="font-semibold text-ink">{t.jobs}</span>
                       </p>
-                      <span className="mt-1.5 block h-2 rounded-full bg-page">
-                        <span className="block h-2 rounded-full bg-brand-600" style={{ width: `${(t.jobs / maxTech) * 100}%` }} />
+                      <span className="mt-1 block h-1.5 rounded-full bg-[#E9F1ED]">
+                        <span className="block h-1.5 rounded-full bg-brand-600" style={{ width: `${(t.jobs / maxTech) * 100}%` }} />
                       </span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="text-ink-muted">Kono live job nei.</p>
+                <p className="text-ink-muted">এখন কোনো live job নেই।</p>
               )}
             </section>
 
             <section aria-labelledby="activity" className="rounded-2xl border border-line bg-white p-6 shadow-card">
-              <h2 id="activity" className="mb-2 text-xl font-bold text-forest">
+              <h2 id="activity" className="mb-1 text-[17px] font-bold leading-6 text-ink">
                 Recent activity
               </h2>
               {data.activity.length ? (
@@ -337,10 +352,10 @@ export default function OverviewAdmin() {
                     const meta = ACTIVITY_ICON[a.kind];
                     return (
                       <li key={i}>
-                        <Link href={a.href} className="flex gap-3 py-3.5 hover:text-brand-700">
-                          <meta.icon className={cn('mt-0.5 h-5 w-5 shrink-0', meta.tone)} aria-hidden />
+                        <Link href={a.href} className="flex gap-3 py-3 text-[13px] leading-[18px] hover:text-brand-700">
+                          <meta.icon className={cn('mt-px h-4 w-4 shrink-0', meta.tone)} aria-hidden />
                           <span className="flex-1 text-ink">{a.text}</span>
-                          <time dateTime={a.at} className="shrink-0 text-sm text-ink-muted">
+                          <time dateTime={a.at} className="shrink-0 text-ink-muted">
                             {ago(a.at)}
                           </time>
                         </Link>
@@ -349,25 +364,26 @@ export default function OverviewAdmin() {
                   })}
                 </ul>
               ) : (
-                <p className="text-ink-muted">Shob shanto.</p>
+                <p className="text-ink-muted">নতুন কিছু নেই।</p>
               )}
             </section>
 
             <section aria-labelledby="divisions" className="rounded-2xl border border-line bg-white p-6 shadow-card">
-              <h2 id="divisions" className="mb-2 text-xl font-bold text-forest">
+              <h2 id="divisions" className="mb-0.5 text-[17px] font-bold leading-6 text-ink">
                 Top divisions
               </h2>
               <ul className="divide-y divide-line">
                 {data.topDivisions.map((d) => (
-                  <li key={d.key} className="flex items-center gap-3 py-3.5">
+                  <li key={d.key} className="flex h-[41px] items-center gap-3 text-[13px]">
                     <span className="flex-1 text-ink">{d.label}</span>
-                    <span className="font-bold text-ink">{compactNumber(d.jobs)} jobs</span>
-                    <span className="w-12 text-right text-ink-muted">{d.share}%</span>
+                    <span className="font-semibold text-ink">{compactNumber(d.jobs)} jobs</span>
+                    <span className="w-10 text-right text-ink-muted">{d.share}%</span>
                   </li>
                 ))}
               </ul>
             </section>
           </div>
+          <SearchMissesCard />
         </>
       )}
     </div>

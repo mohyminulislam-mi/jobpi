@@ -1,14 +1,24 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2, Save, Send } from "lucide-react";
+import { Eye, Landmark, Loader2, Star } from "lucide-react";
+import AdvancedSeoPanel from "./AdvancedSeoPanel";
+import ArticleDetailsPanel from "./ArticleDetailsPanel";
+import ArticlePreviewModal from "./ArticlePreviewModal";
 import ArticleSeoPanel from "./ArticleSeoPanel";
+import BlogTabs from "./BlogTabs";
 import CoverImageField from "./CoverImageField";
-import { cardClass, inputClass, labelClass } from "./formStyles";
+import FaqPanel from "./FaqPanel";
+import PublishPanel from "./PublishPanel";
+import TagsField from "./TagsField";
+import { cardClass, cardTitleClass, inputClass, labelClass, selectClass } from "./formStyles";
+import { AdminHeader } from "@/components/dashboard/adminUi";
+import { Button } from "@/components/ui/Button";
+import { Checkbox } from "@/components/ui/Choice";
 import { createBlog, updateBlog } from "@/lib/api/blogs";
+import { fromDhakaInput, isArticleLive, toDhakaInput } from "@/lib/articleStatus";
 import { slugify } from "@/lib/slugify";
 import { apiRequest } from "@/lib/api";
 import { BLOG_CATEGORIES } from "@/components/blog/shared";
@@ -18,7 +28,7 @@ import { useToast } from "@/lib/toastContext";
 const BlogEditor = dynamic(() => import("./BlogEditor"), {
   ssr: false,
   loading: () => (
-    <div className="flex min-h-115 items-center justify-center rounded-xl border border-slate-200 text-sm text-slate-400">
+    <div className="flex min-h-[380px] items-center justify-center text-sm text-ink-muted">
       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
       Loading editor...
     </div>
@@ -30,6 +40,12 @@ const CATEGORIES = BLOG_CATEGORIES.map((c) => ({ value: c.key, label: c.label })
 
 const hasText = (html = "") =>
   Boolean(html.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, "").trim());
+
+const splitList = (text) =>
+  text
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
 
 function toFormState(blog) {
   return {
@@ -46,6 +62,24 @@ function toFormState(blog) {
     authorName: blog?.authorName || "Polytechnic Info Desk",
     featured: Boolean(blog?.featured),
     circularId: blog?.circularId || "",
+    coverAlt: blog?.coverAlt || "",
+    sources: Array.isArray(blog?.sources) ? blog.sources : [],
+    factCheckedAt: blog?.factCheckedAt ? blog.factCheckedAt.slice(0, 10) : "",
+    reviewedBy: blog?.reviewedBy || "",
+    reviewerRole: blog?.reviewerRole || "",
+    technologies: Array.isArray(blog?.technologies) ? blog.technologies : [],
+    // With titles for the picker (EditBlogClient); only the ids are sent
+    relatedPosts: blog?.relatedPostsInfo || [],
+    ctaType: blog?.ctaType || "none",
+    secondaryKeywords: Array.isArray(blog?.secondaryKeywords) ? blog.secondaryKeywords.join(", ") : "",
+    canonicalUrl: blog?.canonicalUrl || "",
+    noindex: Boolean(blog?.noindex),
+    ogTitle: blog?.ogTitle || "",
+    ogDescription: blog?.ogDescription || "",
+    ogImage: blog?.ogImage || "",
+    // <input type="datetime-local"> value, Dhaka time
+    scheduleAt: isArticleLive(blog) ? "" : toDhakaInput(blog?.publishedAt),
+    majorUpdate: false,
   };
 }
 
@@ -61,13 +95,27 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
   // Slug follows the title until the user edits the slug by hand
   const [slugTouched, setSlugTouched] = useState(isEdit);
   const [cover, setCover] = useState({ file: null, preview: "", removed: false });
-  // "published" | "draft" while saving, otherwise null
+  // "published" | "scheduled" | "draft" while saving, otherwise null
   const [saving, setSaving] = useState(null);
   const [dirty, setDirty] = useState(false);
+  const [previewing, setPreviewing] = useState(false);
+  // What the main button does; starts at where the saved article is
+  const [status, setStatus] = useState(() =>
+    isArticleLive(initialData) ? "published" : initialData?.status === "scheduled" ? "scheduled" : "draft",
+  );
 
   const savedCoverUrl = cover.removed ? "" : savedBlog?.coverImage?.url || "";
   const coverUrl = cover.preview || savedCoverUrl;
-  const wasPublished = savedBlog?.status === "published";
+  // Where the saved article is now; a scheduled one is live once its time passed
+  const phase = !savedBlog
+    ? "new"
+    : isArticleLive(savedBlog)
+      ? "live"
+      : savedBlog.status === "scheduled"
+        ? "scheduled"
+        : "draft";
+  // An unchanged slug is kept as it is: old articles may have a Bangla one
+  const cleanSlug = form.slug === savedBlog?.slug ? form.slug : slugify(form.slug);
 
   const categories =
     form.category && !CATEGORIES.some((c) => c.value === form.category)
@@ -107,32 +155,34 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
   };
 
   const generateSlug = () => {
+    const slug = slugify(form.title);
+    if (!slug) {
+      toast.error("Title-এ English অক্ষর নেই, slug হাতে লিখতে হবে।", "Slug");
+      return;
+    }
     setSlugTouched(false);
-    updateField("slug", slugify(form.title));
+    updateField("slug", slug);
   };
 
-  const validate = () => {
+  const validate = (status) => {
     if (!form.title.trim()) return "Please enter a blog title.";
-    if (!slugify(form.slug)) return "Please enter a valid slug.";
+    if (!cleanSlug) return "Please enter a slug in English letters, numbers and hyphens.";
     if (!hasText(form.content)) return "Please write your blog content.";
+    if (status === "scheduled" && !fromDhakaInput(form.scheduleAt)) return "Please pick the schedule date and time.";
     return "";
   };
 
   const buildFormData = (status) => {
-    const tags = form.tags
-      .split(",")
-      .map((tag) => tag.trim())
-      .filter(Boolean);
     const faqs = form.faqs.filter(
       (faq) => faq.question?.trim() && faq.answer?.trim(),
     );
 
     const data = new FormData();
     data.append("title", form.title.trim());
-    data.append("slug", slugify(form.slug));
+    data.append("slug", cleanSlug);
     data.append("content", form.content);
     data.append("category", form.category);
-    data.append("tags", JSON.stringify(tags));
+    data.append("tags", JSON.stringify(splitList(form.tags)));
     data.append("excerpt", form.excerpt.trim());
     data.append("seoTitle", form.seoTitle.trim());
     data.append("seoDescription", form.seoDescription.trim());
@@ -141,7 +191,23 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
     data.append("authorName", form.authorName.trim());
     data.append("featured", String(form.featured));
     data.append("circularId", form.circularId);
+    data.append("coverAlt", form.coverAlt.trim());
+    data.append("sources", JSON.stringify(form.sources.filter((s) => s.title.trim() || s.url.trim())));
+    data.append("factCheckedAt", form.factCheckedAt);
+    data.append("reviewedBy", form.reviewedBy.trim());
+    data.append("reviewerRole", form.reviewerRole.trim());
+    data.append("technologies", JSON.stringify(form.technologies));
+    data.append("relatedPosts", JSON.stringify(form.relatedPosts.map((p) => p._id)));
+    data.append("ctaType", form.ctaType);
+    data.append("secondaryKeywords", JSON.stringify(splitList(form.secondaryKeywords)));
+    data.append("canonicalUrl", form.canonicalUrl.trim());
+    data.append("noindex", String(form.noindex));
+    data.append("ogTitle", form.ogTitle.trim());
+    data.append("ogDescription", form.ogDescription.trim());
+    data.append("ogImage", form.ogImage.trim());
     data.append("status", status);
+    if (status === "scheduled") data.append("publishedAt", fromDhakaInput(form.scheduleAt));
+    if (form.majorUpdate) data.append("majorUpdate", "true");
 
     if (cover.file) {
       data.append("coverImage", cover.file);
@@ -154,7 +220,7 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
 
   // stay=true (Ctrl+S): keep editing instead of going back to the list
   const submit = async (status, { stay = false } = {}) => {
-    const error = validate();
+    const error = validate(status);
     if (error) {
       toast.error(error, "Missing information");
       return;
@@ -170,7 +236,7 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
 
       toast.success(
         result.message ||
-          (status === "draft" ? "Draft saved." : "Blog published."),
+          (status === "draft" ? "Draft saved." : status === "scheduled" ? "Blog scheduled." : "Blog published."),
       );
       setDirty(false);
 
@@ -181,6 +247,7 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
         router.replace(`/dashboard/blogs/edit/${result.blog._id}`);
       } else {
         setSavedBlog(result.blog);
+        setForm((prev) => ({ ...prev, majorUpdate: false }));
         setCover({ file: null, preview: "", removed: false });
         setSaving(null);
       }
@@ -190,10 +257,33 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
     }
   };
 
+  // A scheduled article stays scheduled, so pressing Enter in a field never publishes it early.
+  // "Draft" on a live article takes it off the site; on any other article the button still publishes.
+  const mainAction = status === "scheduled" ? "scheduled" : status === "draft" && phase === "live" ? "draft" : "published";
+  const mainLabel =
+    mainAction === "scheduled"
+      ? phase === "scheduled"
+        ? "Save schedule"
+        : "Schedule"
+      : mainAction === "draft"
+        ? "Unpublish"
+        : phase === "live"
+          ? "Update"
+          : "Publish";
+
   const handleSubmit = (event) => {
     event.preventDefault();
-    submit("published");
+    submit(mainAction);
   };
+
+  // The title grows with its text (long Bangla titles wrap)
+  const titleRef = useRef(null);
+  useLayoutEffect(() => {
+    const el = titleRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    el.style.height = `${el.scrollHeight}px`;
+  }, [form.title]);
 
   // Ctrl+S / Cmd+S: save without changing the status (new blogs → draft)
   // useEffectEvent is React 19-only; a ref that always holds the latest handler does the same on React 18.
@@ -203,7 +293,8 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
       return;
     }
     event.preventDefault();
-    if (!saving) submit(wasPublished ? "published" : "draft", { stay: true });
+    if (saving) return;
+    submit(phase === "live" ? "published" : phase === "scheduled" ? "scheduled" : "draft", { stay: true });
   };
 
   useEffect(() => {
@@ -232,67 +323,112 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
     }
   };
 
-  const primaryLabel = isEdit && wasPublished ? "Update" : "Publish";
-
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px]"
-    >
-      {/* ===== Main column ===== */}
-      <div className="min-w-0 space-y-6">
-        <section className={`${cardClass} space-y-5`}>
-          <div>
-            <label htmlFor="title" className={labelClass}>
-              Title <span className="text-rose-500">*</span>
-            </label>
-            <input
-              id="title"
-              type="text"
-              maxLength={200}
-              value={form.title}
-              onChange={(e) => handleTitleChange(e.target.value)}
-              placeholder="Enter your blog title"
-              className={inputClass}
-            />
-          </div>
+    <form onSubmit={handleSubmit} className="mx-auto max-w-[1400px] space-y-[18px]">
+      <AdminHeader
+        crumb="Content › Blog & Pages"
+        title={isEdit ? "Edit Post" : "New Post"}
+        actions={
+          <>
+            <Button size="sm" variant="outline" icon={Eye} onClick={() => setPreviewing(true)}>
+              Preview
+            </Button>
+            {phase !== "live" && (
+              <Button size="sm" variant="outline" onClick={() => submit("draft")} disabled={Boolean(saving)}>
+                {saving === "draft" ? "Saving…" : "Save draft"}
+              </Button>
+            )}
+            <Button size="sm" type="submit" disabled={Boolean(saving)}>
+              {saving && saving === mainAction ? "Saving…" : mainLabel}
+            </Button>
+          </>
+        }
+      />
+      <BlogTabs value="posts" onNavigate={confirmLeave} />
 
-          <div>
-            <div className="flex items-center justify-between">
-              <label htmlFor="slug" className={labelClass}>
-                Slug <span className="text-rose-500">*</span>
-              </label>
-              <button
-                type="button"
-                onClick={generateSlug}
-                className="mb-1.5 cursor-pointer text-xs font-medium text-brand-600 hover:text-brand-700"
-              >
-                Generate from title
-              </button>
+      <div className="grid grid-cols-1 items-start gap-[22px] lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[minmax(0,1fr)_339px]">
+        {/* ===== Main column ===== */}
+        <div className="min-w-0 space-y-[22px]">
+          <section className="rounded-2xl border border-line bg-white shadow-card">
+            <div className="px-5 pb-2 pt-[26px] sm:px-[26px]">
+              <textarea
+                ref={titleRef}
+                id="title"
+                rows={1}
+                maxLength={200}
+                value={form.title}
+                onChange={(e) => handleTitleChange(e.target.value.replace(/\s*\n\s*/g, " "))}
+                onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+                placeholder="Post title"
+                aria-label="Title"
+                aria-required
+                className="block w-full resize-none overflow-hidden bg-transparent text-2xl font-extrabold leading-[1.35] tracking-[-0.03em] text-ink outline-none placeholder:text-ink-subtle sm:text-[30px]"
+              />
+              <div className="mt-1 flex items-center gap-2 text-[13px] text-ink-muted">
+                <label htmlFor="slug" className="shrink-0">
+                  jobpi.com.bd/blog/
+                </label>
+                <input
+                  id="slug"
+                  type="text"
+                  maxLength={200}
+                  value={form.slug}
+                  onChange={(e) => handleSlugChange(e.target.value)}
+                  onBlur={() => {
+                    if (cleanSlug !== form.slug) updateField("slug", cleanSlug);
+                  }}
+                  placeholder="your-post-url"
+                  title="English letters, numbers and hyphens only"
+                  className="-ml-2 h-7 min-w-0 flex-1 rounded-md bg-transparent outline-none placeholder:text-ink-subtle focus:bg-page focus:px-2"
+                />
+                <button type="button" onClick={generateSlug} className="shrink-0 cursor-pointer text-xs font-semibold text-brand-700 hover:underline">
+                  Generate from title
+                </button>
+              </div>
+              {phase === "live" && cleanSlug !== savedBlog.slug && (
+                <p className="mt-1 text-xs text-amber-700">পুরোনো URL থেকে নতুন URL-এ permanent redirect হবে।</p>
+              )}
             </div>
-            <input
-              id="slug"
-              type="text"
-              maxLength={200}
-              value={form.slug}
-              onChange={(e) => handleSlugChange(e.target.value)}
-              onBlur={() => {
-                const clean = slugify(form.slug);
-                if (clean !== form.slug) updateField("slug", clean);
-              }}
-              placeholder="your-blog-slug"
-              className={inputClass}
-            />
-          </div>
 
-          <div>
+            <BlogEditor
+              initialData={initialData?.content || ""}
+              onChange={(value) => updateField("content", value)}
+            />
+
+            <div className="space-y-3.5 px-5 pb-[30px] sm:px-[26px]">
+              <p className="flex min-h-[52px] items-center gap-3 rounded-[14px] border border-dashed border-line px-4 py-2 text-sm text-ink-muted">
+                <Star className="h-[18px] w-[18px] shrink-0 text-ink" aria-hidden />
+                <span>
+                  Ad block — <b className="mx-1 font-semibold text-amber-700">B-03 In-article</b> মাঝের H2 heading-এর আগে নিজে থেকেই বসে (কমপক্ষে ২টা H2 লাগবে)
+                </span>
+              </p>
+              <div className="flex min-h-[52px] flex-wrap items-center gap-x-3 rounded-[14px] border border-dashed border-line px-4 py-1.5 text-sm text-ink-muted">
+                <Landmark className="h-[18px] w-[18px] shrink-0 text-ink" aria-hidden />
+                <label htmlFor="circularId">Embed: Govt circular card —</label>
+                <select
+                  id="circularId"
+                  value={form.circularId}
+                  onChange={(e) => updateField("circularId", e.target.value)}
+                  title="Article-এর নিচে “View Circular” card"
+                  className="select-arrow h-9 min-w-0 flex-1 basis-40 cursor-pointer rounded-lg bg-white font-semibold text-ink outline-none focus:bg-page"
+                >
+                  <option value="">None</option>
+                  {circulars.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.title}{c.orgShort ? ` — ${c.orgShort}` : ""}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <section className={cardClass}>
             <div className="flex items-center justify-between">
-              <label htmlFor="excerpt" className={labelClass}>
-                Excerpt
-              </label>
-              <span className="text-xs text-slate-400">
-                {form.excerpt.length}/300
-              </span>
+              <h2 className={cardTitleClass}>
+                <label htmlFor="excerpt">Excerpt</label>
+              </h2>
+              <span className="text-xs text-ink-muted">{form.excerpt.length}/300</span>
             </div>
             <textarea
               id="excerpt"
@@ -300,131 +436,79 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
               maxLength={300}
               value={form.excerpt}
               onChange={(e) => updateField("excerpt", e.target.value)}
-              placeholder="Short summary for blog cards and social previews"
-              className={`${inputClass} resize-none`}
+              placeholder="Blog card আর social preview-এর জন্য ছোট summary"
+              className={`${inputClass} mt-2.5 resize-none`}
             />
-          </div>
-        </section>
+          </section>
 
-        <section className={cardClass}>
-          <h2 className="mb-4 text-base font-semibold text-slate-900">
-            Content <span className="text-rose-500">*</span>
-          </h2>
-          <BlogEditor
-            initialData={initialData?.content || ""}
-            onChange={(value) => updateField("content", value)}
-          />
-        </section>
+          <FaqPanel values={form} onChange={updateField} />
 
-        <ArticleSeoPanel
-          values={form}
-          onChange={updateField}
-          hasCoverImage={Boolean(coverUrl)}
-        />
-      </div>
+          <ArticleDetailsPanel values={form} onChange={updateField} blogId={blogId} />
 
-      {/* ===== Sidebar ===== */}
-      <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">
-        <section className={cardClass}>
-          <h2 className="text-base font-semibold text-slate-900">Publish</h2>
-          {isEdit && (
-            <p className="mt-1 text-sm text-slate-500">
-              Current status:{" "}
-              <span
-                className={
-                  wasPublished
-                    ? "font-medium text-emerald-600"
-                    : "font-medium text-amber-600"
-                }
-              >
-                {wasPublished ? "Published" : "Draft"}
-              </span>
-            </p>
-          )}
-
-          <div className="mt-4 flex flex-col gap-2.5">
-            <button
-              type="submit"
-              disabled={Boolean(saving)}
-              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-200 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {saving === "published" ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Send className="h-4 w-4" />
-              )}
-              {saving === "published" ? "Saving..." : primaryLabel}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => submit("draft")}
-              disabled={Boolean(saving)}
-              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {saving === "draft" ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Save className="h-4 w-4" />
-              )}
-              {saving === "draft"
-                ? "Saving..."
-                : isEdit && wasPublished
-                  ? "Unpublish (save as draft)"
-                  : "Save as draft"}
-            </button>
-
-            <Link
-              href="/dashboard/blogs"
-              onClick={confirmLeave}
-              className="rounded-xl px-4 py-2 text-center text-sm font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-700"
-            >
-              Cancel
-            </Link>
-          </div>
-
-          <p className="mt-3 text-center text-xs text-slate-400">
-            {dirty ? (
-              <span className="text-amber-600">Unsaved changes · </span>
-            ) : null}
-            Press{" "}
-            <kbd className="rounded border border-slate-200 bg-slate-50 px-1 font-mono">
-              Ctrl
-            </kbd>{" "}
-            +{" "}
-            <kbd className="rounded border border-slate-200 bg-slate-50 px-1 font-mono">
-              S
-            </kbd>{" "}
-            to quick save
-          </p>
-        </section>
-
-        <section className={cardClass}>
-          <h2 className="mb-4 text-base font-semibold text-slate-900">
-            Cover Image
-          </h2>
-          <CoverImageField
-            imageUrl={coverUrl}
-            onSelect={({ file, preview }) =>
-              updateCover({ ...cover, file, preview })
-            }
-            onRemove={() =>
-              updateCover({ file: null, preview: "", removed: true })
-            }
+          <AdvancedSeoPanel
+            values={form}
+            onChange={updateField}
             onError={(message) => toast.error(message, "Invalid image")}
           />
-        </section>
+        </div>
 
-        <section className={`${cardClass} space-y-5`}>
-          <div>
-            <label htmlFor="category" className={labelClass}>
-              Category
-            </label>
+        {/* ===== Sidebar ===== */}
+        <aside className="space-y-5">
+          <PublishPanel
+            phase={phase}
+            publishedAt={savedBlog?.publishedAt}
+            dirty={dirty}
+            status={status}
+            onStatusChange={(value) => {
+              setStatus(value);
+              setDirty(true);
+            }}
+            scheduleAt={form.scheduleAt}
+            onScheduleAtChange={(value) => {
+              updateField("scheduleAt", value);
+              if (value) setStatus("scheduled");
+            }}
+            authorName={form.authorName}
+            onAuthorChange={(value) => updateField("authorName", value)}
+            majorUpdate={form.majorUpdate}
+            onMajorUpdateChange={(value) => updateField("majorUpdate", value)}
+          />
+
+          <section className={cardClass}>
+            <h2 className={`${cardTitleClass} mb-2.5`}>Featured image</h2>
+            <CoverImageField
+              imageUrl={coverUrl}
+              onSelect={({ file, preview }) => updateCover({ ...cover, file, preview })}
+              onRemove={() => updateCover({ file: null, preview: "", removed: true })}
+              onError={(message) => toast.error(message, "Invalid image")}
+            />
+            <div className="mt-3.5">
+              <div className="flex items-start justify-between">
+                <label htmlFor="coverAlt" className={labelClass}>
+                  Alt text
+                </label>
+                <span className="text-xs text-ink-muted">{form.coverAlt.length}/125</span>
+              </div>
+              <input
+                id="coverAlt"
+                type="text"
+                maxLength={125}
+                value={form.coverAlt}
+                onChange={(e) => updateField("coverAlt", e.target.value)}
+                placeholder={form.title || "What the image shows"}
+                className={inputClass}
+              />
+            </div>
+          </section>
+
+          <section className={cardClass}>
+            <h2 className={`${cardTitleClass} mb-2.5`}>Category &amp; tags</h2>
             <select
               id="category"
               value={form.category}
               onChange={(e) => updateField("category", e.target.value)}
-              className={`${inputClass} cursor-pointer`}
+              aria-label="Category"
+              className={`${selectClass} mb-2.5`}
             >
               <option value="">Select category</option>
               {categories.map((category) => (
@@ -433,70 +517,26 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
                 </option>
               ))}
             </select>
-          </div>
-
-          <div>
-            <label htmlFor="tags" className={labelClass}>
-              Tags
-            </label>
-            <input
-              id="tags"
-              type="text"
-              value={form.tags}
-              onChange={(e) => updateField("tags", e.target.value)}
-              placeholder="Career, Engineering"
-              className={inputClass}
-            />
-            <p className="mt-1.5 text-xs text-slate-400">
-              Separate tags with commas.
-            </p>
-          </div>
-
-          <div>
-            <label htmlFor="authorName" className={labelClass}>
-              Author
-            </label>
-            <input
-              id="authorName"
-              type="text"
-              maxLength={80}
-              value={form.authorName}
-              onChange={(e) => updateField("authorName", e.target.value)}
-              className={inputClass}
-            />
-          </div>
-
-          <div>
-            <label htmlFor="circularId" className={labelClass}>
-              Govt circular card
-            </label>
-            <select
-              id="circularId"
-              value={form.circularId}
-              onChange={(e) => updateField("circularId", e.target.value)}
-              className={`${inputClass} cursor-pointer`}
-            >
-              <option value="">None</option>
-              {circulars.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.title}{c.orgShort ? ` — ${c.orgShort}` : ""}
-                </option>
-              ))}
-            </select>
-            <p className="mt-1.5 text-xs text-slate-400">Article-er niche &ldquo;View Circular&rdquo; card.</p>
-          </div>
-
-          <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700">
-            <input
-              type="checkbox"
+            <TagsField value={splitList(form.tags)} onChange={(tags) => updateField("tags", tags.join(", "))} />
+            <Checkbox
               checked={form.featured}
               onChange={(e) => updateField("featured", e.target.checked)}
-              className="h-4 w-4 accent-brand-600"
+              className="mt-2.5 !text-sm"
+              label="Featured (Blog page-এর বড় card)"
             />
-            Featured (Blog page-er boro card)
-          </label>
-        </section>
-      </aside>
+          </section>
+
+          <ArticleSeoPanel values={form} onChange={updateField} hasCoverImage={Boolean(coverUrl)} />
+        </aside>
+      </div>
+
+      <ArticlePreviewModal
+        open={previewing}
+        onClose={() => setPreviewing(false)}
+        values={form}
+        coverUrl={coverUrl}
+        liveSlug={phase === "live" ? savedBlog.slug : ""}
+      />
     </form>
   );
 }

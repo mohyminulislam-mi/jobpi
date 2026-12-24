@@ -31,6 +31,11 @@ body {
   html {
     scroll-behavior: smooth;
   }
+
+  /* Browsers give fieldset min-width: min-content, which overflows small screens */
+  fieldset {
+    min-width: 0;
+  }
 }
 
 /* Marquee animations for Featured Companies */
@@ -57,6 +62,54 @@ body {
   animation-play-state: paused;
 }
 
+/* Native <select> with the site's own arrow: filters and dashboard tables. */
+.select-arrow {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235B7268' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-position: right 0.7rem center;
+  background-repeat: no-repeat;
+  padding-right: 2.1rem;
+}
+
+/* Blog editor (design 35): the toolbar is a grey strip across the card, the text has no box of its own. */
+.blog-editor .ck-sticky-panel__content {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+.blog-editor .ck.ck-toolbar {
+  background: #f3f7f5;
+  border: 0 !important;
+  border-bottom: 1px solid #e3eee8 !important;
+  border-radius: 0 !important;
+  padding: 5px 14px;
+}
+.blog-editor .ck.ck-editor__main > .ck-editor__editable {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-family: inherit;
+  min-height: 300px;
+  padding: 14px 26px;
+}
+@media (max-width: 639px) {
+  .blog-editor .ck.ck-toolbar {
+    padding: 5px 8px;
+  }
+  .blog-editor .ck.ck-editor__main > .ck-editor__editable {
+    padding: 14px 20px;
+  }
+}
+
+/* Date input with our calendar icon on the left: the icon opens the browser's picker. */
+.date-with-icon::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2.5rem;
+  height: 100%;
+  cursor: pointer;
+  opacity: 0;
+}
+
 /* Custom scrollbar for chat interfaces */
 .scrollbar-hide::-webkit-scrollbar {
   display: none;
@@ -67,14 +120,14 @@ body {
 }
 
 /* Blog article body (design 10). The HTML comes from the dashboard editor, sanitised on the server. */
-.blog-content { @apply text-lg leading-relaxed text-ink-muted; }
+.blog-content { @apply text-[17px] leading-[1.85] text-ink-soft; }
 .blog-content > * + * { @apply mt-5; }
-.blog-content h2 { @apply mt-12 scroll-mt-24 text-2xl font-extrabold text-forest md:text-3xl; }
+.blog-content h2 { @apply mt-10 scroll-mt-24 text-2xl font-bold leading-snug tracking-[-0.02em] text-forest md:text-[26px]; }
 .blog-content h3 { @apply mt-8 text-xl font-bold text-forest; }
 .blog-content h4 { @apply mt-6 font-bold text-forest; }
 .blog-content strong, .blog-content b { @apply font-bold text-ink; }
 .blog-content a { @apply font-semibold text-brand-700 underline underline-offset-2; }
-.blog-content code { @apply rounded bg-page px-1.5 py-0.5 text-[0.9em] text-forest; }
+.blog-content code { @apply rounded bg-chip px-1.5 py-0.5 text-[0.9em] text-forest; }
 .blog-content ul { @apply list-disc space-y-2 pl-6; }
 .blog-content ol { @apply list-decimal space-y-2 pl-6; }
 .blog-content ul.todo-list { @apply list-none space-y-3 pl-0; }
@@ -83,9 +136,9 @@ body {
   content: '✓';
   @apply absolute left-0 top-1 flex h-6 w-6 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-700;
 }
-.blog-content blockquote { @apply rounded-r-2xl border-l-4 border-brand-600 bg-brand-50 px-6 py-4 font-medium text-forest; }
+.blog-content blockquote { @apply rounded-r-xl border-l-4 border-brand-600 bg-brand-100 px-6 py-4 font-semibold text-forest; }
 .blog-content figure.table, .blog-content table { @apply w-full overflow-x-auto; }
-.blog-content table { @apply border-collapse text-base; }
+.blog-content table { @apply border-collapse bg-white text-[15px]; }
 .blog-content th { @apply border border-line bg-page px-4 py-3 text-left font-bold text-forest; }
 .blog-content td { @apply border border-line px-4 py-3 text-ink; }
 .blog-content img { @apply h-auto max-w-full rounded-2xl; }

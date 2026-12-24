@@ -31,11 +31,8 @@ function upstream(request: NextRequest, id: string, event: 'view' | 'click', slo
   });
 }
 
-export async function POST(
-  request: NextRequest,
-  props: { params: Promise<{ id: string; event: string }> }
-) {
-  const params = await props.params;
+export async function POST(request: NextRequest, ctx: { params: Promise<{ id: string; event: string }> }) {
+  const params = await ctx.params;
   if (params.event !== 'view' || !ID_RE.test(params.id) || !API_BASE) return new NextResponse(null, { status: 404 });
   // Only this site's pages report views
   if (!sameSite(request)) return new NextResponse(null, { status: 403 });
@@ -50,11 +47,8 @@ export async function POST(
   }
 }
 
-export async function GET(
-  request: NextRequest,
-  props: { params: Promise<{ id: string; event: string }> }
-) {
-  const params = await props.params;
+export async function GET(request: NextRequest, ctx: { params: Promise<{ id: string; event: string }> }) {
+  const params = await ctx.params;
   const home = new URL('/', request.url);
   if (params.event !== 'click' || !ID_RE.test(params.id) || !API_BASE) return NextResponse.redirect(home, 302);
   const slot = (request.nextUrl.searchParams.get('slot') ?? '').toUpperCase();

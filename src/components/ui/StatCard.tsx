@@ -24,14 +24,17 @@ interface StatCardProps {
   changeSuffix?: string;
   /** For metrics where going up is bad (reports, unpaid). */
   invertChange?: boolean;
+  /** Without an icon: larger text (Employer Dashboard). */
+  size?: 'md' | 'lg';
   className?: string;
 }
 
-export function StatCard({ label, value, highlight, accent, icon: Icon, iconTone = 'brand', change, changeSuffix = '%', invertChange, className }: StatCardProps) {
+export function StatCard({ label, value, highlight, accent, icon: Icon, iconTone = 'brand', change, changeSuffix = '%', invertChange, size = 'md', className }: StatCardProps) {
   const up = (change ?? 0) >= 0;
   const good = invertChange ? !up : up;
+  const lg = size === 'lg';
   return (
-    <div className={cn('rounded-2xl p-6', highlight ? 'bg-lime text-forest' : 'border border-line bg-white shadow-card', className)}>
+    <div className={cn('rounded-2xl', Icon ? 'p-6' : lg ? 'px-5 py-[21px]' : 'px-5 py-[17px]', highlight ? 'bg-lime text-forest' : 'border border-line bg-white shadow-card', className)}>
       {Icon && (
         <div className="mb-5 flex items-start justify-between">
           <span className={cn('flex h-12 w-12 items-center justify-center rounded-xl', iconTones[iconTone])}>
@@ -40,9 +43,9 @@ export function StatCard({ label, value, highlight, accent, icon: Icon, iconTone
           <span className="text-xs text-ink-muted">vs last month</span>
         </div>
       )}
-      {!Icon && <p className={cn('text-sm', highlight ? 'text-forest' : 'text-ink-muted')}>{label}</p>}
-      <div className="mt-1 flex items-baseline gap-2">
-        <span className={cn('text-4xl font-extrabold tracking-tight', accent ? 'text-brand-600' : highlight ? 'text-forest' : 'text-ink')}>{value}</span>
+      {!Icon && <p className={cn(lg ? 'text-base leading-6' : 'text-sm', highlight ? 'text-forest' : 'text-ink-muted')}>{label}</p>}
+      <div className={cn('flex items-baseline gap-2', Icon && 'mt-1')}>
+        <span className={cn('font-bold tracking-[-0.02em]', Icon ? 'text-4xl' : lg ? 'text-[31px] leading-9' : 'text-[28px] leading-8', accent ? 'text-brand-600' : highlight ? 'text-forest' : 'text-ink')}>{value}</span>
         {change !== undefined && (
           <span className={cn('inline-flex items-center gap-0.5 text-sm font-bold [&>span]:text-xs', good ? 'text-brand-600' : 'text-danger')}>
             <span aria-hidden>{up ? '▲' : '▼'}</span>

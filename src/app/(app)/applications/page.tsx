@@ -9,7 +9,7 @@ import { getSessionToken } from '@/lib/auth';
 import { listMyApplications, listMyInternshipApplications, listSavedItems } from '@/lib/db';
 import { getSessionUser } from '@/lib/session';
 
-export const metadata: Metadata = { title: 'My Applications | jobpi', robots: { index: false } };
+export const metadata: Metadata = { title: 'My Applications', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
 type Props = { searchParams: Promise<{ tab?: string; q?: string }> };
@@ -18,7 +18,7 @@ type Props = { searchParams: Promise<{ tab?: string; q?: string }> };
 export default async function ApplicationsPage(props: Props) {
   const searchParams = await props.searchParams;
   const user = await getSessionUser();
-  const token = (await getSessionToken());
+  const token = await getSessionToken();
   if (!user || !token) redirect('/login?next=/applications');
   if (user.role === 'employer') redirect('/');
   if (user.role !== 'student') redirect('/dashboard');
@@ -47,18 +47,18 @@ export default async function ApplicationsPage(props: Props) {
       <EmptyState
         icon={AlertTriangle}
         className="mt-8"
-        title="Applications load kora gelo na"
-        description="Server-e somossa hocche. Ektu por abar chesta koro."
+        title="Applications load করা গেল না"
+        description="Server-এ সমস্যা হচ্ছে। একটু পর আবার চেষ্টা করো।"
         action={<Button href="/applications">Try again</Button>}
       />
     );
   }
 
   return (
-    <div className="flex-1 bg-page pb-16 pt-6 sm:pt-8">
+    <div className="flex-1 bg-page pb-14 pt-6 lg:pt-11">
       <Container>
         <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'My Applications' }]} />
-        <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-forest sm:text-5xl">My Applications</h1>
+        <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-[44px] sm:leading-[52px]">My Applications</h1>
         {body}
       </Container>
     </div>

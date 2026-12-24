@@ -4,7 +4,7 @@ import { getSessionToken } from '@/lib/auth';
 import { getCompany, listEmployerInternships } from '@/lib/db';
 import { getSessionUser } from '@/lib/session';
 
-export const metadata: Metadata = { title: 'Internships | jobpi', robots: { index: false } };
+export const metadata: Metadata = { title: 'Internships', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
 export default async function EmployerInternshipsPage() {

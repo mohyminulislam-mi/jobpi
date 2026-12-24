@@ -1,7 +1,6 @@
 'use client';
 
 import { createContext, useContext, type ReactNode } from 'react';
-import Link from 'next/link';
 import { ArrowLeft, ArrowRight, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui';
 import type { MyProfileState, ProfileSaveStep, ProfileStep, Technology } from '@/lib/types';
@@ -26,11 +25,11 @@ async function call(path: string, init: RequestInit): Promise<MyProfileState> {
   try {
     res = await fetch(`/api/me/${path}`, init);
   } catch {
-    throw new SaveError('Network problem. Internet check kore abar try koro.');
+    throw new SaveError('Network problem। Internet check করে আবার try করো।');
   }
   const json = await res.json().catch(() => null);
   if (!res.ok || !json?.success) {
-    throw new SaveError(json?.message ?? 'Save hoyni. Abar try koro.');
+    throw new SaveError(json?.message ?? 'Save হয়নি। আবার try করো।');
   }
   return json.data as MyProfileState;
 }
@@ -80,7 +79,7 @@ export async function runSave(
   try {
     done(await save());
   } catch (e) {
-    setError(e instanceof SaveError ? e.message : 'Save hoyni. Abar try koro.');
+    setError(e instanceof SaveError ? e.message : 'Save হয়নি। আবার try করো।');
   } finally {
     setBusy(false);
   }
@@ -91,18 +90,18 @@ export function StepHeading({ index, title, children }: { index: number; title: 
   const edit = useEditMode();
   if (edit) {
     return (
-      <div className="mb-6">
-        <h2 className="text-2xl font-extrabold tracking-tight text-forest">{title}</h2>
+      <div className="mb-5">
+        <h2 className="text-[22px] font-bold leading-7 tracking-[-0.01em] text-ink">{title}</h2>
         {children && <p className="mt-1 text-sm text-ink-muted">{children}</p>}
       </div>
     );
   }
   return (
     <div className="mb-6">
-      <p className="text-sm font-bold uppercase tracking-[0.2em] text-brand-600">
+      <p className="text-[13px] font-bold uppercase leading-4 tracking-[0.1em] text-brand-600">
         Step {index + 1} of {STEPS.length}
       </p>
-      <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-forest sm:text-3xl">{title}</h2>
+      <h2 className="mt-1.5 text-2xl font-bold tracking-[-0.02em] text-ink sm:text-[26px] sm:leading-8">{title}</h2>
       {children && <p className="mt-1 text-sm text-ink-muted">{children}</p>}
     </div>
   );
@@ -113,9 +112,9 @@ export function NeedsDiploma({ onGo }: { onGo: () => void }) {
   return (
     <div className="rounded-2xl border border-dashed border-line bg-page p-6 text-center">
       <p className="font-semibold text-ink">আগে Diploma Details দাও</p>
-      <p className="mt-1 text-sm text-ink-muted">Technology, institute ar passing year dile ei step save kora jabe.</p>
+      <p className="mt-1 text-sm text-ink-muted">Technology, institute আর passing year দিলে এই step save করা যাবে।</p>
       <Button variant="dark" className="mt-4" onClick={onGo}>
-        Diploma Details-e jao
+        Diploma Details-এ যাও
       </Button>
     </div>
   );
@@ -136,17 +135,17 @@ export function StepFooter({
   const edit = useEditMode();
   if (edit) return <EditFooter busy={busy} cancelHref={edit.cancelHref} />;
   return (
-    <div className="mt-8 flex flex-wrap items-center gap-3 border-t border-line pt-6">
+    <div className="mt-7 flex flex-wrap items-center gap-3 border-t border-line pt-[22px]">
       {onBack && (
-        <Button variant="outline" size="lg" icon={ArrowLeft} onClick={onBack} disabled={busy}>
+        <Button variant="outline" icon={ArrowLeft} onClick={onBack} disabled={busy}>
           Back
         </Button>
       )}
       <div className="ml-auto flex flex-wrap items-center gap-2">
-        <Button variant="ghost" size="lg" onClick={onSkip} disabled={busy}>
+        <Button variant="ghost" onClick={onSkip} disabled={busy}>
           Skip for now
         </Button>
-        <Button type="submit" size="lg" iconRight={busy ? undefined : ArrowRight} disabled={busy}>
+        <Button type="submit" className="!px-8" iconRight={busy ? undefined : ArrowRight} disabled={busy}>
           {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
           {busy ? 'Saving…' : last ? 'Save & Finish' : 'Save & Continue'}
         </Button>
@@ -158,14 +157,11 @@ export function StepFooter({
 /** Edit Profile: Cancel (back to the public profile) · Save Changes. */
 export function EditFooter({ busy, cancelHref }: { busy: boolean; cancelHref: string }) {
   return (
-    <div className="mt-8 flex flex-wrap items-center justify-end gap-3 border-t border-line pt-6">
-      <Link
-        href={cancelHref}
-        className="inline-flex h-12 items-center rounded-xl border border-line bg-white px-6 font-semibold text-ink hover:bg-page"
-      >
+    <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5 border-t border-line pt-[22px]">
+      <Button href={cancelHref} variant="outline">
         Cancel
-      </Link>
-      <Button type="submit" size="lg" disabled={busy}>
+      </Button>
+      <Button type="submit" className="!px-8" disabled={busy}>
         {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
         {busy ? 'Saving…' : 'Save Changes'}
       </Button>
@@ -195,4 +191,5 @@ export const SKILL_SUGGESTIONS: Record<Technology, string[]> = {
   automobile: ['Engine Overhaul', 'Diagnostics', 'Auto Electrical', 'Workshop Management', 'Safety'],
   chemical: ['Lab Testing', 'Water Treatment', 'Quality Control', 'ETP Operation', 'Safety'],
   textile: ['Knitting', 'Dyeing', 'Quality Control', 'Merchandising', 'Garments Production', 'MS Excel'],
+  architecture: ['AutoCAD', 'SketchUp', '3ds Max', 'Lumion', 'Photoshop', 'Interior Design', 'Working Drawing'],
 };

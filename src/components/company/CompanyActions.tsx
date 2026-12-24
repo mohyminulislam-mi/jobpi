@@ -63,7 +63,7 @@ export function CompanyActions({ companyId, loggedIn, following: initial, canFol
   async function message() {
     if (!loggedIn) return login();
     if (!canMessage) {
-      setMsgError('Ei company-te apply korle tarpor HR-ke message korte parbe.');
+      setMsgError('এই company-তে apply করলে তারপর HR-কে message করতে পারবে।');
       return;
     }
     setMsgBusy(true);
@@ -111,9 +111,9 @@ export function CompanyActions({ companyId, loggedIn, following: initial, canFol
 export function JobAlertCard({ companyId, loggedIn, following: initial, canFollow, openJobs }: Omit<Props, 'canMessage' | 'isStaff'> & { openJobs: number }) {
   const follow = useFollow(companyId, loggedIn, initial);
   return (
-    <section className="rounded-3xl bg-forest p-6 text-white">
-      <p className="font-bold text-lime">Hiring now</p>
-      <p className="mt-1 text-3xl font-extrabold">
+    <section className="rounded-2xl bg-forest p-6 text-white">
+      <p className="text-[15px] font-semibold leading-5 text-lime">Hiring now</p>
+      <p className="mt-1 text-[28px] font-extrabold leading-10 tracking-[-0.02em]">
         {openJobs} open job{openJobs === 1 ? '' : 's'}
       </p>
       {(canFollow || !loggedIn) && (
@@ -123,7 +123,7 @@ export function JobAlertCard({ companyId, loggedIn, following: initial, canFollo
           disabled={follow.busy}
           aria-pressed={follow.following}
           className={cn(
-            'mt-5 flex h-12 w-full items-center justify-center gap-2 rounded-xl font-bold transition-colors disabled:opacity-60',
+            'mt-3 flex h-9 w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] text-sm font-semibold transition-colors disabled:opacity-60',
             follow.following ? 'bg-white/10 text-white hover:bg-white/15' : 'bg-lime text-forest hover:bg-lime-dark',
           )}
         >

@@ -11,11 +11,11 @@ export const CONTACT_TYPES: { key: ContactType; label: string }[] = [
 ];
 
 export const SUBJECTS = [
-  { value: 'account', label: 'Account / login somossa' },
+  { value: 'account', label: 'Account / login সমস্যা' },
   { value: 'job', label: 'Job / application' },
   { value: 'plan', label: 'Employer plan / pricing' },
   { value: 'advertise', label: 'Ad / sponsorship' },
-  { value: 'report', label: 'Fake ba vul job report' },
-  { value: 'bug', label: 'Site-e bug' },
-  { value: 'other', label: 'Onno kichu' },
+  { value: 'report', label: 'Fake বা ভুল job report' },
+  { value: 'bug', label: 'Site-এ bug' },
+  { value: 'other', label: 'অন্য কিছু' },
 ];

@@ -41,9 +41,9 @@ const TOPICS: { key: PostTopic; label: string }[] = [
 
 const PLACEHOLDER: Record<Mode, string> = {
   text: 'কী ভাবছো? Site photo, job tip বা প্রশ্ন share করো...',
-  jobTip: 'Interview, exam ba site-er kaje-r ekta tip likho…',
-  question: 'Tomar proshno likho — community uttor debe…',
-  poll: 'Poll-er proshno likho, jemon "Diploma shesh kore konta korbe?"',
+  jobTip: 'Interview, exam বা site-এর কাজের একটা tip লেখো…',
+  question: 'তোমার প্রশ্ন লেখো — community উত্তর দেবে…',
+  poll: 'Poll-এর প্রশ্ন লেখো, যেমন "Diploma শেষ করে কোনটা করবে?"',
 };
 
 /** "কী ভাবছো?" box (design 04): collapsed bar + Photo / Job Tip / Ask Question / Poll; expands to write. */
@@ -107,15 +107,15 @@ export function Composer({ loggedIn, canWrite, me, jobs = [], onPosted }: Props)
     let nextPdf = pdf;
     for (const f of Array.from(list)) {
       if (f.size > MAX_BYTES) {
-        setError(`${f.name}: 5 MB-er beshi.`);
+        setError(`${f.name}: 5 MB-এর বেশি।`);
         continue;
       }
       if (f.type === 'application/pdf') nextPdf = f;
       else if (['image/jpeg', 'image/png', 'image/webp'].includes(f.type)) nextImages.push(f);
-      else setError(`${f.name}: shudhu JPG, PNG, WebP ba PDF.`);
+      else setError(`${f.name}: শুধু JPG, PNG, WebP বা PDF।`);
     }
     if (nextImages.length > MAX_IMAGES) {
-      setError(`Ekta post-e ${MAX_IMAGES}tar beshi photo na.`);
+      setError(`একটা post-এ ${MAX_IMAGES}টার বেশি photo না।`);
       nextImages = nextImages.slice(0, MAX_IMAGES);
     }
     setImages(nextImages);
@@ -127,7 +127,7 @@ export function Composer({ loggedIn, canWrite, me, jobs = [], onPosted }: Props)
   const submit = async () => {
     const text = content.trim();
     if (!text) {
-      setError(mode === 'poll' ? 'Poll-er proshno likho.' : 'Kichu likho.');
+      setError(mode === 'poll' ? 'Poll-এর প্রশ্ন লেখো।' : 'কিছু লেখো।');
       return;
     }
     const data: Record<string, unknown> = { content: text, topic };
@@ -135,7 +135,7 @@ export function Composer({ loggedIn, canWrite, me, jobs = [], onPosted }: Props)
     if (mode === 'poll') {
       const opts = options.map((o) => o.trim()).filter(Boolean);
       if (opts.length < 2) {
-        setError('Poll-e kompokkhe 2ta option dao.');
+        setError('Poll-এ কমপক্ষে ২টা option দাও।');
         return;
       }
       data.poll = { options: opts, days };
@@ -155,7 +155,7 @@ export function Composer({ loggedIn, canWrite, me, jobs = [], onPosted }: Props)
         setInfo('');
         onPosted(post);
       } else {
-        setInfo('Post-ti admin review-e ache — approve hole feed-e dekhabe.');
+        setInfo('Post-টি admin review-এ আছে — approve হলে feed-এ দেখাবে।');
       }
       reset();
     } catch (e) {
@@ -166,10 +166,9 @@ export function Composer({ loggedIn, canWrite, me, jobs = [], onPosted }: Props)
   };
 
   return (
-    <section aria-label="Create a post" className="rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
-      <div className="flex items-start gap-4">
-        <UserAvatar name={loggedIn ? me.name : 'Guest'} src={me.avatar} size="lg" className="hidden sm:inline-flex" />
-        <UserAvatar name={loggedIn ? me.name : 'Guest'} src={me.avatar} size="md" className="sm:hidden" />
+    <section aria-label="Create a post" className="rounded-2xl border border-line bg-white p-5 shadow-card">
+      <div className="flex items-start gap-3.5">
+        <UserAvatar name={loggedIn ? me.name : 'Guest'} src={me.avatar} color="teal" size="md" />
         {open ? (
           <div className="flex-1">
             <label htmlFor="composer-text" className="sr-only">
@@ -185,15 +184,15 @@ export function Composer({ loggedIn, canWrite, me, jobs = [], onPosted }: Props)
               placeholder={PLACEHOLDER[mode]}
               className="w-full resize-y rounded-2xl border border-line bg-page px-4 py-3 text-[15px] text-ink placeholder:text-ink-muted focus:border-brand-400 focus:outline-none"
             />
-            <p className="mt-1 text-right text-xs text-ink-muted">#hashtag dile trending-e ashe · {content.length}/3000</p>
+            <p className="mt-1 text-right text-xs text-ink-muted">#hashtag দিলে trending-এ আসে · {content.length}/3000</p>
           </div>
         ) : (
           <button
             type="button"
             onClick={() => start('text')}
-            className="flex h-14 flex-1 items-center rounded-full border border-line bg-page px-6 text-left text-[15px] text-ink-muted hover:bg-brand-50"
+            className="flex h-[52px] flex-1 cursor-text items-center rounded-full border border-line bg-page px-[22px] text-left text-[15px] text-ink-muted hover:bg-brand-50"
           >
-            {loggedIn ? PLACEHOLDER.text : 'Login kore community-te post koro…'}
+            {loggedIn ? PLACEHOLDER.text : 'Login করে community-তে post করো…'}
           </button>
         )}
       </div>
@@ -211,7 +210,7 @@ export function Composer({ loggedIn, canWrite, me, jobs = [], onPosted }: Props)
       />
 
       {open && (
-        <div className="mt-4 space-y-4 sm:pl-20">
+        <div className="mt-4 space-y-4 sm:pl-[62px]">
           {mode === 'poll' && (
             <div className="space-y-2">
               {options.map((o, i) => (
@@ -250,15 +249,15 @@ export function Composer({ loggedIn, canWrite, me, jobs = [], onPosted }: Props)
                   </button>
                 )}
                 <label className="ml-auto flex items-center gap-2 text-sm text-ink-muted">
-                  Cholbe
+                  চলবে
                   <select
                     value={days}
                     onChange={(e) => setDays(Number(e.target.value))}
                     className="h-9 rounded-lg border border-line bg-white px-2 text-sm text-ink"
                   >
-                    <option value={1}>1 din</option>
-                    <option value={3}>3 din</option>
-                    <option value={7}>7 din</option>
+                    <option value={1}>১ দিন</option>
+                    <option value={3}>৩ দিন</option>
+                    <option value={7}>৭ দিন</option>
                   </select>
                 </label>
               </div>
@@ -343,7 +342,7 @@ export function Composer({ loggedIn, canWrite, me, jobs = [], onPosted }: Props)
         </p>
       )}
 
-      <div className="mt-4 flex flex-wrap items-center gap-1">
+      <div className="mt-3 flex flex-wrap items-center gap-1 sm:gap-2">
         {MODES.map((m) => (
           <button
             key={m.key}
@@ -351,7 +350,7 @@ export function Composer({ loggedIn, canWrite, me, jobs = [], onPosted }: Props)
             onClick={() => start(m.key)}
             aria-pressed={open && (m.key === 'photo' ? images.length > 0 || Boolean(pdf) : mode === m.key)}
             className={cn(
-              'inline-flex h-10 items-center gap-1.5 rounded-xl px-2 text-sm font-semibold hover:bg-page',
+              'inline-flex h-9 cursor-pointer items-center gap-2 rounded-xl px-2 text-sm font-semibold hover:bg-page sm:px-3',
               m.color,
               open && m.key !== 'photo' && mode === m.key && 'bg-page',
             )}
@@ -363,11 +362,11 @@ export function Composer({ loggedIn, canWrite, me, jobs = [], onPosted }: Props)
         ))}
         <div className="ml-auto flex items-center gap-2">
           {open && (
-            <Button variant="ghost" onClick={reset} disabled={busy}>
+            <Button variant="ghost" size="sm" onClick={reset} disabled={busy}>
               Cancel
             </Button>
           )}
-          <Button onClick={open ? submit : () => start('text')} disabled={busy} className="px-7">
+          <Button onClick={open ? submit : () => start('text')} disabled={busy} size="sm" className="min-w-[82px]">
             {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
             Post
           </Button>

@@ -14,8 +14,8 @@ type Errors = Record<string, string>;
 function Heading({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="mb-6">
-      <h2 className="text-2xl font-extrabold tracking-tight text-forest sm:text-3xl">{title}</h2>
-      {children && <p className="mt-1 text-ink-muted">{children}</p>}
+      <h2 className="text-2xl font-bold tracking-[-0.02em] text-ink">{title}</h2>
+      {children && <p className="mt-0.5 text-[15px] text-ink-muted">{children}</p>}
     </div>
   );
 }
@@ -28,10 +28,10 @@ export function ProfileStep({ ctx }: { ctx: ApplyContext }) {
   const editHref = (step: string) => `/onboarding?step=${step}&next=${encodeURIComponent(applyPath)}`;
   return (
     <>
-      <Heading title="Your Profile">Employer ei tottho dekhbe — Jobpi Auto CV eta theke toiri hoy.</Heading>
+      <Heading title="Your Profile">Employer এই তথ্য দেখবে — Jobpi Auto CV এটা থেকে তৈরি হয়।</Heading>
 
       <div className="flex flex-wrap items-center gap-4 rounded-2xl bg-page p-5">
-        <UserAvatar name={account.name} src={account.avatar} size="lg" />
+        <UserAvatar name={account.name} src={account.avatar} color="teal" size="lg" />
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-2 text-lg font-bold text-ink">
             {account.name}
@@ -55,7 +55,7 @@ export function ProfileStep({ ctx }: { ctx: ApplyContext }) {
         <p className="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
           Profile {p.completeness}% complete. {toBanglaDigits(80)}%-এর বেশি হলে employer বেশি গুরুত্ব দেয় —{' '}
           <a href={editHref('skills')} className="font-semibold underline">
-            ekhon complete koro
+            এখন complete করো
           </a>
           .
         </p>
@@ -86,7 +86,7 @@ export function ProfileStep({ ctx }: { ctx: ApplyContext }) {
           </ul>
           {!match.eligible && (
             <p className="mt-3 text-sm text-ink-muted">
-              Kichu shorto mileni — tobuo apply korte paro, employer decide korbe.
+              কিছু শর্ত মেলেনি — তবুও apply করতে পারো, employer decide করবে।
             </p>
           )}
         </section>
@@ -110,9 +110,9 @@ export function ProfileStep({ ctx }: { ctx: ApplyContext }) {
           </div>
         ) : (
           <p className="mt-1 text-sm text-ink-muted">
-            Kono skill nei.{' '}
+            কোনো skill নেই।{' '}
             <a href={editHref('skills')} className="font-semibold text-brand-700 underline">
-              Add koro
+              Add করো
             </a>
           </p>
         )}
@@ -131,9 +131,9 @@ export function ProfileStep({ ctx }: { ctx: ApplyContext }) {
           </ul>
         ) : (
           <p className="mt-1 text-sm text-ink-muted">
-            Industrial attachment-o experience.{' '}
+            Industrial attachment-ও experience।{' '}
             <a href={editHref('experience')} className="font-semibold text-brand-700 underline">
-              Add koro
+              Add করো
             </a>
           </p>
         )}
@@ -269,21 +269,21 @@ export function DocumentsStep({ ctx, draft, update, errors }: FormStepProps) {
   const [docError, setDocError] = useState<string | null>(null);
 
   function pickCv(f: File) {
-    if (f.type !== 'application/pdf') return setCvError('CV PDF file hote hobe.');
-    if (f.size > MAX_FILE) return setCvError('CV 2 MB-er choto hote hobe.');
+    if (f.type !== 'application/pdf') return setCvError('CV PDF file হতে হবে।');
+    if (f.size > MAX_FILE) return setCvError('CV 2 MB-এর ছোট হতে হবে।');
     setCvError(null);
     update({ cv: 'upload', cvFile: f });
   }
   function pickDoc(f: File) {
-    if (!['application/pdf', 'image/jpeg', 'image/png'].includes(f.type)) return setDocError('PDF, JPG ba PNG dao.');
-    if (f.size > MAX_FILE) return setDocError('File 2 MB-er choto hote hobe.');
+    if (!['application/pdf', 'image/jpeg', 'image/png'].includes(f.type)) return setDocError('PDF, JPG বা PNG দাও।');
+    if (f.size > MAX_FILE) return setDocError('File 2 MB-এর ছোট হতে হবে।');
     setDocError(null);
     update({ documentFile: f });
   }
 
   return (
     <>
-      <Heading title="Documents">Kon CV pathabe select koro. Certificate thakle sathe dao.</Heading>
+      <Heading title="Documents">কোন CV পাঠাবে select করো। Certificate থাকলে সাথে দাও।</Heading>
 
       <div role="radiogroup" aria-label="CV" className="flex flex-col gap-3">
         <CvOption
@@ -291,7 +291,7 @@ export function DocumentsStep({ ctx, draft, update, errors }: FormStepProps) {
           current={draft.cv}
           onSelect={(cv) => update({ cv })}
           title="Jobpi Auto CV"
-          sub="Tomar profile theke toiri — sob somoy updated"
+          sub="তোমার profile থেকে তৈরি — সব সময় updated"
           icon={pdfIcon('bg-red-50 text-red-500')}
         />
         {p.cvUrl && (
@@ -300,7 +300,7 @@ export function DocumentsStep({ ctx, draft, update, errors }: FormStepProps) {
             current={draft.cv}
             onSelect={(cv) => update({ cv })}
             title={p.cvName || 'CV.pdf'}
-            sub="Profile-e upload kora CV"
+            sub="Profile-এ upload করা CV"
             icon={pdfIcon('bg-brand-50 text-brand-600')}
           />
         )}
@@ -309,7 +309,7 @@ export function DocumentsStep({ ctx, draft, update, errors }: FormStepProps) {
           current={draft.cv}
           onSelect={(cv) => update({ cv })}
           title="Upload a different CV"
-          sub="Shudhu ei job-er jonno, PDF 2 MB porjonto"
+          sub="শুধু এই job-এর জন্য, PDF 2 MB পর্যন্ত"
           icon={
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-page text-ink-muted">
               <Paperclip className="h-5 w-5" aria-hidden />
@@ -323,8 +323,8 @@ export function DocumentsStep({ ctx, draft, update, errors }: FormStepProps) {
           <FilePicker
             file={draft.cvFile}
             accept="application/pdf"
-            label="CV select koro (PDF)"
-            hint="2 MB porjonto"
+            label="CV select করো (PDF)"
+            hint="2 MB পর্যন্ত"
             onPick={pickCv}
             onClear={() => update({ cvFile: null })}
             error={cvError ?? errors.cv}
@@ -334,12 +334,12 @@ export function DocumentsStep({ ctx, draft, update, errors }: FormStepProps) {
 
       <div className="mt-8">
         <p className="text-sm font-semibold text-ink">Supporting document (optional)</p>
-        <p className="mb-2 text-sm text-ink-muted">Industrial attachment certificate, transcript ba onno kichu.</p>
+        <p className="mb-2 text-sm text-ink-muted">Industrial attachment certificate, transcript বা অন্য কিছু।</p>
         <FilePicker
           file={draft.documentFile}
           accept="application/pdf,image/jpeg,image/png"
-          label="Document add koro"
-          hint="PDF, JPG ba PNG · 2 MB porjonto"
+          label="Document add করো"
+          hint="PDF, JPG বা PNG · 2 MB পর্যন্ত"
           onPick={pickDoc}
           onClear={() => update({ documentFile: null })}
           error={docError ?? undefined}
@@ -364,17 +364,17 @@ export function ScreeningStep({ ctx, draft, update, errors }: FormStepProps) {
       <Heading title="Screening Questions">Employer কিছু প্রশ্ন জানতে চায় — সত্যি উত্তর দাও।</Heading>
 
       {job.screeningQuestions.length === 0 && (
-        <p className="mb-6 rounded-2xl bg-page px-5 py-4 text-sm text-ink-muted">Ei job-e kono screening question nei.</p>
+        <p className="mb-6 rounded-2xl bg-page px-5 py-4 text-sm text-ink-muted">এই job-এ কোনো screening question নেই।</p>
       )}
 
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3">
         {job.screeningQuestions.map((q, i) => {
           const v = draft.answers[q.id] ?? '';
           const id = `q-${q.id}`;
           return (
-            <fieldset key={q.id} className="rounded-2xl bg-page p-5">
+            <fieldset key={q.id} className="rounded-[14px] bg-page p-4">
               <legend className="sr-only">{q.question}</legend>
-              <p id={id} className="mb-3 font-bold text-ink">
+              <p id={id} className="mb-2.5 text-[15px] font-semibold text-ink">
                 {NUMBERS[i] ?? i + 1}. {q.question}
                 {q.required && <span className="ml-0.5 text-danger">*</span>}
               </p>
@@ -391,7 +391,7 @@ export function ScreeningStep({ ctx, draft, update, errors }: FormStepProps) {
                       aria-checked={v === o.value}
                       onClick={() => answer(q.id, o.value)}
                       className={cn(
-                        'flex h-14 items-center gap-3 rounded-xl border bg-white px-5 font-semibold',
+                        'flex h-[52px] cursor-pointer items-center gap-3 rounded-xl border bg-white px-4 font-semibold',
                         v === o.value ? 'border-brand-500 ring-1 ring-brand-500' : 'border-line hover:border-brand-300',
                       )}
                     >
@@ -416,7 +416,7 @@ export function ScreeningStep({ ctx, draft, update, errors }: FormStepProps) {
                       aria-checked={v === o}
                       onClick={() => answer(q.id, o)}
                       className={cn(
-                        'rounded-full border px-4 py-2 text-sm font-semibold transition-colors',
+                        'cursor-pointer rounded-full border px-3.5 py-2 text-[13px] font-semibold leading-5 transition-colors',
                         v === o ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-white text-ink hover:border-brand-300',
                       )}
                     >
@@ -451,7 +451,7 @@ export function ScreeningStep({ ctx, draft, update, errors }: FormStepProps) {
         onChange={(e) => update({ expectedSalary: e.target.value })}
         placeholder={job.salaryMin ? String(job.salaryMin) : '25000'}
         error={errors.expectedSalary}
-        wrapperClassName="mt-6"
+        wrapperClassName="mt-5"
       />
 
       <Textarea
@@ -461,7 +461,7 @@ export function ScreeningStep({ ctx, draft, update, errors }: FormStepProps) {
         value={draft.coverNote}
         onChange={(e) => update({ coverNote: e.target.value })}
         placeholder={`আমি ${profile.institute} থেকে ${TECHNOLOGY_BY_KEY[profile.technology].label}-এ diploma করেছি…`}
-        hint={`${draft.coverNote.length}/2000 · Profile theke draft banate nicher button chapo, tarpor nijer moto edit koro.`}
+        hint={`${draft.coverNote.length}/2000 · Profile থেকে draft বানাতে নিচের button চাপো, তারপর নিজের মতো edit করো।`}
         wrapperClassName="mt-6"
       />
       <CoverNoteAi jobId={job.id} onText={(coverNote) => update({ coverNote })} fallback={() => draftCoverNote(profile, job, match)} />
@@ -483,19 +483,19 @@ function CoverNoteAi({ jobId, onText, fallback }: { jobId: string; onText: (t: s
         body: JSON.stringify({ jobId }),
       });
       const json = await res.json().catch(() => null);
-      if (!res.ok || !json?.success) throw new Error(json?.message ?? 'AI draft hoyni.');
+      if (!res.ok || !json?.success) throw new Error(json?.message ?? 'AI draft হয়নি।');
       onText(json.data.text);
-      setNote(`AI draft — nijer moto edit koro. Ajke ${json.data.usage.used}/${json.data.usage.limit} AI use hoyeche.`);
+      setNote(`AI draft — নিজের মতো edit করো। আজকে ${json.data.usage.used}/${json.data.usage.limit} AI use হয়েছে।`);
     } catch (e) {
       onText(fallback());
-      setNote(`${(e as Error).message} Tai profile theke draft deya holo.`);
+      setNote(`${(e as Error).message} তাই profile থেকে draft দেওয়া হলো।`);
     } finally {
       setBusy(false);
     }
   };
   return (
     <div className="mt-3 flex flex-wrap items-center gap-3">
-      <Button variant="mint" icon={busy ? undefined : Sparkles} onClick={write} disabled={busy}>
+      <Button variant="mint" size="sm" icon={busy ? undefined : Sparkles} onClick={write} disabled={busy}>
         {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
         Write with Jobpi AI
       </Button>
@@ -546,7 +546,7 @@ export function ReviewStep({
 
   return (
     <>
-      <Heading title="Review & Submit">Submit korar por edit kora jabe na — ekbar dekhe nao.</Heading>
+      <Heading title="Review & Submit">Submit করার পর edit করা যাবে না — একবার দেখে নাও।</Heading>
       <dl className="divide-y divide-line rounded-2xl border border-line px-5">
         <Row label="Applicant" onEdit={() => goTo(0)}>
           {account.name} · {diplomaLine(profile)}
@@ -571,7 +571,7 @@ export function ReviewStep({
       </dl>
       <div className="mt-6">
         <Checkbox
-          label="Ami confirm korchi je upore-r sob tottho sothik."
+          label="আমি confirm করছি যে উপরের সব তথ্য সঠিক।"
           checked={confirm}
           onChange={(e) => setConfirm(e.target.checked)}
         />

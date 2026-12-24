@@ -118,7 +118,7 @@ export function ApplicationsBoard({
 
   return (
     <>
-      <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
+      <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
         <StatCard label="Total Applied" value={applications.length + internshipApps.length} />
         <StatCard
           label="Viewed"
@@ -129,7 +129,7 @@ export function ApplicationsBoard({
         <StatCard label="Saved Jobs" value={groups.saved} />
       </div>
 
-      <div className="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div role="tablist" aria-label="Filter applications" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:px-0 lg:pb-0">
           {TABS.map((t) => (
             <button
@@ -142,7 +142,7 @@ export function ApplicationsBoard({
                 syncUrl({ tab: t.key });
               }}
               className={cn(
-                'shrink-0 rounded-xl border px-4 py-2.5 text-sm font-semibold transition-colors',
+                'shrink-0 cursor-pointer rounded-[10px] border px-3.5 py-2 text-sm font-semibold transition-colors',
                 tab === t.key ? 'border-forest bg-forest text-white' : 'border-line bg-white text-ink-muted hover:text-ink',
               )}
             >
@@ -160,11 +160,12 @@ export function ApplicationsBoard({
           }}
           placeholder="Search applications"
           aria-label="Search applications"
-          wrapperClassName="lg:w-80"
+          className="!h-10"
+          wrapperClassName="lg:w-60"
         />
       </div>
 
-      <div className="mt-5 space-y-4" role="tabpanel">
+      <div className="mt-4 space-y-4" role="tabpanel">
         {cards.map((c) => c.el)}
         {list.circulars.map((s) => (
           <CircularTrackCard key={s.targetId} entry={s} />
@@ -182,13 +183,13 @@ export function ApplicationsBoard({
 }
 
 function Empty({ tab, searching }: { tab: TabKey; searching: boolean }) {
-  if (searching) return <EmptyState icon={Search} title="Kichu pawa jayni" description="Onno nam ba company diye search koro." />;
+  if (searching) return <EmptyState icon={Search} title="কিছু পাওয়া যায়নি" description="অন্য নাম বা company দিয়ে search করো।" />;
   if (tab === 'saved') {
     return (
       <EmptyState
         icon={Bookmark}
-        title="Kono saved job nei"
-        description="Job list-e bookmark icon chaple job ekhane joma hobe."
+        title="কোনো saved job নেই"
+        description="Job list-এ bookmark icon চাপলে job এখানে জমা হবে।"
         action={<Button href="/jobs">Find Jobs</Button>}
       />
     );
@@ -197,8 +198,8 @@ function Empty({ tab, searching }: { tab: TabKey; searching: boolean }) {
     return (
       <EmptyState
         icon={Landmark}
-        title="Kono govt circular track korcho na"
-        description="Circular save korle admit card, exam ar result-er update ekhane dekhbe."
+        title="কোনো govt circular track করছো না"
+        description="Circular save করলে admit card, exam আর result-এর update এখানে দেখবে।"
         action={<Button href="/govt-circular">Govt Circulars</Button>}
       />
     );
@@ -207,11 +208,11 @@ function Empty({ tab, searching }: { tab: TabKey; searching: boolean }) {
     return (
       <EmptyState
         icon={Inbox}
-        title="Ekhono kothao apply koroni"
-        description="Tomar diploma-r sathe mile emon job khuje apply koro, status ekhane dekhbe."
+        title="এখনো কোথাও apply করোনি"
+        description="তোমার diploma-র সাথে মিলে এমন job খুঁজে apply করো, status এখানে দেখবে।"
         action={<Button href="/jobs?sort=match">Find matching jobs</Button>}
       />
     );
   }
-  return <EmptyState icon={Inbox} title="Ei tab-e kichu nei" />;
+  return <EmptyState icon={Inbox} title="এই tab-এ কিছু নেই" />;
 }

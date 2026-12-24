@@ -45,7 +45,7 @@ export function PreferencesStep({ state, onSaved, onBack, onSkip, goTo, last }: 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!divisions.length) {
-      setDivError('Kompokkhe ekta division select koro.');
+      setDivError('কমপক্ষে একটা division select করো।');
       return;
     }
     setDivError(null);
@@ -58,7 +58,7 @@ export function PreferencesStep({ state, onSaved, onBack, onSkip, goTo, last }: 
   return (
     <form onSubmit={onSubmit} noValidate>
       <StepHeading index={4} title="Job Preferences">
-        Eigulo diye tomake notun job-er alert ar suggestion pathabo.
+        এগুলো দিয়ে তোমাকে নতুন job-এর alert আর suggestion পাঠাবো।
       </StepHeading>
 
       <div>
@@ -73,7 +73,7 @@ export function PreferencesStep({ state, onSaved, onBack, onSkip, goTo, last }: 
 
       <fieldset className="mt-8">
         <legend className="mb-2 text-sm font-semibold text-ink">
-          Kon division-e kaj korte chao<span className="ml-0.5 text-danger">*</span>
+          কোন division-এ কাজ করতে চাও<span className="ml-0.5 text-danger">*</span>
         </legend>
         <div className="grid grid-cols-2 gap-x-6 sm:grid-cols-4">
           {DIVISIONS.map((d) => (
@@ -117,7 +117,7 @@ export function PreferencesStep({ state, onSaved, onBack, onSkip, goTo, last }: 
           checked={openToWork}
           onChange={setOpenToWork}
           label="Open to work"
-          description="On thakle profile-e lime badge dekhabe, recruiter bujhbe tumi job khujcho."
+          description="On থাকলে profile-এ lime badge দেখাবে, recruiter বুঝবে তুমি job খুঁজছো।"
         />
       </div>
 

@@ -5,14 +5,16 @@ import { cn } from '@/lib/cn';
 import { DIVISION_LABEL, TECHNOLOGY_BY_KEY } from '@/lib/constants';
 import type { DeadlineEvent, JobFilters } from '@/lib/db';
 import { daysLeft, dayMonth } from '@/lib/format';
+import { filterTitle } from '@/lib/jobQuery';
 import type { Viewer } from '@/lib/session';
+import { SaveAlertButton } from './SaveAlertButton';
 
 /** Dark card top-right (design 02). Logged out → login prompt; employers/admins see nothing. */
 export function ProfileStrengthCard({ viewer, loginHref }: { viewer: Viewer | null; loginHref: string }) {
   if (!viewer) {
     return (
       <Card tone="dark">
-        <p className="text-lg font-bold">Tomar match % dekho</p>
+        <p className="text-lg font-bold">তোমার match % দেখো</p>
         <p className="mt-2 text-sm text-white/70">Login করলে প্রতিটা job-এ তোমার profile match আর eligibility দেখাবে।</p>
         <div className="mt-5 flex gap-2">
           <Button href={loginHref} variant="lime" className="flex-1">
@@ -34,7 +36,7 @@ export function ProfileStrengthCard({ viewer, loginHref }: { viewer: Viewer | nu
   const strength = p?.completeness ?? 10;
   const line = p
     ? `Diploma in ${TECHNOLOGY_BY_KEY[p.technology].label}${viewer.user.division ? ` · ${DIVISION_LABEL[viewer.user.division]}` : ''}`
-    : 'Profile setup baki';
+    : 'Profile setup বাকি';
 
   const cta = !p
     ? { href: '/onboarding', label: 'Setup Profile', icon: UserRound, text: 'Profile setup করলে job-এর সাথে match % দেখাবে।' }
@@ -47,7 +49,7 @@ export function ProfileStrengthCard({ viewer, loginHref }: { viewer: Viewer | nu
   return (
     <Card tone="dark">
       <div className="flex items-center gap-3">
-        <UserAvatar name={viewer.user.name} src={viewer.user.avatar} color="green" size="md" />
+        <UserAvatar name={viewer.user.name} src={viewer.user.avatar} color="teal" size="md" />
         <div className="min-w-0">
           <p className="truncate font-bold">{viewer.user.name}</p>
           <p className="text-xs text-white/70">{line}</p>
@@ -76,7 +78,7 @@ export function UpcomingDeadlines({ events, now }: { events: DeadlineEvent[]; no
   if (events.length === 0) return null;
   return (
     <Card>
-      <div className="mb-4 flex items-center justify-between">
+      <div className="mb-2 flex items-center justify-between">
         <h2 className="text-lg font-bold text-ink">Upcoming Deadlines</h2>
         <CalendarDays className="h-5 w-5 text-ink-muted" aria-hidden />
       </div>
@@ -86,19 +88,19 @@ export function UpcomingDeadlines({ events, now }: { events: DeadlineEvent[]; no
           const soon = daysLeft(e.date, now) <= 5;
           return (
             <li key={`${e.href}-${e.note}`}>
-              <Link href={e.href} className="flex items-center gap-3 py-3 first:pt-0 hover:opacity-80">
+              <Link href={e.href} className="flex items-center gap-3 py-[10px] hover:opacity-80">
                 <span
                   className={cn(
                     'flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-xl',
-                    soon ? 'bg-danger-soft text-danger' : 'bg-page text-ink',
+                    soon ? 'bg-danger-soft text-danger' : 'bg-chip text-ink',
                   )}
                 >
                   <span className="text-lg font-extrabold leading-none">{day}</span>
-                  <span className="text-[10px] font-semibold text-ink-muted">{month}</span>
+                  <span className="mt-0.5 text-[10px] font-semibold uppercase text-ink-soft">{month}</span>
                 </span>
                 <span className="min-w-0">
-                  <span className="block truncate text-sm font-bold text-ink">{e.title}</span>
-                  <span className="text-xs text-ink-muted">{e.note}</span>
+                  <span className="block truncate text-[15px] font-bold leading-5 text-ink">{e.title}</span>
+                  <span className="block text-[13px] leading-[18px] text-ink-muted">{e.note}</span>
                 </span>
               </Link>
             </li>
@@ -109,23 +111,24 @@ export function UpcomingDeadlines({ events, now }: { events: DeadlineEvent[]; no
   );
 }
 
-/** Lime "Job Alert চালু করো" card. Alerts themselves arrive with Notifications (Step 4.9). */
+/** Lime "Job Alert চালু করো" card. With a search on, it saves that search. */
 export function JobAlertCard({ filters, loggedIn, loginHref }: { filters: JobFilters; loggedIn: boolean; loginHref: string }) {
-  const parts = [
-    ...(filters.technology ?? []).map((t) => TECHNOLOGY_BY_KEY[t].label),
-    ...(filters.division ?? []).map((d) => DIVISION_LABEL[d]),
-  ];
-  const what = parts.length ? parts.join(' + ') : 'তোমার technology';
+  const what = filterTitle(filters);
   return (
     <Card tone="lime">
       <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-forest text-lime">
         <Bell className="h-5 w-5" aria-hidden />
       </span>
-      <p className="mt-4 text-xl font-extrabold">Job Alert চালু করো</p>
-      <p className="mt-2 text-sm text-forest/80">{what} — নতুন job আসলেই SMS ও notification পাবে।</p>
-      <Button href={loggedIn ? '/notifications#settings' : loginHref} variant="dark" fullWidth className="mt-5">
-        Create Alert
-      </Button>
+      <p className="mt-4 text-lg font-bold">Job Alert চালু করো</p>
+      <p className="mt-2 text-sm text-forest/80">{what || 'তোমার technology'} — নতুন job আসলে notification পাবে।</p>
+      {loggedIn && what ? (
+        // key: a new search gets a fresh button
+        <SaveAlertButton key={what} filters={filters} label={what} />
+      ) : (
+        <Button href={loggedIn ? '/notifications#settings' : loginHref} variant="dark" size="sm" fullWidth className="mt-4">
+          Create Alert
+        </Button>
+      )}
     </Card>
   );
 }

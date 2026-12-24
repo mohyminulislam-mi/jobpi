@@ -40,9 +40,9 @@ const TYPE_CHIP: Partial<Record<FeedPost['type'], { label: string; className: st
 };
 
 const REPORT_REASONS: { key: ReportReason; label: string; hint: string }[] = [
-  { key: 'fakeJob', label: 'Fake job / taka chaiche', hint: '"Deposit dile chakri" dhoroner post' },
-  { key: 'spam', label: 'Spam / advertisement', hint: 'Baar baar same post, link, phone number' },
-  { key: 'harassment', label: 'Harassment / kharap bhasha', hint: 'Karo proti oshomman ba humki' },
+  { key: 'fakeJob', label: 'Fake job / টাকা চাইছে', hint: '"Deposit দিলে চাকরি" ধরনের post' },
+  { key: 'spam', label: 'Spam / advertisement', hint: 'বারবার একই post, link, phone number' },
+  { key: 'harassment', label: 'Harassment / খারাপ ভাষা', hint: 'কারো প্রতি অসম্মান বা হুমকি' },
 ];
 
 const CLAMP = 420;
@@ -199,7 +199,7 @@ export function PostCard({ post: initial, viewer, focused, onRemove }: PostCardP
     setMenuOpen(false);
     try {
       await navigator.clipboard.writeText(link());
-      flash('Link copy hoyeche');
+      flash('Link copy হয়েছে');
     } catch {
       window.prompt('Copy this link', link());
     }
@@ -219,7 +219,7 @@ export function PostCard({ post: initial, viewer, focused, onRemove }: PostCardP
     }
     try {
       await navigator.clipboard.writeText(url);
-      flash('Link copy hoyeche — share koro');
+      flash('Link copy হয়েছে — share করো');
       await countShare();
     } catch {
       window.prompt('Copy this link', url);
@@ -266,7 +266,7 @@ export function PostCard({ post: initial, viewer, focused, onRemove }: PostCardP
   return (
     <article
       id={`post-${post.id}`}
-      className={cn('rounded-2xl border bg-white p-5 shadow-card sm:p-7', focused ? 'border-brand-400 ring-2 ring-brand-100' : 'border-line')}
+      className={cn('rounded-2xl border bg-white p-5 shadow-card sm:p-6', focused ? 'border-brand-400 ring-2 ring-brand-100' : 'border-line')}
     >
       <header className="flex items-start gap-3">
         {company ? (
@@ -422,7 +422,7 @@ export function PostCard({ post: initial, viewer, focused, onRemove }: PostCardP
         open={reportOpen}
         onClose={() => setReportOpen(false)}
         title="Report post"
-        description="Admin team dekhbe. 5 jon report korle post auto-hide hoy."
+        description="Admin team দেখবে। কয়েকজন report করলে post নিজে থেকেই hide হয়।"
         footer={
           <>
             <Button variant="outline" onClick={() => setReportOpen(false)}>
@@ -458,8 +458,8 @@ export function PostCard({ post: initial, viewer, focused, onRemove }: PostCardP
       <Modal
         open={deleteOpen}
         onClose={() => setDeleteOpen(false)}
-        title="Post muche felbe?"
-        description="Comment, reaction shoho post-ti chirodiner jonno chole jabe."
+        title="Post মুছে ফেলবে?"
+        description="Comment, reaction সহ post-টি চিরদিনের জন্য চলে যাবে।"
         size="sm"
         footer={
           <>

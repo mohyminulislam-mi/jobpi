@@ -17,7 +17,7 @@ const DOC_KINDS: { key: CompanyDocument['kind']; label: string }[] = [
   { key: 'tradeLicense', label: 'Trade License' },
   { key: 'tin', label: 'TIN Certificate' },
   { key: 'officePhoto', label: 'Office photo' },
-  { key: 'other', label: 'Onno document' },
+  { key: 'other', label: 'অন্য document' },
 ];
 
 const input = 'mt-1.5 h-11 w-full rounded-xl border border-line bg-white px-3 text-sm focus:border-brand-400 focus:outline-none';
@@ -27,7 +27,7 @@ const label = 'block text-sm font-semibold text-ink';
 async function upload(path: string, form: FormData): Promise<{ company: OwnCompany }> {
   const res = await fetch(`/api/employer/${path}`, { method: 'POST', body: form });
   const json = await res.json().catch(() => null);
-  if (!res.ok || !json?.success) throw new Error(json?.message ?? 'Upload hoy ni, abar chesta koro.');
+  if (!res.ok || !json?.success) throw new Error(json?.message ?? 'Upload হয়নি, আবার চেষ্টা করো।');
   return json.data;
 }
 
@@ -36,7 +36,7 @@ function ProfileFields({ company }: { company?: OwnCompany | null }) {
   return (
     <>
       <label className={label}>
-        Company-r naam
+        Company-র নাম
         <input name="name" required minLength={2} maxLength={150} defaultValue={company?.name} className={input} />
       </label>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -85,13 +85,13 @@ function ProfileFields({ company }: { company?: OwnCompany | null }) {
         <input name="website" maxLength={300} placeholder="www.company.com" defaultValue={company?.website} className={input} />
       </label>
       <label className={label}>
-        Company somporke
+        Company সম্পর্কে
         <textarea
           name="about"
           rows={5}
           maxLength={5000}
           defaultValue={company?.about}
-          placeholder="Ki kaj koren, kon project-e engineer lage, office culture…"
+          placeholder="কী কাজ করেন, কোন project-এ engineer লাগে, office culture…"
           className="mt-1.5 w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm focus:border-brand-400 focus:outline-none"
         />
       </label>
@@ -124,9 +124,9 @@ export function CompanySetup() {
   return (
     <div className="mx-auto max-w-2xl rounded-2xl border border-line bg-white p-6 shadow-card sm:p-8">
       <p className="text-sm font-semibold text-brand-700">Step 1 / 2</p>
-      <h1 className="mt-1 text-2xl font-bold text-ink">Tomar company toiri koro</h1>
+      <h1 className="mt-1 text-2xl font-bold text-ink">তোমার company তৈরি করো</h1>
       <p className="mt-2 text-sm text-ink-muted">
-        Company toiri hole Trade License / TIN upload koro. Admin verify korle job post kora jabe ar &ldquo;Verified&rdquo; badge dekhabe.
+        Company তৈরি হলে Trade License / TIN upload করো। Admin verify করলে job post করা যাবে আর &ldquo;Verified&rdquo; badge দেখাবে।
       </p>
       <form onSubmit={submit} className="mt-6 space-y-4">
         <ProfileFields />
@@ -136,7 +136,7 @@ export function CompanySetup() {
           </p>
         )}
         <Button type="submit" disabled={busy} fullWidth>
-          {busy ? 'Toiri hocche…' : 'Company toiri koro'}
+          {busy ? 'তৈরি হচ্ছে…' : 'Company তৈরি করো'}
         </Button>
       </form>
     </div>
@@ -151,7 +151,7 @@ function StatusBanner({ company }: { company: OwnCompany }) {
       <div className="flex items-start gap-3 rounded-2xl border border-brand-200 bg-brand-50 p-4 text-sm text-brand-800">
         <BadgeCheck className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
         <p>
-          <span className="font-bold">Verified company.</span> Naam bodlale admin abar verify korbe.
+          <span className="font-bold">Verified company.</span> নাম বদলালে admin আবার verify করবে।
         </p>
       </div>
     );
@@ -161,7 +161,7 @@ function StatusBanner({ company }: { company: OwnCompany }) {
       <div className="flex items-start gap-3 rounded-2xl border border-danger/30 bg-danger-soft p-4 text-sm text-danger">
         <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
         <p>
-          <span className="font-bold">Company suspended.</span> {company.requestNote || 'Support-e jogajog koro.'}
+          <span className="font-bold">Company suspended.</span> {company.requestNote || 'Support-এ যোগাযোগ করো।'}
         </p>
       </div>
     );
@@ -170,13 +170,13 @@ function StatusBanner({ company }: { company: OwnCompany }) {
     <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
       <Clock className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
       <div>
-        <p className="font-bold">{company.documents.length ? 'Verification-er opekkhay' : 'Verification-er kagoj upload koro'}</p>
+        <p className="font-bold">{company.documents.length ? 'Verification-এর অপেক্ষায়' : 'Verification-এর কাগজ upload করো'}</p>
         <p className="mt-0.5">
           {company.requestNote
-            ? `Admin bolechen: ${company.requestNote}`
+            ? `Admin বলেছেন: ${company.requestNote}`
             : company.documents.length
-              ? 'Admin sadharonoto 1–2 kormodiboshe review koren.'
-              : 'Trade License ba TIN certificate (PDF/JPG/PNG, 5 MB porjonto) din.'}
+              ? 'Admin সাধারণত ১–২ কর্মদিবসে review করেন।'
+              : 'Trade License বা TIN certificate (PDF/JPG/PNG, 5 MB পর্যন্ত) দিন।'}
         </p>
       </div>
     </div>
@@ -188,7 +188,7 @@ export function CompanyProfileEditor({ initial, justCreated }: { initial: OwnCom
   const [company, setCompany] = useState(initial);
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(
-    justCreated ? { ok: true, text: 'Company toiri hoyeche. Ebar verification-er kagoj upload koro.' } : null,
+    justCreated ? { ok: true, text: 'Company তৈরি হয়েছে। এবার verification-এর কাগজ upload করো।' } : null,
   );
   const [kind, setKind] = useState<CompanyDocument['kind']>('tradeLicense');
   const docInput = useRef<HTMLInputElement>(null);
@@ -213,7 +213,7 @@ export function CompanyProfileEditor({ initial, justCreated }: { initial: OwnCom
   function save(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const body = Object.fromEntries(new FormData(e.currentTarget));
-    void run('save', () => employerFetch('company', { method: 'PUT', body }), 'Company profile save hoyeche.');
+    void run('save', () => employerFetch('company', { method: 'PUT', body }), 'Company profile save হয়েছে।');
   }
 
   function pickDoc(e: React.ChangeEvent<HTMLInputElement>) {
@@ -223,7 +223,7 @@ export function CompanyProfileEditor({ initial, justCreated }: { initial: OwnCom
     const form = new FormData();
     form.set('kind', kind);
     form.set('file', file);
-    void run('doc', () => upload('company/documents', form), 'Document upload hoyeche — admin review korbe.');
+    void run('doc', () => upload('company/documents', form), 'Document upload হয়েছে — admin review করবে।');
   }
 
   function pickPhoto(e: React.ChangeEvent<HTMLInputElement>) {
@@ -240,10 +240,10 @@ export function CompanyProfileEditor({ initial, justCreated }: { initial: OwnCom
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-ink">Company Profile</h1>
-          <p className="mt-1 text-sm text-ink-muted">Student-ra ei tottho company page-e dekhbe.</p>
+          <p className="mt-1 text-sm text-ink-muted">Student-রা এই তথ্য company page-এ দেখবে।</p>
         </div>
         <a href={`/company/${company.slug}`} target="_blank" rel="noopener noreferrer" className="text-sm font-semibold text-brand-700 hover:underline">
-          Public page dekho →
+          Public page দেখো →
         </a>
       </div>
 
@@ -255,21 +255,21 @@ export function CompanyProfileEditor({ initial, justCreated }: { initial: OwnCom
         </p>
       )}
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <form onSubmit={save} className="space-y-4 rounded-2xl border border-line bg-white p-6 shadow-card">
           <h2 className="text-lg font-bold text-ink">Profile</h2>
           <fieldset disabled={locked} className="space-y-4">
             <ProfileFields company={company} />
           </fieldset>
           <Button type="submit" disabled={locked || busy === 'save'}>
-            {busy === 'save' ? 'Save hocche…' : 'Save changes'}
+            {busy === 'save' ? 'Save হচ্ছে…' : 'Save changes'}
           </Button>
         </form>
 
         <div className="space-y-6">
           <section className="rounded-2xl border border-line bg-white p-6 shadow-card">
             <h2 className="text-lg font-bold text-ink">Verification documents</h2>
-            <p className="mt-1 text-sm text-ink-muted">Shudhu admin dekhte pay. PDF / JPG / PNG, 5 MB.</p>
+            <p className="mt-1 text-sm text-ink-muted">শুধু admin দেখতে পায়। PDF / JPG / PNG, 5 MB।</p>
             <ul className="mt-4 space-y-2">
               {company.documents.map((d, i) => (
                 <li key={`${d.url}-${i}`} className="flex items-center gap-3 rounded-xl border border-line px-3 py-2.5">
@@ -281,7 +281,7 @@ export function CompanyProfileEditor({ initial, justCreated }: { initial: OwnCom
                     type="button"
                     disabled={!!busy || locked}
                     onClick={() => run('doc', () => employerFetch(`company/documents/${i}`, { method: 'DELETE' }))}
-                    aria-label={`${d.name} muche fel`}
+                    aria-label={`${d.name} মুছে ফেলো`}
                     className="rounded-lg p-1.5 text-ink-muted hover:bg-page hover:text-danger disabled:opacity-50"
                   >
                     <Trash2 className="h-4 w-4" aria-hidden />
@@ -306,7 +306,7 @@ export function CompanyProfileEditor({ initial, justCreated }: { initial: OwnCom
 
           <section className="rounded-2xl border border-line bg-white p-6 shadow-card">
             <h2 className="text-lg font-bold text-ink">Office photos</h2>
-            <p className="mt-1 text-sm text-ink-muted">Company page-er &ldquo;Overview&rdquo;-e dekhabe (6ta porjonto).</p>
+            <p className="mt-1 text-sm text-ink-muted">Company page-এর &ldquo;Overview&rdquo;-তে দেখাবে (৬টা পর্যন্ত)।</p>
             <div className="mt-4 grid grid-cols-3 gap-2">
               {company.photos.map((src, i) => (
                 <div key={`${src}-${i}`} className="group relative aspect-square overflow-hidden rounded-xl bg-page">
@@ -316,7 +316,7 @@ export function CompanyProfileEditor({ initial, justCreated }: { initial: OwnCom
                     type="button"
                     disabled={!!busy || locked}
                     onClick={() => run('photo', () => employerFetch(`company/photos/${i}`, { method: 'DELETE' }))}
-                    aria-label={`Photo ${i + 1} muche fel`}
+                    aria-label={`Photo ${i + 1} মুছে ফেলো`}
                     className="absolute right-1 top-1 rounded-lg bg-white/90 p-1 text-danger opacity-0 transition group-hover:opacity-100 focus:opacity-100"
                   >
                     <Trash2 className="h-4 w-4" aria-hidden />

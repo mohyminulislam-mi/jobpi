@@ -7,7 +7,7 @@ import { SITE_URL } from '@/lib/site';
 export const dynamic = 'force-dynamic';
 
 type Entry = { slug: string; updatedAt: string | null };
-type SitemapData = { jobs: Entry[]; circulars: Entry[]; blogs: Entry[]; companies: Entry[] };
+type SitemapData = { jobs: Entry[]; circulars: Entry[]; blogs: Entry[]; companies: Entry[]; landingPages?: string[] };
 
 const STATIC: [string, MetadataRoute.Sitemap[number]['changeFrequency'], number][] = [
   ['/', 'daily', 1],
@@ -19,6 +19,9 @@ const STATIC: [string, MetadataRoute.Sitemap[number]['changeFrequency'], number]
   ['/pricing', 'monthly', 0.5],
   ['/about', 'yearly', 0.4],
   ['/contact', 'yearly', 0.4],
+  ['/safety', 'yearly', 0.4],
+  ['/privacy', 'yearly', 0.2],
+  ['/terms', 'yearly', 0.2],
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
@@ -42,6 +45,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       });
     }
   };
+  // Job landing pages with enough live jobs: /jobs/technology/civil …
+  for (const path of data.landingPages ?? []) out.push({ url: `${SITE_URL}${path}`, changeFrequency: 'daily', priority: 0.8 });
   add('/jobs', data.jobs, 'daily', 0.8);
   add('/govt-circular', data.circulars, 'daily', 0.8);
   add('/blog', data.blogs, 'weekly', 0.6);

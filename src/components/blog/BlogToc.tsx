@@ -23,7 +23,7 @@ export function BlogToc({ items }: { items: { id: string; text: string }[] }) {
 
   if (!items.length) return null;
   return (
-    <nav aria-labelledby="toc-title" className="rounded-3xl border border-line bg-white p-6 shadow-card">
+    <nav aria-labelledby="toc-title" className="rounded-2xl border border-line bg-white p-6 shadow-card">
       <h2 id="toc-title" className="font-bold text-forest">
         On this page
       </h2>

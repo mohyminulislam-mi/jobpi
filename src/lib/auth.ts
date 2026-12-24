@@ -9,7 +9,6 @@ import type { NextResponse } from 'next/server';
  */
 export const COOKIE_NAME = 'jobpi_token';
 
-/** Next 15: the request cookies are async. */
 export async function getSessionToken(): Promise<string | null> {
   return (await cookies()).get(COOKIE_NAME)?.value ?? null;
 }

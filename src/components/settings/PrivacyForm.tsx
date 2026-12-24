@@ -8,8 +8,8 @@ import type { AccountPrivacy, AccountState } from '@/lib/types';
 import { meRequest } from './account';
 
 const VISIBILITY: { key: AccountPrivacy['profile']; label: string; hint: string; icon: typeof Globe2 }[] = [
-  { key: 'public', label: 'Public', hint: 'Je keu link diye dekhte pabe, Google-eo ashte pare', icon: Globe2 },
-  { key: 'members', label: 'Only jobpi members', hint: 'Login kora user ar recruiter-ra dekhbe', icon: Lock },
+  { key: 'public', label: 'Public', hint: 'যে কেউ link দিয়ে দেখতে পাবে, Google-এও আসতে পারে', icon: Globe2 },
+  { key: 'members', label: 'Only jobpi members', hint: 'Login করা user আর recruiter-রা দেখবে', icon: Lock },
 ];
 
 /**
@@ -56,7 +56,7 @@ export function PrivacyForm({
   return (
     <div>
       <fieldset>
-        <legend className="text-sm font-semibold text-ink">Ke amar profile dekhbe</legend>
+        <legend className="text-sm font-semibold text-ink">কে আমার profile দেখবে</legend>
         <div className="mt-2 grid gap-3 sm:grid-cols-2">
           {VISIBILITY.map((v) => {
             const on = privacy.profile === v.key;
@@ -89,8 +89,8 @@ export function PrivacyForm({
           <Toggle
             checked={privacy.searchable}
             onChange={(v) => save({ ...privacy, searchable: v }, open)}
-            label="Recruiter search-e dekhao"
-            description="Company-ra candidate khujle tomar profile ashbe (profile 80%+ hole)."
+            label="Recruiter search-এ দেখাও"
+            description="Company-রা candidate খুঁজলে তোমার profile আসবে (profile 80%+ হলে)।"
           />
         </li>
         )}
@@ -100,7 +100,7 @@ export function PrivacyForm({
               checked={open}
               onChange={(v) => save(privacy, v)}
               label="Open to work"
-              description="Profile-e lime badge dekhabe, recruiter bujhbe tumi job khujcho."
+              description="Profile-এ lime badge দেখাবে, recruiter বুঝবে তুমি job খুঁজছো।"
             />
           </li>
         )}

@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { cn } from '@/lib/cn';
+import { PiMark } from './PiMark';
 
 interface LogoProps {
   /** "light" on white backgrounds, "dark" on forest (footer, login, admin). */
@@ -13,14 +14,12 @@ interface LogoProps {
 export function Logo({ tone = 'light', suffix = '.com.bd', href = '/', className }: LogoProps) {
   return (
     <Link href={href} className={cn('inline-flex items-center gap-2.5', className)} aria-label="jobpi.com.bd home">
-      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-brand-700 shadow-card">
-        <span className="font-serif text-2xl font-bold leading-none text-lime" aria-hidden>
-          π
-        </span>
+      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 shadow-[inset_0_-3px_0_rgba(0,0,0,0.12)]">
+        <PiMark bold className="h-[13px] text-lime" />
       </span>
-      <span className={cn('text-2xl font-extrabold tracking-tight', tone === 'dark' ? 'text-white' : 'text-forest')}>
+      <span className={cn('text-[26px] font-extrabold leading-none tracking-[-0.04em]', tone === 'dark' ? 'text-white' : 'text-forest')}>
         jobpi
-        <span className={cn('ml-0.5 text-sm font-semibold', tone === 'dark' ? 'text-lime' : 'text-brand-600')}>{suffix}</span>
+        <span className={cn('ml-0.5 text-[13px] font-semibold tracking-normal', tone === 'dark' ? 'text-lime' : 'text-brand-600')}>{suffix}</span>
       </span>
     </Link>
   );

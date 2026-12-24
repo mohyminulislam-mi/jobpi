@@ -24,7 +24,8 @@ export function RangeSelect({ days }: { days: number }) {
       disabled={pending}
       onChange={(e) => start(() => router.push(`/employer?days=${e.target.value}`, { scroll: false }))}
       options={OPTIONS}
-      wrapperClassName="sm:w-56"
+      className="!h-[42px]"
+      wrapperClassName="sm:w-[200px]"
     />
   );
 }

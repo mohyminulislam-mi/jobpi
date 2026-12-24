@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Breadcrumb, type Crumb } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { Container } from './Container';
+import { PiMark } from './PiMark';
 
 interface PageHeroProps {
   title: ReactNode;
@@ -24,17 +25,12 @@ export function PageHero({ title, subtitle, breadcrumb, align = 'left', overlap,
   const center = align === 'center';
   return (
     <section className={cn('relative overflow-hidden bg-hero-forest text-white', className)}>
-      <span
-        aria-hidden
-        className="pointer-events-none absolute -bottom-10 right-[6%] select-none font-serif text-[220px] font-bold leading-none text-white/[0.05] md:text-[300px]"
-      >
-        π
-      </span>
-      <Container className={cn('relative pt-14', overlap ? 'pb-28' : 'pb-16', center && 'text-center')}>
-        {breadcrumb && <Breadcrumb tone="dark" items={breadcrumb} className={cn('mb-4', center && 'flex justify-center')} />}
-        <h1 className="text-4xl font-extrabold tracking-tight md:text-6xl">{title}</h1>
-        {subtitle && <p className={cn('mt-5 max-w-2xl text-lg text-white/70', center && 'mx-auto')}>{subtitle}</p>}
-        {children && <div className={cn('mt-8', center && 'flex justify-center')}>{children}</div>}
+      <Container className={cn('relative pt-14 md:pt-[54px]', overlap ? 'pb-[102px]' : 'pb-14 md:pb-[58px]', center && 'text-center')}>
+        <PiMark className="pointer-events-none absolute right-6 top-[81px] h-32 text-lime/[0.08] md:right-[76px] md:h-[178px]" />
+        {breadcrumb && <Breadcrumb tone="dark" items={breadcrumb} className={cn('relative mb-2.5', center && 'flex justify-center')} />}
+        <h1 className="relative text-4xl font-extrabold leading-[1.15] tracking-[-0.03em] md:text-[50px]">{title}</h1>
+        {subtitle && <p className={cn('relative mt-2.5 max-w-[640px] text-base text-white/65 md:text-[17px] md:leading-[26px]', center && 'mx-auto')}>{subtitle}</p>}
+        {children && <div className={cn('relative mt-6', center && 'flex justify-center')}>{children}</div>}
       </Container>
     </section>
   );

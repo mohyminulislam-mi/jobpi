@@ -14,7 +14,10 @@ export type Swatch =
 
 export type Technology =
   | 'civil' | 'electrical' | 'mechanical' | 'computer' | 'electronics'
-  | 'power' | 'rac' | 'automobile' | 'chemical' | 'textile';
+  | 'power' | 'rac' | 'automobile' | 'chemical' | 'textile' | 'architecture';
+
+/** What a blog article can be about. */
+export type ArticleTechnology = Technology;
 
 export type Division =
   | 'dhaka' | 'chattogram' | 'rajshahi' | 'khulna' | 'sylhet'
@@ -26,6 +29,10 @@ export type Experience = 'fresher' | '1-2' | '3-5' | '5+';
 
 export type JobKind = 'private' | 'govt' | 'internship' | 'ngo';
 export type EmploymentType = 'full-time' | 'part-time' | 'contract' | 'shift' | 'internship';
+export type JobShift = 'day' | 'night' | 'rotating';
+export type JobWorkplace = 'site' | 'office' | 'factory';
+export type JobFacility = 'housing' | 'food' | 'transport' | 'overtime';
+export type JobPoster = 'company' | 'agency';
 export type JobTag = 'urgent' | 'fresher' | 'featured' | 'remote';
 // draft = employer still writing; flagged = broke the diploma-only rule; rejected = an admin said no. None is public.
 export type JobStatus = 'draft' | 'pending' | 'flagged' | 'active' | 'paused' | 'closed' | 'rejected';
@@ -50,6 +57,13 @@ export interface Job {
   division: Division;
   area: string;
   employmentType: EmploymentType;
+  /** Work details; '' / missing = the employer did not say. */
+  shift?: JobShift | '';
+  workplace?: JobWorkplace | '';
+  facilities?: JobFacility[];
+  postedBy?: JobPoster;
+  /** Seed record: no structured data, not indexed. */
+  isDemo?: boolean;
   /** Monthly BDT. null = not shown (e.g. "Negotiable" with no range). */
   salaryMin: number | null;
   salaryMax: number | null;
@@ -78,6 +92,14 @@ export interface Job {
   boostRequest?: { featured: boolean; urgent: boolean; smsBlast: boolean; total: number; paid: boolean } | null;
 }
 
+/** Saved search ("Save this search as alert"). */
+export interface SearchAlert {
+  id: ID;
+  label: string;
+  href: string;
+  createdAt: ISODate;
+}
+
 /* ----------------------------------------------------------- Companies */
 
 export type CompanyStatus = 'pending' | 'verified' | 'suspended';
@@ -91,6 +113,7 @@ export interface CompanyDocument {
 
 export interface Company {
   id: ID;
+  isDemo?: boolean;
   slug: string;
   name: string;
   initials: string;
@@ -166,6 +189,10 @@ export interface GovtCircular {
   deadline: ISODate;
   pdfUrl: string;
   applyUrl: string;
+  /** Official notice this page was written from, and when an admin last compared them. */
+  sourceUrl?: string;
+  lastCheckedAt?: ISODate | null;
+  isDemo?: boolean;
   stage: CircularStage;
   examDate?: ISODate;
   /** Bangla step-by-step apply guide. */
@@ -250,7 +277,10 @@ export interface AccountPrivacy {
 }
 
 /** User without secrets — safe to send to the browser. */
-export type PublicUser = Omit<User, 'passwordHash'>;
+export type PublicUser = Omit<User, 'passwordHash'> & {
+  /** false = signed up with Google and has not chosen a password. Own account only. */
+  hasPassword?: boolean;
+};
 
 export interface ExperienceEntry {
   title: string;
@@ -589,6 +619,9 @@ export interface PricingData {
 
 export type BlogCategory = 'exam-prep' | 'career' | 'internship' | 'salary' | 'interview' | 'govt-job';
 
+/** Button block after an article. */
+export type BlogCta = 'none' | 'jobs' | 'circular' | 'internship' | 'job_alert';
+
 /** Blog card (jobfy-server `GET /api/blog`, design 09). */
 export interface BlogPost {
   id: ID;
@@ -599,6 +632,8 @@ export interface BlogPost {
   tags: string[];
   /** Cloudinary cover, or null → gradient + category icon. */
   cover: string | null;
+  /** Alt text of the cover; the title when the editor left it empty. */
+  coverAlt: string;
   author: string;
   readMinutes: number;
   views: number;
@@ -622,13 +657,33 @@ export interface BlogArticle {
     seoTitle: string;
     seoDescription: string;
     faqs: { question: string; answer: string }[];
-    updatedAt: ISODate;
+    /** Last "major content update", null when there was none. */
+    updatedAt: ISODate | null;
+    sources: { title: string; url: string }[];
+    factCheckedAt: ISODate | null;
+    reviewedBy: string;
+    reviewerRole: string;
+    technologies: ArticleTechnology[];
+    ctaType: BlogCta;
+    /** Empty = the article's own URL. */
+    canonicalUrl: string;
+    noindex: boolean;
+    ogTitle: string;
+    ogDescription: string;
+    ogImage: string;
   };
   toc: { id: string; text: string }[];
   related: BlogPost[];
+  /** Up to 3 live jobs for the article's technologies. */
+  jobs: (Job & { company: Company })[];
   /** "PWD SAE (Civil) — 120 posts · View Circular" card. */
   circular: { id: ID; slug: string; title: string; org: string; posts: number | null; deadline: ISODate | null } | null;
   viewer: { loggedIn: boolean; liked: boolean; saved: boolean };
+}
+
+/** The article moved: its old slug answers with the new one. */
+export interface BlogRedirect {
+  redirectTo: string;
 }
 
 export type HomeSectionKey =

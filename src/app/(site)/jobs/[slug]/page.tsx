@@ -4,7 +4,6 @@ import { notFound } from 'next/navigation';
 import {
   ArrowRight,
   Banknote,
-  BadgeCheck,
   Briefcase,
   CalendarDays,
   Check,
@@ -22,6 +21,8 @@ import { BookmarkButton } from '@/components/jobs/BookmarkButton';
 import { EligibilityCard } from '@/components/jobs/EligibilityCard';
 import { ShareButton } from '@/components/jobs/ShareButton';
 import { Container } from '@/components/site/Container';
+import { SafetyNote } from '@/components/site/SafetyNote';
+import { VerifiedBadge } from '@/components/site/VerifiedBadge';
 import {
   AdSlot,
   Badge,
@@ -34,7 +35,7 @@ import {
   type Step,
 } from '@/components/ui';
 import { cn } from '@/lib/cn';
-import { DIVISION_LABEL, EMPLOYMENT_TYPE_LABEL, TECHNOLOGY_BY_KEY, technologyLabel } from '@/lib/constants';
+import { DIVISION_LABEL, EMPLOYMENT_TYPE_LABEL, TECHNOLOGY_BY_KEY, technologyLabel, workTags } from '@/lib/constants';
 import {
   getMyApplication,
   getActiveAd,
@@ -69,8 +70,8 @@ async function load(slug: string) {
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params;
   const job = await load(params.slug);
-  if (!job) return { title: 'Job not found | jobpi' };
-  const title = `${job.title} — ${job.company.name} | jobpi`;
+  if (!job) return { title: 'Job not found' };
+  const title = `${job.title} — ${job.company.name}`;
   const description = `${job.title} at ${job.company.name}, ${job.area}. ${formatSalaryRange(job.salaryMin, job.salaryMax)}. ${job.summary}`.slice(0, 160);
   return { title, description, alternates: { canonical: `/jobs/${job.slug}` }, openGraph: { title, description, type: 'website', url: `/jobs/${job.slug}` } };
 }
@@ -113,10 +114,10 @@ function jobPostingLd(job: JobWithCompany) {
 
 function CheckList({ items }: { items: string[] }) {
   return (
-    <ul className="space-y-3">
+    <ul className="space-y-[11px]">
       {items.map((t) => (
         <li key={t} className="flex gap-3 text-[15px] text-ink">
-          <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+          <span className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-brand-100 text-brand-600">
             <Check className="h-3.5 w-3.5" strokeWidth={3} aria-hidden />
           </span>
           {t}
@@ -136,7 +137,7 @@ export default async function JobDetailsPage(props: Props) {
   const now = new Date();
   const viewer = await getViewer();
   const role = viewer?.user.role ?? null;
-  const token = viewer?.user.role === 'student' ? (await getSessionToken()) : null;
+  const token = viewer?.user.role === 'student' ? await getSessionToken() : null;
   const [similar, savedIds, application, ad] = await Promise.all([
     similarJobs(job, 3),
     listSavedIds(),
@@ -213,59 +214,61 @@ export default async function JobDetailsPage(props: Props) {
   ) : null;
 
   return (
-    <div className="bg-page pb-28 pt-6 sm:pt-8 lg:pb-20">
-      <script type="application/ld+json" // `<` escaped so employer text can never close the script tag.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jobPostingLd(job)).replace(/</g, '\\u003c') }} />
+    <div className="bg-page pb-28 pt-6 lg:pb-20">
+      {/* Google rule: no JobPosting for a closed job. Demo jobs are never real openings. */}
+      {!closed && !job.isDemo && (
+        <script
+          type="application/ld+json" // `<` escaped so employer text can never close the script tag.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jobPostingLd(job)).replace(/</g, '\\u003c') }}
+        />
+      )}
       <Container>
         <Breadcrumb
           items={[
             { label: 'Home', href: '/' },
             { label: 'Find Jobs', href: '/jobs' },
-            ...(firstTech ? [{ label: TECHNOLOGY_BY_KEY[firstTech].label, href: `/jobs?tech=${firstTech}` }] : []),
+            ...(firstTech ? [{ label: TECHNOLOGY_BY_KEY[firstTech].label, href: `/jobs/technology/${firstTech}` }] : []),
             { label: job.title },
           ]}
         />
 
         {/* Header */}
-        <header className="relative mt-5 overflow-hidden rounded-2xl border border-line bg-white p-6 shadow-card sm:p-8">
+        <header className="relative mt-4 overflow-hidden rounded-2xl border border-line bg-white p-5 shadow-card sm:p-8">
           <span aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-brand-600 to-lime" />
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
             <div className="flex gap-5">
               <CompanyAvatar
                 name={job.company.name}
                 initials={job.company.initials}
                 color={job.company.color}
                 size="xl"
-                className="hidden rounded-2xl sm:inline-flex"
+                className="!hidden !h-[88px] !w-[88px] !rounded-2xl sm:!inline-flex"
               />
               <div className="min-w-0">
                 {badges.length > 0 && (
                   <div className="flex flex-wrap gap-2">
                     {badges.map((b) => (
-                      <Badge key={b.label} variant={b.variant} className="px-3 py-1 text-sm">
+                      <Badge key={b.label} variant={b.variant} >
                         {b.label}
                       </Badge>
                     ))}
                   </div>
                 )}
-                <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">{job.title}</h1>
-                <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-ink-muted">
-                  <Link href={`/company/${job.company.slug}`} className="text-lg font-bold text-brand-600 hover:underline">
+                <h1 className="mt-2.5 text-[28px] font-extrabold leading-tight tracking-[-0.03em] text-ink sm:text-[32px]">{job.title}</h1>
+                <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[15px] text-ink-muted">
+                  <Link href={`/company/${job.company.slug}`} className="text-base font-bold text-brand-600 hover:underline">
                     {job.company.name}
                   </Link>
                   {job.company.status === 'verified' && (
-                    <>
-                      <BadgeCheck className="h-5 w-5 fill-brand-600 text-white" aria-hidden />
-                      <span>· Verified employer</span>
-                    </>
+                    <VerifiedBadge />
                   )}
                   {job.company.reviewCount > 0 && (
                     <span className="flex items-center gap-1">
                       · {job.company.rating.toFixed(1)} <Star className="h-4 w-4" aria-label="rating" />
                     </span>
                   )}
-                </p>
-                <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink-muted sm:text-base">
+                </div>
+                <ul className="mt-3 flex flex-wrap gap-x-[18px] gap-y-2 text-sm text-ink-muted sm:text-[15px]">
                   {meta.map(({ icon: Icon, text }) => (
                     <li key={text} className="flex items-center gap-1.5">
                       <Icon className="h-4 w-4 text-brand-600" aria-hidden /> {text}
@@ -276,9 +279,9 @@ export default async function JobDetailsPage(props: Props) {
             </div>
 
             <div className="flex shrink-0 flex-col gap-3 lg:items-end">
-              <p className="text-3xl font-extrabold text-brand-600">
+              <p className="text-[26px] font-extrabold leading-8 tracking-[-0.02em] text-brand-600">
                 {salary}
-                {job.salaryMin != null && <span className="text-base font-medium text-ink-muted">/month</span>}
+                {job.salaryMin != null && <span className="text-[15px] font-medium tracking-normal text-ink-muted">/month</span>}
               </p>
               <div className="flex items-center gap-3">
                 <BookmarkButton
@@ -303,16 +306,16 @@ export default async function JobDetailsPage(props: Props) {
         <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
           <div className="flex min-w-0 flex-col gap-6">
             <Card padding="lg">
-              <h2 className="text-2xl font-bold text-ink">Job Overview</h2>
-              <dl className="mt-5 grid gap-4 sm:grid-cols-2">
+              <h2 className="text-xl font-bold text-ink">Job Overview</h2>
+              <dl className="mt-4 grid gap-3.5 sm:grid-cols-2">
                 {overview.map(({ icon: Icon, label, value }) => (
-                  <div key={label} className="flex items-center gap-4 rounded-2xl bg-page p-4">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white text-brand-600 shadow-card">
+                  <div key={label} className="flex items-center gap-3.5 rounded-[14px] bg-page px-4 py-3">
+                    <span className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl bg-white text-brand-600">
                       <Icon className="h-5 w-5" aria-hidden />
                     </span>
                     <div className="min-w-0">
-                      <dt className="text-sm text-ink-muted">{label}</dt>
-                      <dd className="font-bold text-ink">{value}</dd>
+                      <dt className="text-[13px] leading-[18px] text-ink-muted">{label}</dt>
+                      <dd className="text-[15px] font-bold leading-[22px] text-ink">{value}</dd>
                     </div>
                   </div>
                 ))}
@@ -321,13 +324,13 @@ export default async function JobDetailsPage(props: Props) {
 
             {job.responsibilities.length > 0 && (
               <Card padding="lg">
-                <h2 className="mb-5 text-2xl font-bold text-ink">Responsibilities</h2>
+                <h2 className="mb-4 text-xl font-bold text-ink">Responsibilities</h2>
                 <CheckList items={job.responsibilities} />
               </Card>
             )}
 
             <Card padding="lg">
-              <h2 className="mb-5 text-2xl font-bold text-ink">Requirements</h2>
+              <h2 className="mb-4 text-xl font-bold text-ink">Requirements</h2>
               <CheckList items={job.requirements} />
               {job.skills.length > 0 && (
                 <ul className="mt-5 flex flex-wrap gap-2">
@@ -335,8 +338,8 @@ export default async function JobDetailsPage(props: Props) {
                     <li
                       key={s}
                       className={cn(
-                        'rounded-lg px-3.5 py-1.5 text-sm font-semibold',
-                        match?.matchedSkills.includes(s) ? 'bg-brand-50 text-brand-700' : 'bg-page text-ink',
+                        'rounded-lg px-3 py-1 text-[13px] font-semibold leading-5',
+                        match?.matchedSkills.includes(s) ? 'bg-brand-100 text-brand-700' : 'bg-chip text-ink-soft',
                       )}
                     >
                       {match?.matchedSkills.includes(s) && <Check className="mr-1 inline h-3.5 w-3.5" aria-label="you have this" />}
@@ -347,15 +350,15 @@ export default async function JobDetailsPage(props: Props) {
               )}
             </Card>
 
-            <section className="flex flex-col gap-5 rounded-2xl border border-brand-200 bg-brand-50 p-6 sm:flex-row sm:items-center sm:p-8">
-              <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-forest text-lime">
+            <section className="flex flex-col gap-[18px] rounded-2xl border border-brand-200 bg-brand-100 p-5 sm:flex-row sm:items-center sm:p-[30px]">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-forest text-lime">
                 <Sparkles className="h-7 w-7" aria-hidden />
               </span>
               <div className="min-w-0 flex-1">
-                <h2 className="text-xl font-bold text-ink">Jobpi AI: এই job-এর জন্য prepare হও</h2>
-                <p className="mt-1 text-ink-muted">এই পোস্টের জন্য সম্ভাব্য ১০টি viva প্রশ্ন, CV tips আর cover letter এক click-এ।</p>
+                <h2 className="text-lg font-bold text-ink">Jobpi AI: এই job-এর জন্য prepare হও</h2>
+                <p className="mt-1 text-sm text-ink-muted">এই পোস্টের জন্য সম্ভাব্য ১০টি viva প্রশ্ন, CV tips আর cover letter এক click-এ।</p>
               </div>
-              <Button href={`/ai?job=${job.slug}&mode=prep`} variant="dark" size="lg" icon={Sparkles}>
+              <Button href={`/ai?job=${job.slug}&mode=prep`} variant="dark" icon={Sparkles}>
                 Prepare with AI
               </Button>
             </section>
@@ -363,6 +366,7 @@ export default async function JobDetailsPage(props: Props) {
 
           <aside className="flex min-w-0 flex-col gap-6">
             <EligibilityCard match={match} role={role} loginHref={loginHref} />
+            <SafetyNote targetType="job" targetId={job.id} loggedIn={!!viewer} />
 
             <Card>
               <h2 className="mb-5 text-lg font-bold text-ink">How to Apply</h2>
@@ -375,11 +379,11 @@ export default async function JobDetailsPage(props: Props) {
                 <ul className="divide-y divide-line">
                   {similar.map((s) => (
                     <li key={s.id}>
-                      <Link href={`/jobs/${s.slug}`} className="flex items-center gap-3 py-4 hover:opacity-80">
+                      <Link href={`/jobs/${s.slug}`} className="flex items-center gap-3 py-3 hover:opacity-80">
                         <CompanyAvatar name={s.company.name} initials={s.company.initials} color={s.company.color} size="md" />
                         <span className="min-w-0">
-                          <span className="block truncate font-bold text-ink">{s.title}</span>
-                          <span className="block truncate text-sm text-ink-muted">
+                          <span className="block truncate text-[15px] font-bold leading-5 text-ink">{s.title}</span>
+                          <span className="block truncate text-[13px] text-ink-muted">
                             {s.company.name} · {s.area.split(',').pop()!.trim()} ·{' '}
                             {formatSalaryRange(s.salaryMin, s.salaryMax).replace('BDT ', '')}
                           </span>
@@ -390,7 +394,7 @@ export default async function JobDetailsPage(props: Props) {
                 </ul>
                 {firstTech && (
                   <Link
-                    href={`/jobs?tech=${firstTech}`}
+                    href={`/jobs/technology/${firstTech}`}
                     className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:text-brand-700"
                   >
                     More {TECHNOLOGY_BY_KEY[firstTech].label} jobs <ArrowRight className="h-4 w-4" aria-hidden />
