@@ -27,7 +27,8 @@ const AD_EVERY = 5;
 type SearchParams = Record<string, string | string[] | undefined>;
 
 /** Find Jobs (design 02). All filter state is in the URL, e.g. /jobs?tech=civil&div=dhaka&exp=fresher&page=2. */
-export default async function FindJobsPage({ searchParams }: { searchParams: SearchParams }) {
+export default async function FindJobsPage(props: { searchParams: Promise<SearchParams> }) {
+  const searchParams = await props.searchParams;
   const now = new Date();
   const sp = new URLSearchParams(
     Object.entries(searchParams).flatMap(([k, v]) => (v == null ? [] : [[k, Array.isArray(v) ? v[0] : v]])),

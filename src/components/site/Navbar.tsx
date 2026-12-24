@@ -88,7 +88,12 @@ function UserMenu({ user }: { user: NavUser }) {
         aria-haspopup="menu"
         className="flex items-center gap-3 rounded-xl p-1 pr-2 text-left hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400"
       >
-        {user.role === 'employer' && <Badge variant="dark" className="rounded-full px-3 py-1.5 text-sm">Employer</Badge>}
+        {user.role === 'employer' && (
+          // Hidden on phones: no room next to the hamburger
+          <span className="hidden sm:inline-flex">
+            <Badge variant="dark" className="rounded-full px-3 py-1.5 text-sm">Employer</Badge>
+          </span>
+        )}
         <UserAvatar name={user.name} color="teal" size="md" />
         {user.role !== 'employer' && (
           <span className="hidden leading-tight xl:block">

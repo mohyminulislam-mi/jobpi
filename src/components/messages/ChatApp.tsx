@@ -228,7 +228,7 @@ export function ChatApp({
   const other = active ? others(active, me)[0] : null;
 
   return (
-    <div className="grid h-[calc(100dvh-72px-3rem)] min-h-[560px] overflow-hidden rounded-3xl border border-line bg-white shadow-card md:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)_300px]">
+    <div className="grid grid-cols-1 h-[calc(100dvh-72px-3rem)] min-h-[560px] overflow-hidden rounded-3xl border border-line bg-white shadow-card md:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)_300px]">
       {/* ---------------- conversation list */}
       <aside className={cn('flex min-h-0 flex-col border-line md:border-r', active && 'hidden md:flex')}>
         <div className="flex items-center justify-between px-5 pb-4 pt-6">

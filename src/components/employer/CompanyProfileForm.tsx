@@ -255,7 +255,7 @@ export function CompanyProfileEditor({ initial, justCreated }: { initial: OwnCom
         </p>
       )}
 
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <form onSubmit={save} className="space-y-4 rounded-2xl border border-line bg-white p-6 shadow-card">
           <h2 className="text-lg font-bold text-ink">Profile</h2>
           <fieldset disabled={locked} className="space-y-4">

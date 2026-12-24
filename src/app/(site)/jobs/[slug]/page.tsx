@@ -52,7 +52,7 @@ import { getViewer } from '@/lib/session';
 import { SITE_URL } from '@/lib/site';
 import type { Experience } from '@/lib/types';
 
-type Props = { params: { slug: string } };
+type Props = { params: Promise<{ slug: string }> };
 
 const EXPERIENCE_TEXT: Record<Experience, string> = {
   fresher: 'Fresher OK',
@@ -66,7 +66,8 @@ async function load(slug: string) {
   return job && job.status === 'active' ? job : null;
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const job = await load(params.slug);
   if (!job) return { title: 'Job not found | jobpi' };
   const title = `${job.title} — ${job.company.name} | jobpi`;
@@ -126,7 +127,8 @@ function CheckList({ items }: { items: string[] }) {
 }
 
 /** Job Details (design 03). */
-export default async function JobDetailsPage({ params }: Props) {
+export default async function JobDetailsPage(props: Props) {
+  const params = await props.params;
   const job = await load(params.slug);
   if (!job) notFound();
   await recordJobView(job.id);
@@ -134,7 +136,7 @@ export default async function JobDetailsPage({ params }: Props) {
   const now = new Date();
   const viewer = await getViewer();
   const role = viewer?.user.role ?? null;
-  const token = viewer?.user.role === 'student' ? getSessionToken() : null;
+  const token = viewer?.user.role === 'student' ? await getSessionToken() : null;
   const [similar, savedIds, application, ad] = await Promise.all([
     similarJobs(job, 3),
     listSavedIds(),

@@ -14,12 +14,13 @@ import { pageAds } from '@/lib/ads';
 import { compactNumber, formatDate } from '@/lib/format';
 import { getSessionUser } from '@/lib/session';
 
-type Props = { params: { slug: string } };
+type Props = { params: Promise<{ slug: string }> };
 
 export const dynamic = 'force-dynamic';
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const article = await getBlogArticle(params.slug, getSessionToken());
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
+  const article = await getBlogArticle(params.slug, await getSessionToken());
   if (!article) return { title: 'Blog not found' };
   const { post } = article;
   const description = post.seoDescription || post.excerpt;
@@ -55,8 +56,9 @@ function splitForAd(html: string, headings: number): [string, string] {
 const DAY = 86_400_000;
 
 /** Blog Details (README 3.8, design 10). */
-export default async function BlogArticlePage({ params }: Props) {
-  const article = await getBlogArticle(params.slug, getSessionToken());
+export default async function BlogArticlePage(props: Props) {
+  const params = await props.params;
+  const article = await getBlogArticle(params.slug, await getSessionToken());
   if (!article) notFound();
   const { post, toc, related, circular, viewer } = article;
   const cat = categoryOf(post.category);

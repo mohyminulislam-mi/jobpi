@@ -221,7 +221,7 @@ export function AskAiApp({ firstName, technology, initialChats, initialChat, usa
   );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[280px_minmax(0,1fr)_340px]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[280px_minmax(0,1fr)_340px]">
       {/* History */}
       <aside aria-label="Chat history" className="hidden self-start rounded-2xl border border-line bg-white p-5 shadow-card xl:block">
         {history}

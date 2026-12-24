@@ -41,10 +41,11 @@ const FAQ = [
 ];
 
 const TYPES: ContactType[] = ['jobseeker', 'employer', 'advertise', 'report'];
-type Props = { searchParams: { type?: string; subject?: string; plan?: string; link?: string } };
+type Props = { searchParams: Promise<{ type?: string; subject?: string; plan?: string; link?: string }> };
 
 /** Contact (README 3.10, design 20). `?type=employer&subject=plan&plan=premium` comes from Pricing. */
-export default async function ContactPage({ searchParams }: Props) {
+export default async function ContactPage(props: Props) {
+  const searchParams = await props.searchParams;
   const user = await getSessionUser();
   const type: ContactType = TYPES.includes(searchParams.type as ContactType)
     ? (searchParams.type as ContactType)

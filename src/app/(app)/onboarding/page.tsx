@@ -12,16 +12,17 @@ import { getSessionUser } from '@/lib/session';
 export const metadata: Metadata = { title: 'Set up your Diploma Profile | jobpi', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
-type Props = { searchParams: { step?: string; next?: string } };
+type Props = { searchParams: Promise<{ step?: string; next?: string }> };
 
 /**
  * Setup Profile (README 4.1, design 16). Students land here after sign-up.
  * `?step=` opens a step (Find Jobs "Verify Diploma" → ?step=diploma);
  * without it, the first step that isn't done yet.
  */
-export default async function OnboardingPage({ searchParams }: Props) {
+export default async function OnboardingPage(props: Props) {
+  const searchParams = await props.searchParams;
   const user = await getSessionUser();
-  const token = getSessionToken();
+  const token = await getSessionToken();
   if (!user || !token) redirect('/login?next=/onboarding');
   if (user.role === 'admin' || user.role === 'manager') redirect('/dashboard');
   // Employer setup is their own flow (Step 16).

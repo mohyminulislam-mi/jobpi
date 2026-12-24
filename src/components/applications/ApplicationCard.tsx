@@ -41,7 +41,7 @@ export function ApplicationCard({ app }: { app: ApplicationWithJob }) {
         </div>
       </div>
 
-      <div className="mt-6 overflow-x-auto pb-1">
+      <div className="relative mt-6 overflow-x-auto pb-1">
         <Stepper variant="tracker" steps={trackerSteps(app)} className="min-w-[30rem]" />
       </div>
 

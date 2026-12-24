@@ -164,7 +164,7 @@ export default function BlogAdmin() {
               ))}
             </div>
           </div>
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[860px]">
               <thead className="bg-page">
                 <tr>

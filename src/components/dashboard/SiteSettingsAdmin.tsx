@@ -230,7 +230,7 @@ export default function SiteSettingsAdmin() {
         </p>
       )}
 
-      <div className="grid items-start gap-6 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_360px]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_360px]">
         {/* Left nav */}
         <nav className="rounded-2xl border border-line bg-white p-3 shadow-card" aria-label="Settings sections">
           {(

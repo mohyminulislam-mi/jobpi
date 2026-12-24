@@ -31,7 +31,7 @@ const toPublicUser = (u: MeUser): PublicUser => ({
  * logged out or the token is no longer valid. Cached per request.
  */
 export const getSessionUser = cache(async (): Promise<PublicUser | null> => {
-  const token = getSessionToken();
+  const token = await getSessionToken();
   if (!token) return null;
   try {
     const { user } = await apiJson<{ user: MeUser }>('/auth/me', { token });
@@ -57,7 +57,7 @@ export async function getViewer(): Promise<Viewer | null> {
 
 /** The logged-in student's own full profile (roll, CV…); null before onboarding. */
 async function getOwnProfile(): Promise<CandidateProfile | null> {
-  const token = getSessionToken();
+  const token = await getSessionToken();
   return token ? (await getMyProfile(token)).profile : null;
 }
 

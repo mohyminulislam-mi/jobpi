@@ -8,8 +8,8 @@ import { proxyToApi } from '@/lib/apiProxy';
  */
 export const dynamic = 'force-dynamic';
 
-type Ctx = { params: { path: string[] } };
-const proxy = (request: NextRequest, { params }: Ctx) => proxyToApi(request, 'blog', params.path, { optionalAuth: true });
+type Ctx = { params: Promise<{ path: string[] }> };
+const proxy = async (request: NextRequest, ctx: Ctx) => proxyToApi(request, 'blog', (await ctx.params).path, { optionalAuth: true });
 
 export const GET = proxy;
 export const POST = proxy;

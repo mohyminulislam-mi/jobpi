@@ -4,7 +4,8 @@ import { proxyToApi } from '@/lib/apiProxy';
 /** Logged-in employer → jobfy-server `/api/employer/*` (own company: jobs, applicants, internships). */
 export const dynamic = 'force-dynamic';
 
-function forward(request: NextRequest, { params }: { params: { path: string[] } }) {
+async function forward(request: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
+  const params = await ctx.params;
   return proxyToApi(request, 'employer', params.path);
 }
 

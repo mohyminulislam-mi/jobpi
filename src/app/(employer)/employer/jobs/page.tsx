@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: 'My Jobs | jobpi', robots: { index: f
 export const dynamic = 'force-dynamic';
 
 export default async function EmployerJobsPage() {
-  const jobs = await listEmployerJobs(getSessionToken()!);
+  const jobs = await listEmployerJobs((await getSessionToken())!);
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">

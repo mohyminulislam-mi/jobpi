@@ -172,7 +172,7 @@ export function BillingApp({ initial, preselect, result, invoice }: { initial: B
         {data.history.length === 0 ? (
           <p className="mt-2 text-sm text-ink-muted">Ekhono kono payment nei.</p>
         ) : (
-          <div className="mt-3 overflow-x-auto">
+          <div className="relative mt-3 overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead className="text-xs uppercase tracking-wide text-ink-muted">
                 <tr>

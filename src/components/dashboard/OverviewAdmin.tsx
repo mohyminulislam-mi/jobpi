@@ -79,7 +79,7 @@ function MonthlyChart({ data }: { data: Overview['monthly'] }) {
     <div>
       <div className="flex h-72 items-end gap-2 sm:gap-3" role="img" aria-label="Applications and new jobs per month">
         {data.map((d) => (
-          <div key={d.label} className="flex flex-1 items-end justify-center gap-1">
+          <div key={d.label} className="flex h-full flex-1 items-end justify-center gap-1">
             <span
               className="w-1/2 max-w-[28px] rounded-t-md bg-brand-600"
               style={{ height: `${Math.max(2, (d.applications / maxApps) * 100)}%` }}
@@ -95,7 +95,7 @@ function MonthlyChart({ data }: { data: Overview['monthly'] }) {
       </div>
       <div className="mt-3 flex gap-2 sm:gap-3">
         {data.map((d) => (
-          <span key={d.label} className="flex-1 text-center text-sm text-ink-muted">
+          <span key={d.label} className="min-w-0 flex-1 text-center text-[10px] text-ink-muted sm:text-sm">
             {d.label}
           </span>
         ))}
@@ -267,7 +267,7 @@ export default function OverviewAdmin() {
             <KpiCard icon={Banknote} tone="bg-amber-50 text-amber-600" kpi={data.kpis.revenue} label={`Revenue (${data.days} days)`} format={taka} />
           </div>
 
-          <div className="grid gap-6 xl:grid-cols-[1fr_400px]">
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
             <section aria-labelledby="chart" className="rounded-2xl border border-line bg-white p-6 shadow-card">
               <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
                 <h2 id="chart" className="text-xl font-bold text-forest">

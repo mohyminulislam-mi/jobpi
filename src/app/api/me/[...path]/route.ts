@@ -8,7 +8,8 @@ import { proxyToApi } from '@/lib/apiProxy';
  */
 export const dynamic = 'force-dynamic';
 
-function forward(request: NextRequest, { params }: { params: { path: string[] } }) {
+async function forward(request: NextRequest, ctx: { params: Promise<{ path: string[] }> }) {
+  const params = await ctx.params;
   return proxyToApi(request, 'me', params.path);
 }
 

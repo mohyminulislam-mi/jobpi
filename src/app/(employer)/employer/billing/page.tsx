@@ -6,11 +6,12 @@ import { api } from '@/lib/server';
 export const metadata: Metadata = { title: 'Billing & Plan | jobpi', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
-type Props = { searchParams: { plan?: string; payment?: string; invoice?: string } };
+type Props = { searchParams: Promise<{ plan?: string; payment?: string; invoice?: string }> };
 
 /** Employer Billing & Plan (Step 24): current plan, buy / renew (SSLCommerz or bKash), invoices. */
-export default async function BillingPage({ searchParams }: Props) {
-  const data = await api<BillingData>('/employer/billing', { token: getSessionToken() });
+export default async function BillingPage(props: Props) {
+  const searchParams = await props.searchParams;
+  const data = await api<BillingData>('/employer/billing', { token: await getSessionToken() });
   return (
     <BillingApp
       initial={data}

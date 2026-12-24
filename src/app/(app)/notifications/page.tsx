@@ -16,7 +16,7 @@ export default async function NotificationsPage() {
   const [user, nav] = await Promise.all([getSessionUser(), getCurrentUser()]);
   if (!user) redirect('/login?next=/notifications');
   if (user.role !== 'student' && user.role !== 'employer') redirect('/dashboard');
-  const token = getSessionToken()!;
+  const token = (await getSessionToken())!;
 
   const [page, settings] = await Promise.all([
     listNotifications(token).catch(() => null),
@@ -34,7 +34,7 @@ export default async function NotificationsPage() {
 
   return (
     <div className="flex-1 bg-page py-8">
-      <Container className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+      <Container className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
         <NotificationsBoard initial={page} />
         <NotificationSettingsCard initial={settings} role={user.role} technology={technology} />
       </Container>

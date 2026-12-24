@@ -8,8 +8,9 @@ export const metadata: Metadata = { title: 'Company Profile | jobpi', robots: { 
 export const dynamic = 'force-dynamic';
 
 // Employer → own company profile, verification papers, office photos (Step 22).
-export default async function EmployerCompanyPage({ searchParams }: { searchParams: { new?: string } }) {
-  const company = await getMyCompany(getSessionToken()!);
+export default async function EmployerCompanyPage(props: { searchParams: Promise<{ new?: string }> }) {
+  const searchParams = await props.searchParams;
+  const company = await getMyCompany((await getSessionToken())!);
   if (!company) notFound();
   return <CompanyProfileEditor key={company.id} initial={company} justCreated={searchParams.new === '1'} />;
 }

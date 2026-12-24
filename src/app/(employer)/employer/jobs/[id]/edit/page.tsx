@@ -9,9 +9,10 @@ import { getSessionUser } from '@/lib/session';
 export const metadata: Metadata = { title: 'Edit Job | jobpi', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
-export default async function EditJobPage({ params }: { params: { id: string } }) {
+export default async function EditJobPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const user = await getSessionUser();
-  const [job, company] = await Promise.all([getEmployerJob(getSessionToken()!, params.id), getCompany(user!.companyId!)]);
+  const [job, company] = await Promise.all([getEmployerJob((await getSessionToken())!, params.id), getCompany(user!.companyId!)]);
   if (!job || !company) notFound();
   if (job.status === 'closed') redirect('/employer/jobs');
   return (

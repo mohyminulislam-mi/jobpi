@@ -9,10 +9,11 @@ import { getSessionUser } from '@/lib/session';
 export const metadata: Metadata = { title: 'Login | jobpi' };
 export const dynamic = 'force-dynamic';
 
-type Props = { searchParams: { next?: string; role?: string } };
+type Props = { searchParams: Promise<{ next?: string; role?: string }> };
 
 /** Login (design 19). Already logged in → straight to `next` (or home). */
-export default async function LoginPage({ searchParams }: Props) {
+export default async function LoginPage(props: Props) {
+  const searchParams = await props.searchParams;
   const next = safeNext(searchParams.next);
   if (await getSessionUser().catch(() => null)) redirect(next ?? '/');
 

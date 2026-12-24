@@ -205,7 +205,7 @@ type ViewerProfile = (CandidateProfile & { dob?: string | null }) | null | undef
  * With a profile, the session token goes along: jobfy-server sorts by the
  * logged-in student's own stored profile (Step 11), not one sent by the client.
  */
-const viewerToken = (p: ViewerProfile) => (p ? getSessionToken() : null);
+const viewerToken = async (p: ViewerProfile) => (p ? await getSessionToken() : null);
 
 /** Server filters out anything but active jobs; `status` is for the admin routes later. */
 const publicFilters = ({ status: _status, ...rest }: JobFilters) => rest;
@@ -221,7 +221,7 @@ export async function searchJobs(
   const page = await api<Page<JobWithCompany>>('/jobs/search', {
     method: 'POST',
     body: { filters: publicFilters(filters) },
-    token: viewerToken(profile),
+    token: await viewerToken(profile),
   });
   if (!profile) return page;
   return { ...page, items: page.items.map((j) => ({ ...j, match: matchProfile(profile, j) })) };
@@ -244,7 +244,7 @@ export async function searchListings(filters: JobFilters = {}, profile?: ViewerP
   const page = await api<Page<ListingRow>>('/listings/search', {
     method: 'POST',
     body: { filters: publicFilters(filters) },
-    token: viewerToken(profile),
+    token: await viewerToken(profile),
   });
   // The server sorts by the same score; the full Eligibility rows are built here.
   const items = page.items.map((l): Listing => {
@@ -294,7 +294,7 @@ export async function upcomingDeadlines(limit = 3): Promise<DeadlineEvent[]> {
  * goes browser → /api/me/saved (proxy) → jobfy-server.
  */
 export const listSavedIds = cache(async (): Promise<ID[]> => {
-  const token = getSessionToken();
+  const token = await getSessionToken();
   if (!token) return [];
   return api<ID[]>('/me/saved', { token }).catch((e) => {
     console.error('listSavedIds failed:', (e as Error).message);

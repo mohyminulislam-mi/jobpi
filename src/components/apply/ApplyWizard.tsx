@@ -135,7 +135,7 @@ export function ApplyWizard({ ctx, ad }: { ctx: ApplyContext; ad: Ad | null }) {
         </p>
       </Card>
 
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_minmax(0,24rem)]">
+      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
         <Card padding="lg" className="p-6 sm:p-10">
           <form onSubmit={onSubmit} noValidate>
             {step === 0 && <ProfileStep ctx={ctx} />}

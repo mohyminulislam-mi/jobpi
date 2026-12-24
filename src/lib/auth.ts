@@ -9,8 +9,8 @@ import type { NextResponse } from 'next/server';
  */
 export const COOKIE_NAME = 'jobpi_token';
 
-export function getSessionToken(): string | null {
-  return cookies().get(COOKIE_NAME)?.value ?? null;
+export async function getSessionToken(): Promise<string | null> {
+  return (await cookies()).get(COOKIE_NAME)?.value ?? null;
 }
 
 /** `expiresAt` (ms) comes from the server, so the cookie dies with the token. */

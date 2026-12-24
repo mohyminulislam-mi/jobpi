@@ -409,7 +409,7 @@ export default function AdsAdmin() {
 
       <Notice notice={notice} />
 
-      <div className="grid items-start gap-6 xl:grid-cols-[1fr_420px]">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
         <div className="space-y-6">
           <StatusTabs tabs={TABS} value={tab} counts={data?.counts} onChange={setTab} label="Campaign status" />
           <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
@@ -417,7 +417,7 @@ export default function AdsAdmin() {
               <h2 className="text-lg font-bold text-ink">Campaigns</h2>
               <SearchInput value={query} onChange={setQuery} placeholder="Search advertiser" className="w-64" />
             </div>
-            <div className="overflow-x-auto">
+            <div className="relative overflow-x-auto">
               <table className="w-full min-w-[900px]">
                 <thead className="bg-page">
                   <tr>

@@ -19,12 +19,13 @@ const one = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim().slice(
  * `?circular=<slug>` (Ask AI / Prepare with AI buttons) start one about that
  * listing with a prefilled question; `?q=` prefills the box.
  */
-export default async function AskAiPage({ searchParams }: { searchParams: Search }) {
+export default async function AskAiPage(props: { searchParams: Promise<Search> }) {
+  const searchParams = await props.searchParams;
   const viewer = await getViewer();
   if (!viewer) redirect('/login?next=/ai');
   const { user, profile } = viewer;
   if (user.role !== 'student' && user.role !== 'employer') redirect('/dashboard');
-  const token = getSessionToken()!;
+  const token = (await getSessionToken())!;
 
   const chatId = one(searchParams.c);
   const jobSlug = one(searchParams.job);

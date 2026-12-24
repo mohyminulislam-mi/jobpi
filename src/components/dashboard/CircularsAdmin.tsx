@@ -140,7 +140,7 @@ export default function CircularsAdmin() {
             </select>
           </div>
         </div>
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[900px]">
             <thead className="bg-page">
               <tr>

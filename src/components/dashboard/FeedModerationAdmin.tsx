@@ -360,7 +360,7 @@ export default function FeedModerationAdmin({ initialTab = 'reported' }: { initi
 
       <Notice notice={notice} />
 
-      <div className="grid items-start gap-6 xl:grid-cols-[1fr_380px]">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <StatusTabs tabs={TABS} value={tab} counts={counts ? { reported: counts.reported, flagged: counts.flagged, hidden: counts.hidden } : undefined} onChange={setTab} label="Moderation view" />

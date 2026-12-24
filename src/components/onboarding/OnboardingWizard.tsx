@@ -66,7 +66,7 @@ export function OnboardingWizard({
   const Form = FORMS[step];
 
   return (
-    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,22rem)_1fr]">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
       <aside className="flex flex-col gap-6 lg:sticky lg:top-24">
         <Card padding="lg" className="hidden lg:block">
           <VerticalStepper steps={steps} onStepClick={(i) => goTo(STEPS[i].key)} />

@@ -353,7 +353,7 @@ export function JobWizard({ company, job }: { company: WizardCompany; job?: Empl
         </p>
       )}
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
         <Card padding="lg" className="flex flex-col gap-5">
           <h2 className="text-xl font-bold text-ink">{STEPS[step]}</h2>
 

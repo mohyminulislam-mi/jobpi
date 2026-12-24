@@ -62,7 +62,7 @@ export function InternshipAppCard({ app }: { app: InternshipApplicationWithInter
         </div>
       </div>
 
-      <div className="mt-6 overflow-x-auto pb-1">
+      <div className="relative mt-6 overflow-x-auto pb-1">
         <Stepper variant="tracker" steps={internshipSteps(app)} className="min-w-[24rem]" />
       </div>
 

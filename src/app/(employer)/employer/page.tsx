@@ -15,8 +15,9 @@ export const dynamic = 'force-dynamic';
 const RANGE_LABEL: Record<number, string> = { 7: '7 din', 30: '30 din', 90: '90 din', 365: '12 mash' };
 
 /** Employer Dashboard (README 5.1, design 23). */
-export default async function EmployerDashboardPage({ searchParams }: { searchParams: { days?: string } }) {
-  const token = getSessionToken()!;
+export default async function EmployerDashboardPage(props: { searchParams: Promise<{ days?: string }> }) {
+  const searchParams = await props.searchParams;
+  const token = (await getSessionToken())!;
   const o = await employerOverview(token, Number(searchParams.days) || 30);
   const totalTech = o.byTechnology.reduce((s, t) => s + t.count, 0);
   const planName = `${o.plan.id[0].toUpperCase()}${o.plan.id.slice(1)}`;
@@ -41,7 +42,7 @@ export default async function EmployerDashboardPage({ searchParams }: { searchPa
         <StatCard label="Interviews this week" value={o.kpis.interviewsThisWeek} highlight />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <Card>
           <div className="mb-6 flex items-center justify-between">
             <h2 className="text-lg font-bold text-ink">Applications over time</h2>
@@ -95,7 +96,7 @@ export default async function EmployerDashboardPage({ searchParams }: { searchPa
             action={<Button href="/employer/jobs/new">Post a Job</Button>}
           />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead className="bg-page text-xs uppercase tracking-wide text-ink-muted">
                 <tr>

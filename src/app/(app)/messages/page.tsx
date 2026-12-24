@@ -11,11 +11,12 @@ export const metadata: Metadata = { title: 'Messages | jobpi', robots: { index: 
 export const dynamic = 'force-dynamic';
 
 /** Messages (README 4.8, design 06). `?c=<id>` opens a thread. */
-export default async function MessagesPage({ searchParams }: { searchParams: { c?: string } }) {
+export default async function MessagesPage(props: { searchParams: Promise<{ c?: string }> }) {
+  const searchParams = await props.searchParams;
   const user = await getSessionUser();
   if (!user) redirect('/login?next=/messages');
   if (user.role !== 'student' && user.role !== 'employer') redirect('/dashboard');
-  const token = getSessionToken()!;
+  const token = (await getSessionToken())!;
 
   let conversations: ConversationSummary[];
   try {

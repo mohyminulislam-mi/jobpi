@@ -16,7 +16,7 @@ import type { CandidateProfile, EducationEntry, ExperienceEntry, PersonPage } fr
 
 export const dynamic = 'force-dynamic';
 
-type Props = { params: { username: string } };
+type Props = { params: Promise<{ username: string }> };
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const ym = (s: string) => {
@@ -54,10 +54,11 @@ const KIND_LABEL: Record<ExperienceEntry['kind'], string> = { job: 'Job', attach
 const TILE = ['bg-sky-500', 'bg-brand-600', 'bg-violet-500', 'bg-amber-500', 'bg-pink-500'];
 
 async function load(username: string): Promise<PersonPage | null> {
-  return getPersonPage(username, getSessionToken());
+  return getPersonPage(username, await getSessionToken());
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const page = await load(params.username);
   if (!page) return { title: 'Profile not found' };
   const p = page.profile;
@@ -93,7 +94,8 @@ function Tile({ text, className }: { text: string; className: string }) {
 }
 
 /** Public profile (README 4.2, design 15). Own profile: Edit profile instead of Message / Follow. */
-export default async function PublicProfilePage({ params }: Props) {
+export default async function PublicProfilePage(props: Props) {
+  const params = await props.params;
   const page = await load(params.username);
   if (!page) notFound();
   const { person } = page;

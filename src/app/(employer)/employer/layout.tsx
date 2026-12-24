@@ -26,7 +26,7 @@ export default async function EmployerLayout({ children }: { children: React.Rea
       <main className="flex flex-1 flex-col bg-page pb-16 pt-6 sm:pt-8">
         <Container>
           {company ? (
-            <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[280px_minmax(0,1fr)]">
               <EmployerSidebar
                 company={{ name: company.name, initials: company.initials, color: company.color, plan: company.plan, status: company.status }}
               />

@@ -310,7 +310,7 @@ export function ApplicantsBoard({ data, jobs }: { data: JobApplicants; jobs: { i
           )}
         </>
       ) : (
-        <Card padding="none" className="overflow-x-auto">
+        <Card padding="none" className="relative overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-sm">
             <thead className="bg-page text-xs uppercase tracking-wide text-ink-muted">
               <tr>

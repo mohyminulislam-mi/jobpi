@@ -14,7 +14,7 @@ import { getViewer } from '@/lib/session';
 export const metadata: Metadata = { title: 'Apply | jobpi', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
-type Props = { params: { slug: string } };
+type Props = { params: Promise<{ slug: string }> };
 
 function Notice({ icon: Icon, title, text, href, cta }: { icon: typeof Clock; title: string; text: string; href: string; cta: string }) {
   return (
@@ -30,10 +30,11 @@ function Notice({ icon: Icon, title, text, href, cta }: { icon: typeof Clock; ti
 }
 
 /** Job Apply (README 4.4, design 13). Students with a diploma profile only. */
-export default async function ApplyPage({ params }: Props) {
+export default async function ApplyPage(props: Props) {
+  const params = await props.params;
   const path = `/jobs/${params.slug}/apply`;
   const viewer = await getViewer();
-  const token = getSessionToken();
+  const token = await getSessionToken();
   if (!viewer || !token) redirect(`/login?next=${encodeURIComponent(path)}`);
 
   const job = await getJobBySlug(params.slug);

@@ -10,8 +10,9 @@ import { listInternshipRequests } from '@/lib/db';
 export const metadata: Metadata = { title: 'Internship requests | jobpi', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
-export default async function InternshipRequestsPage({ params }: { params: { id: string } }) {
-  const data = await listInternshipRequests(getSessionToken()!, params.id);
+export default async function InternshipRequestsPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
+  const data = await listInternshipRequests((await getSessionToken())!, params.id);
   if (!data) notFound();
   const { internship: i, requests } = data;
   return (

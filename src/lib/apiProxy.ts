@@ -36,7 +36,7 @@ export async function proxyToApi(
   // The cookie is SameSite=Lax; this also stops another site's form posting here.
   if (hasBody && !isSameOrigin(request)) return badRequest('Cross-site request blocked', 403);
 
-  const token = getSessionToken();
+  const token = await getSessionToken();
   if (!token && !optionalAuth) return badRequest('Session expired. Please sign in again.', 401);
 
   // The visitor's IP / user agent: per-network limits (contact form) and the session list.

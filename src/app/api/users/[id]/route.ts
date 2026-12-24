@@ -2,7 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { getProfile, getUserById } from "@/lib/db";
 
 /** Public profile by username (or id): { user, profile }. Own profile edits go to /api/me/profile. */
-export async function GET(_request: NextRequest, { params }: { params: { id: string } }) {
+export async function GET(_request: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+  const params = await ctx.params;
   // jobfy-server looks up username or id and hides suspended / staff accounts.
   const user = await getUserById(params.id);
   if (!user) {

@@ -102,7 +102,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
           ref={ref}
           id={selectId}
           required={required}
-          className={cn(control, 'h-11 appearance-none pl-3.5 pr-10', Icon && 'pl-10', className)}
+          className={cn(control, 'h-11 appearance-none pr-10', Icon ? 'pl-10' : 'pl-3.5', className)}
           {...rest}
         >
           {placeholder && <option value="">{placeholder}</option>}

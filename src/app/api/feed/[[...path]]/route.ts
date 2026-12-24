@@ -8,6 +8,7 @@ import { proxyToApi } from '@/lib/apiProxy';
  */
 export const dynamic = 'force-dynamic';
 
-export function GET(request: NextRequest, { params }: { params: { path?: string[] } }) {
+export async function GET(request: NextRequest, ctx: { params: Promise<{ path?: string[] }> }) {
+  const params = await ctx.params;
   return proxyToApi(request, 'feed', params.path ?? [], { optionalAuth: true });
 }

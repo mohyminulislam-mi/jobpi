@@ -383,7 +383,7 @@ export default function JobsAdmin({ initialQuery = '', initialTab = 'all' }: { i
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[1050px] text-left text-sm">
             <thead className="bg-page text-xs font-semibold uppercase tracking-wider text-ink-muted">
               <tr>

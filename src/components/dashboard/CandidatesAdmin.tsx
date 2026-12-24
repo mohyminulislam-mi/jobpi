@@ -450,7 +450,7 @@ export default function CandidatesAdmin({ initialTab = 'all', initialQuery = '' 
       />
       <Notice notice={notice} />
 
-      <div className={cn('grid items-start gap-6', selected && 'xl:grid-cols-[1fr_400px]')}>
+      <div className={cn('grid grid-cols-1 items-start gap-6', selected && 'xl:grid-cols-[minmax(0,1fr)_400px]')}>
         <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
           <div className="flex flex-wrap items-center justify-between gap-3 p-5">
             <h2 className="text-lg font-bold text-ink">Candidates</h2>
@@ -474,7 +474,7 @@ export default function CandidatesAdmin({ initialTab = 'all', initialQuery = '' 
               </select>
             </div>
           </div>
-          <div className="overflow-x-auto">
+          <div className="relative overflow-x-auto">
             <table className="w-full min-w-[960px]">
               <thead className="bg-page">
                 <tr>

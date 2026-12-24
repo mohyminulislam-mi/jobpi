@@ -51,11 +51,12 @@ function applyState(i: InternshipWithCompany, viewer: Viewer | null, applied: Se
 }
 
 /** Industrial Attachment & Internship (design 11). Filters in the URL: /internship?tech=civil&div=dhaka&f=paid. */
-export default async function InternshipPage({ searchParams }: { searchParams: SearchParams }) {
+export default async function InternshipPage(props: { searchParams: Promise<SearchParams> }) {
+  const searchParams = await props.searchParams;
   const query = parseInternshipQuery(searchParams);
   const here = internshipHref(query);
   const viewer = await getViewer();
-  const token = viewer?.user.role === 'student' ? getSessionToken() : null;
+  const token = viewer?.user.role === 'student' ? await getSessionToken() : null;
 
   // "Near me" = the viewer's division (profile Basic Info).
   const myDivision: Division | undefined = viewer?.user.division ?? undefined;

@@ -12,12 +12,13 @@ import { getSessionUser } from '@/lib/session';
 export const metadata: Metadata = { title: 'My Applications | jobpi', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
-type Props = { searchParams: { tab?: string; q?: string } };
+type Props = { searchParams: Promise<{ tab?: string; q?: string }> };
 
 /** My Applications (README 4.5, design 14). Students only. */
-export default async function ApplicationsPage({ searchParams }: Props) {
+export default async function ApplicationsPage(props: Props) {
+  const searchParams = await props.searchParams;
   const user = await getSessionUser();
-  const token = getSessionToken();
+  const token = await getSessionToken();
   if (!user || !token) redirect('/login?next=/applications');
   if (user.role === 'employer') redirect('/');
   if (user.role !== 'student') redirect('/dashboard');

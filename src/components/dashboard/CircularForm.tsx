@@ -249,7 +249,7 @@ export default function CircularForm({ id }: { id?: string }) {
       />
       <Notice notice={notice} />
 
-      <div className="grid items-start gap-6 xl:grid-cols-[1fr_380px]">
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-6">
           <Panel title="Circular details">
             <div className="space-y-5">

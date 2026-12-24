@@ -86,7 +86,7 @@ export function CircularTrackCard({ entry }: { entry: SavedCircular }) {
           <BookmarkButton targetType="circular" targetId={c.id} initialSaved loggedIn />
         </div>
       </div>
-      <div className="mt-6 overflow-x-auto pb-1">
+      <div className="relative mt-6 overflow-x-auto pb-1">
         <Stepper variant="tracker" steps={circularSteps(c)} className="min-w-[24rem]" />
       </div>
     </article>

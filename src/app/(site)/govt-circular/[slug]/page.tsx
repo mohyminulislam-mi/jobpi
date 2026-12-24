@@ -17,9 +17,10 @@ import { toAdView } from '@/lib/ads';
 import { getViewer, type Viewer } from '@/lib/session';
 import type { GovtCircular } from '@/lib/types';
 
-type Props = { params: { slug: string } };
+type Props = { params: Promise<{ slug: string }> };
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const c = await getCircularBySlug(params.slug);
   if (!c) return { title: 'Circular not found | jobpi' };
   const title = `${c.title} — ${c.org} Circular | jobpi`;
@@ -56,7 +57,8 @@ function ageOn(dob: string, on: Date) {
 }
 
 /** Govt Circular details: apply guide, timeline, eligibility (linked from the list, Home, Find Jobs). */
-export default async function CircularDetailsPage({ params }: Props) {
+export default async function CircularDetailsPage(props: Props) {
+  const params = await props.params;
   const c = await getCircularBySlug(params.slug);
   if (!c) notFound();
 

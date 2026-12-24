@@ -103,7 +103,7 @@ export function EditProfileApp({
 
   return (
     <EditModeProvider value={{ cancelHref: profileHref }}>
-      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,19rem)_1fr]">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)]">
         <aside className="flex flex-col gap-6 lg:sticky lg:top-24">
           <nav aria-label="Profile sections" className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:gap-1 lg:overflow-visible lg:rounded-3xl lg:border lg:border-line lg:bg-white lg:p-3 lg:pb-3 lg:shadow-card">
             {EDIT_SECTIONS.map((s) => {
