@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type JSX } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, ProgressBar, VerticalStepper, type StepStatus } from '@/components/ui';
 import { toBanglaDigits } from '@/lib/format';
