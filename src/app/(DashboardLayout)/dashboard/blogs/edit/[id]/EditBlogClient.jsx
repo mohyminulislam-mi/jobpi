@@ -17,7 +17,7 @@ export default function EditBlogClient({ id }) {
 
     getBlog(id)
       .then((data) => {
-        if (active) setState({ loading: false, error: "", blog: data.blog });
+        if (active) setState({ loading: false, error: "", blog: { ...data.blog, relatedPostsInfo: data.relatedPostsInfo } });
       })
       .catch((error) => {
         if (active) {

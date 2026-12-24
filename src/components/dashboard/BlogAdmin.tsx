@@ -1,10 +1,11 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { ExternalLink, Plus } from 'lucide-react';
+import { ExternalLink, FileSpreadsheet, Plus } from 'lucide-react';
 
 import { apiRequest } from '@/lib/api';
 import { deleteBlog, getBlogs } from '@/lib/api/blogs';
+import { formatDhakaDateTime, isArticleLive } from '@/lib/articleStatus';
 import { cn } from '@/lib/cn';
 import { compactNumber, timeAgo } from '@/lib/format';
 import { Button } from '@/components/ui/Button';
@@ -16,14 +17,15 @@ import { AdminHeader, Notice, Pager, Panel, RowMenu, SearchInput, StatusTabs, St
 /* Blog & Pages (design 35): Blog posts, Comments, Categories. Articles: /api/blogs; comments / categories: /api/admin/blog. */
 
 type Tab = 'posts' | 'comments' | 'categories';
-type Status = '' | 'published' | 'draft';
+type Status = '' | 'published' | 'scheduled' | 'draft';
 
 interface BlogRow {
   _id: string;
   title: string;
   slug: string;
   category: string;
-  status: 'published' | 'draft';
+  status: 'published' | 'scheduled' | 'draft';
+  publishedAt?: string | null;
   featured?: boolean;
   authorName?: string;
   views?: number;
@@ -53,12 +55,12 @@ export default function BlogAdmin() {
   const [tab, setTab] = useState<Tab>('posts');
   const [status, setStatus] = useState<Status>('');
   const [page, setPage] = useState(1);
-  const [posts, setPosts] = useState<{ blogs: BlogRow[]; stats: { total: number; published: number; draft: number }; pagination: { page: number; totalPages: number; total: number }; permissions: { create: boolean; edit: boolean; delete: boolean } } | null>(null);
+  const [posts, setPosts] = useState<{ blogs: BlogRow[]; stats: { total: number; published: number; scheduled: number; draft: number }; pagination: { page: number; totalPages: number; total: number }; permissions: { create: boolean; edit: boolean; delete: boolean; import: boolean } } | null>(null);
   const [comments, setComments] = useState<CommentRow[] | null>(null);
   const [next, setNext] = useState<string | null>(null);
   const [query, setQuery] = useState('');
   const search = useDebounced(query.trim());
-  const [categories, setCategories] = useState<{ items: { category: string; published: number; draft: number; views: number }[]; comments: number } | null>(null);
+  const [categories, setCategories] = useState<{ items: { category: string; published: number; scheduled: number; draft: number; views: number }[]; comments: number } | null>(null);
   const [notice, setNotice] = useState<NoticeState>(null);
   const [deleting, setDeleting] = useState<BlogRow | null>(null);
   const [reload, setReload] = useState(0);
@@ -129,11 +131,18 @@ export default function BlogAdmin() {
         crumb="Content › Blog & Pages"
         title="Blog & Pages"
         actions={
-          (perms?.create ?? true) && (
-            <Button href="/dashboard/blogs/post" icon={Plus}>
-              New Article
-            </Button>
-          )
+          <>
+            {perms?.import && (
+              <Button href="/dashboard/blogs/import" variant="outline" icon={FileSpreadsheet}>
+                Import Articles
+              </Button>
+            )}
+            {(perms?.create ?? true) && (
+              <Button href="/dashboard/blogs/post" icon={Plus}>
+                New Article
+              </Button>
+            )}
+          </>
         }
       />
       <StatusTabs tabs={TABS} value={tab} onChange={setTab} label="Blog section" />
@@ -143,11 +152,12 @@ export default function BlogAdmin() {
         <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
           <div className="flex flex-wrap items-center justify-between gap-3 p-5">
             <h2 className="text-lg font-bold text-ink">Articles</h2>
-            <div className="flex gap-2" role="tablist" aria-label="Status">
+            <div className="flex flex-wrap gap-2" role="tablist" aria-label="Status">
               {(
                 [
                   ['', `All (${posts?.stats.total ?? '…'})`],
                   ['published', `Published (${posts?.stats.published ?? '…'})`],
+                  ['scheduled', `Scheduled (${posts?.stats.scheduled ?? '…'})`],
                   ['draft', `Drafts (${posts?.stats.draft ?? '…'})`],
                 ] as [Status, string][]
               ).map(([k, l]) => (
@@ -206,7 +216,18 @@ export default function BlogAdmin() {
                       <td className={tdClass}>
                         <span className="rounded-lg bg-page px-2.5 py-1 text-sm font-semibold text-ink">{catLabel(b.category)}</span>
                       </td>
-                      <td className={tdClass}>{b.status === 'published' ? <StatusText tone="green">Published</StatusText> : <StatusText tone="amber">Draft</StatusText>}</td>
+                      <td className={tdClass}>
+                        {isArticleLive(b) ? (
+                          <StatusText tone="green">Published</StatusText>
+                        ) : b.status === 'scheduled' ? (
+                          <StatusText tone="gray">
+                            Scheduled
+                            <span className="block text-xs font-normal">{formatDhakaDateTime(b.publishedAt)}</span>
+                          </StatusText>
+                        ) : (
+                          <StatusText tone="amber">Draft</StatusText>
+                        )}
+                      </td>
                       <td className={cn(tdClass, 'text-sm text-ink-muted')}>
                         {compactNumber(b.views ?? 0)} · {b.likes ?? 0} · {b.comments ?? 0}
                       </td>
@@ -221,7 +242,7 @@ export default function BlogAdmin() {
                           <RowMenu
                             label={`More actions for ${b.title}`}
                             items={[
-                              { label: 'View on site', onClick: () => window.open(`/blog/${b.slug}`, '_blank'), hidden: b.status !== 'published' },
+                              { label: 'View on site', onClick: () => window.open(`/blog/${b.slug}`, '_blank'), hidden: !isArticleLive(b) },
                               { label: 'Delete', onClick: () => setDeleting(b), danger: true, hidden: !perms?.delete },
                             ]}
                           />
@@ -287,6 +308,7 @@ export default function BlogAdmin() {
                 <tr>
                   <th className={thClass}>Category</th>
                   <th className={thClass}>Published</th>
+                  <th className={thClass}>Scheduled</th>
                   <th className={thClass}>Drafts</th>
                   <th className={thClass}>Views</th>
                 </tr>
@@ -302,6 +324,7 @@ export default function BlogAdmin() {
                         </a>
                       </td>
                       <td className={tdClass}>{row?.published ?? 0}</td>
+                      <td className={tdClass}>{row?.scheduled ?? 0}</td>
                       <td className={tdClass}>{row?.draft ?? 0}</td>
                       <td className={tdClass}>{compactNumber(row?.views ?? 0)}</td>
                     </tr>

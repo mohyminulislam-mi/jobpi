@@ -1,12 +1,13 @@
-// Unicode-aware slug: keeps letters (incl. Bangla), combining marks and numbers.
-// Mirrors normalizeSlug() in dashboard-server/utils/blogHelpers.js.
+// Article slug: lowercase English letters, numbers and hyphens only.
+// Mirrors SLUG_PATTERN in jobpi-server/utils/blogHelpers.js. A Bangla title
+// gives "", so the editor has to type an English slug.
 //
 // final=false is used while typing, so a trailing "-" is not removed
 // before the user types the next word.
 export function slugify(value = "", { final = true } = {}) {
   const slug = value
     .toLowerCase()
-    .replace(/[^\p{L}\p{M}\p{N}\s-]/gu, "")
+    .replace(/[^a-z0-9\s-]/g, "")
     .replace(/[\s-]+/g, "-");
 
   return final ? slug.replace(/^-+|-+$/g, "") : slug.replace(/^-+/, "");

@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import type {
   ApplicationStage,
+  ArticleTechnology,
   CircularStage,
   Division,
   EmploymentType,
@@ -45,6 +46,12 @@ export const TECHNOLOGIES: TechnologyMeta[] = [
   { key: 'automobile', label: 'Automobile', labelBn: 'অটোমোবাইল', icon: Car, tile: 'bg-indigo-50 text-indigo-500' },
   { key: 'chemical', label: 'Chemical', labelBn: 'কেমিক্যাল', icon: FlaskConical, tile: 'bg-emerald-50 text-emerald-600' },
   { key: 'textile', label: 'Textile', labelBn: 'টেক্সটাইল', icon: Shirt, tile: 'bg-orange-50 text-orange-500' },
+];
+
+/** Technologies an article can be about: the site's list + architecture (jobs and profiles don't have it). */
+export const ARTICLE_TECHNOLOGIES: { key: ArticleTechnology; label: string }[] = [
+  ...TECHNOLOGIES.map(({ key, label }) => ({ key, label })),
+  { key: 'architecture', label: 'Architecture' },
 ];
 
 export const TECHNOLOGY_BY_KEY = Object.fromEntries(TECHNOLOGIES.map((t) => [t.key, t])) as Record<

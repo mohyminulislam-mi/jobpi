@@ -9,7 +9,7 @@ import { AdSlot, EmptyState, Pagination } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { getActiveAd, listBlogPosts } from '@/lib/db';
 import { pageAds } from '@/lib/ads';
-import { formatDate } from '@/lib/format';
+import { formatDhakaDate } from '@/lib/format';
 import type { BlogCategory } from '@/lib/types';
 
 type Props = { searchParams: Promise<{ category?: string; q?: string; page?: string }> };
@@ -69,7 +69,7 @@ export default async function BlogPage(props: Props) {
               </h2>
               <p className="mt-4 text-ink-muted">{featured.excerpt}</p>
               <div className="mt-6">
-                <AuthorBadge name={featured.author} sub={`${formatDate(featured.publishedAt)} · ${featured.readMinutes} min read`} />
+                <AuthorBadge name={featured.author} sub={`${formatDhakaDate(featured.publishedAt)} · ${featured.readMinutes} min read`} />
               </div>
             </div>
           </article>
@@ -156,7 +156,7 @@ export default async function BlogPage(props: Props) {
                         <Link href={`/blog/${p.slug}`} className="font-semibold leading-snug text-forest hover:text-brand-700">
                           {p.title}
                         </Link>
-                        <p className="mt-1 text-xs text-ink-muted">{formatDate(p.publishedAt)}</p>
+                        <p className="mt-1 text-xs text-ink-muted">{formatDhakaDate(p.publishedAt)}</p>
                       </div>
                     </li>
                   ))}

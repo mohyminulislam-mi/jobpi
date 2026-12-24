@@ -16,6 +16,9 @@ export type Technology =
   | 'civil' | 'electrical' | 'mechanical' | 'computer' | 'electronics'
   | 'power' | 'rac' | 'automobile' | 'chemical' | 'textile';
 
+/** What a blog article can be about (jobs have no architecture yet). */
+export type ArticleTechnology = Technology | 'architecture';
+
 export type Division =
   | 'dhaka' | 'chattogram' | 'rajshahi' | 'khulna' | 'sylhet'
   | 'barishal' | 'rangpur' | 'mymensingh';
@@ -589,6 +592,9 @@ export interface PricingData {
 
 export type BlogCategory = 'exam-prep' | 'career' | 'internship' | 'salary' | 'interview' | 'govt-job';
 
+/** Button block after an article. */
+export type BlogCta = 'none' | 'jobs' | 'circular' | 'internship' | 'job_alert';
+
 /** Blog card (jobfy-server `GET /api/blog`, design 09). */
 export interface BlogPost {
   id: ID;
@@ -599,6 +605,8 @@ export interface BlogPost {
   tags: string[];
   /** Cloudinary cover, or null → gradient + category icon. */
   cover: string | null;
+  /** Alt text of the cover; the title when the editor left it empty. */
+  coverAlt: string;
   author: string;
   readMinutes: number;
   views: number;
@@ -622,13 +630,33 @@ export interface BlogArticle {
     seoTitle: string;
     seoDescription: string;
     faqs: { question: string; answer: string }[];
-    updatedAt: ISODate;
+    /** Last "major content update", null when there was none. */
+    updatedAt: ISODate | null;
+    sources: { title: string; url: string }[];
+    factCheckedAt: ISODate | null;
+    reviewedBy: string;
+    reviewerRole: string;
+    technologies: ArticleTechnology[];
+    ctaType: BlogCta;
+    /** Empty = the article's own URL. */
+    canonicalUrl: string;
+    noindex: boolean;
+    ogTitle: string;
+    ogDescription: string;
+    ogImage: string;
   };
   toc: { id: string; text: string }[];
   related: BlogPost[];
+  /** Up to 3 live jobs for the article's technologies. */
+  jobs: (Job & { company: Company })[];
   /** "PWD SAE (Civil) — 120 posts · View Circular" card. */
   circular: { id: ID; slug: string; title: string; org: string; posts: number | null; deadline: ISODate | null } | null;
   viewer: { loggedIn: boolean; liked: boolean; saved: boolean };
+}
+
+/** The article moved: its old slug answers with the new one. */
+export interface BlogRedirect {
+  redirectTo: string;
 }
 
 export type HomeSectionKey =

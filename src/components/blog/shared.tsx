@@ -2,7 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Banknote, Briefcase, FileText, GraduationCap, Landmark, Mic, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/cn';
-import { formatDate } from '@/lib/format';
+import { formatDhakaDate } from '@/lib/format';
 import type { BlogCategory, BlogPost } from '@/lib/types';
 
 /** Blog categories: chip label, cover gradient + icon (design 09), chip text colour. */
@@ -25,7 +25,7 @@ export function BlogCover({ post, size = 'md', className }: { post: BlogPost; si
   return (
     <div className={cn('relative overflow-hidden rounded-2xl bg-gradient-to-br', cat.cover, className)}>
       {post.cover ? (
-        <Image src={post.cover} alt="" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+        <Image src={post.cover} alt={post.coverAlt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
       ) : (
         <>
           <span
@@ -62,7 +62,7 @@ export function BlogCard({ post, compact }: { post: BlogPost; compact?: boolean 
         </h3>
         {!compact && (
           <p className="mt-auto pt-3 text-sm text-ink-muted">
-            <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time> · {post.readMinutes} min read
+            <time dateTime={post.publishedAt}>{formatDhakaDate(post.publishedAt)}</time> · {post.readMinutes} min read
           </p>
         )}
       </div>

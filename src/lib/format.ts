@@ -91,6 +91,11 @@ export function formatDate(date: string | Date): string {
   return new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
+/** Same as formatDate, but the Dhaka calendar day even when the server runs in UTC. */
+export function formatDhakaDate(date: string | Date): string {
+  return new Date(date).toLocaleDateString('en-GB', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'short', year: 'numeric' });
+}
+
 /** Deadline tile parts: { day: "09", month: "DEC" }. */
 export function dayMonth(date: string | Date): { day: string; month: string } {
   const d = new Date(date);

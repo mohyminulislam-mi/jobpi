@@ -2,13 +2,16 @@
 
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Loader2, Save, Send } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import AdvancedSeoPanel from "./AdvancedSeoPanel";
+import ArticleDetailsPanel from "./ArticleDetailsPanel";
 import ArticleSeoPanel from "./ArticleSeoPanel";
 import CoverImageField from "./CoverImageField";
+import PublishPanel from "./PublishPanel";
 import { cardClass, inputClass, labelClass } from "./formStyles";
 import { createBlog, updateBlog } from "@/lib/api/blogs";
+import { fromDhakaInput, isArticleLive, toDhakaInput } from "@/lib/articleStatus";
 import { slugify } from "@/lib/slugify";
 import { apiRequest } from "@/lib/api";
 import { BLOG_CATEGORIES } from "@/components/blog/shared";
@@ -31,6 +34,12 @@ const CATEGORIES = BLOG_CATEGORIES.map((c) => ({ value: c.key, label: c.label })
 const hasText = (html = "") =>
   Boolean(html.replace(/<[^>]*>/g, "").replace(/&nbsp;/g, "").trim());
 
+const splitList = (text) =>
+  text
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+
 function toFormState(blog) {
   return {
     title: blog?.title || "",
@@ -46,6 +55,24 @@ function toFormState(blog) {
     authorName: blog?.authorName || "Polytechnic Info Desk",
     featured: Boolean(blog?.featured),
     circularId: blog?.circularId || "",
+    coverAlt: blog?.coverAlt || "",
+    sources: Array.isArray(blog?.sources) ? blog.sources : [],
+    factCheckedAt: blog?.factCheckedAt ? blog.factCheckedAt.slice(0, 10) : "",
+    reviewedBy: blog?.reviewedBy || "",
+    reviewerRole: blog?.reviewerRole || "",
+    technologies: Array.isArray(blog?.technologies) ? blog.technologies : [],
+    // With titles for the picker (EditBlogClient); only the ids are sent
+    relatedPosts: blog?.relatedPostsInfo || [],
+    ctaType: blog?.ctaType || "none",
+    secondaryKeywords: Array.isArray(blog?.secondaryKeywords) ? blog.secondaryKeywords.join(", ") : "",
+    canonicalUrl: blog?.canonicalUrl || "",
+    noindex: Boolean(blog?.noindex),
+    ogTitle: blog?.ogTitle || "",
+    ogDescription: blog?.ogDescription || "",
+    ogImage: blog?.ogImage || "",
+    // <input type="datetime-local"> value, Dhaka time
+    scheduleAt: isArticleLive(blog) ? "" : toDhakaInput(blog?.publishedAt),
+    majorUpdate: false,
   };
 }
 
@@ -61,13 +88,22 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
   // Slug follows the title until the user edits the slug by hand
   const [slugTouched, setSlugTouched] = useState(isEdit);
   const [cover, setCover] = useState({ file: null, preview: "", removed: false });
-  // "published" | "draft" while saving, otherwise null
+  // "published" | "scheduled" | "draft" while saving, otherwise null
   const [saving, setSaving] = useState(null);
   const [dirty, setDirty] = useState(false);
 
   const savedCoverUrl = cover.removed ? "" : savedBlog?.coverImage?.url || "";
   const coverUrl = cover.preview || savedCoverUrl;
-  const wasPublished = savedBlog?.status === "published";
+  // Where the saved article is now; a scheduled one is live once its time passed
+  const phase = !savedBlog
+    ? "new"
+    : isArticleLive(savedBlog)
+      ? "live"
+      : savedBlog.status === "scheduled"
+        ? "scheduled"
+        : "draft";
+  // An unchanged slug is kept as it is: old articles may have a Bangla one
+  const cleanSlug = form.slug === savedBlog?.slug ? form.slug : slugify(form.slug);
 
   const categories =
     form.category && !CATEGORIES.some((c) => c.value === form.category)
@@ -107,32 +143,34 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
   };
 
   const generateSlug = () => {
+    const slug = slugify(form.title);
+    if (!slug) {
+      toast.error("Title-e English okkhor nei, slug hate likhte hobe.", "Slug");
+      return;
+    }
     setSlugTouched(false);
-    updateField("slug", slugify(form.title));
+    updateField("slug", slug);
   };
 
-  const validate = () => {
+  const validate = (status) => {
     if (!form.title.trim()) return "Please enter a blog title.";
-    if (!slugify(form.slug)) return "Please enter a valid slug.";
+    if (!cleanSlug) return "Please enter a slug in English letters, numbers and hyphens.";
     if (!hasText(form.content)) return "Please write your blog content.";
+    if (status === "scheduled" && !fromDhakaInput(form.scheduleAt)) return "Please pick the schedule date and time.";
     return "";
   };
 
   const buildFormData = (status) => {
-    const tags = form.tags
-      .split(",")
-      .map((tag) => tag.trim())
-      .filter(Boolean);
     const faqs = form.faqs.filter(
       (faq) => faq.question?.trim() && faq.answer?.trim(),
     );
 
     const data = new FormData();
     data.append("title", form.title.trim());
-    data.append("slug", slugify(form.slug));
+    data.append("slug", cleanSlug);
     data.append("content", form.content);
     data.append("category", form.category);
-    data.append("tags", JSON.stringify(tags));
+    data.append("tags", JSON.stringify(splitList(form.tags)));
     data.append("excerpt", form.excerpt.trim());
     data.append("seoTitle", form.seoTitle.trim());
     data.append("seoDescription", form.seoDescription.trim());
@@ -141,7 +179,23 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
     data.append("authorName", form.authorName.trim());
     data.append("featured", String(form.featured));
     data.append("circularId", form.circularId);
+    data.append("coverAlt", form.coverAlt.trim());
+    data.append("sources", JSON.stringify(form.sources.filter((s) => s.title.trim() || s.url.trim())));
+    data.append("factCheckedAt", form.factCheckedAt);
+    data.append("reviewedBy", form.reviewedBy.trim());
+    data.append("reviewerRole", form.reviewerRole.trim());
+    data.append("technologies", JSON.stringify(form.technologies));
+    data.append("relatedPosts", JSON.stringify(form.relatedPosts.map((p) => p._id)));
+    data.append("ctaType", form.ctaType);
+    data.append("secondaryKeywords", JSON.stringify(splitList(form.secondaryKeywords)));
+    data.append("canonicalUrl", form.canonicalUrl.trim());
+    data.append("noindex", String(form.noindex));
+    data.append("ogTitle", form.ogTitle.trim());
+    data.append("ogDescription", form.ogDescription.trim());
+    data.append("ogImage", form.ogImage.trim());
     data.append("status", status);
+    if (status === "scheduled") data.append("publishedAt", fromDhakaInput(form.scheduleAt));
+    if (form.majorUpdate) data.append("majorUpdate", "true");
 
     if (cover.file) {
       data.append("coverImage", cover.file);
@@ -154,7 +208,7 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
 
   // stay=true (Ctrl+S): keep editing instead of going back to the list
   const submit = async (status, { stay = false } = {}) => {
-    const error = validate();
+    const error = validate(status);
     if (error) {
       toast.error(error, "Missing information");
       return;
@@ -170,7 +224,7 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
 
       toast.success(
         result.message ||
-          (status === "draft" ? "Draft saved." : "Blog published."),
+          (status === "draft" ? "Draft saved." : status === "scheduled" ? "Blog scheduled." : "Blog published."),
       );
       setDirty(false);
 
@@ -181,6 +235,7 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
         router.replace(`/dashboard/blogs/edit/${result.blog._id}`);
       } else {
         setSavedBlog(result.blog);
+        setForm((prev) => ({ ...prev, majorUpdate: false }));
         setCover({ file: null, preview: "", removed: false });
         setSaving(null);
       }
@@ -192,7 +247,7 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    submit("published");
+    submit(phase === "scheduled" ? "scheduled" : "published");
   };
 
   // Ctrl+S / Cmd+S: save without changing the status (new blogs → draft)
@@ -203,7 +258,8 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
       return;
     }
     event.preventDefault();
-    if (!saving) submit(wasPublished ? "published" : "draft", { stay: true });
+    if (saving) return;
+    submit(phase === "live" ? "published" : phase === "scheduled" ? "scheduled" : "draft", { stay: true });
   };
 
   useEffect(() => {
@@ -231,8 +287,6 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
       event.preventDefault();
     }
   };
-
-  const primaryLabel = isEdit && wasPublished ? "Update" : "Publish";
 
   return (
     <form
@@ -277,12 +331,16 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
               value={form.slug}
               onChange={(e) => handleSlugChange(e.target.value)}
               onBlur={() => {
-                const clean = slugify(form.slug);
-                if (clean !== form.slug) updateField("slug", clean);
+                if (cleanSlug !== form.slug) updateField("slug", cleanSlug);
               }}
               placeholder="your-blog-slug"
               className={inputClass}
             />
+            <p className="mt-1.5 text-xs text-slate-400">
+              {phase === "live" && cleanSlug !== savedBlog.slug
+                ? "Purono URL theke notun URL-e permanent redirect hobe."
+                : "English letters, numbers and hyphens only."}
+            </p>
           </div>
 
           <div>
@@ -321,83 +379,30 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
           onChange={updateField}
           hasCoverImage={Boolean(coverUrl)}
         />
+
+        <AdvancedSeoPanel
+          values={form}
+          onChange={updateField}
+          onError={(message) => toast.error(message, "Invalid image")}
+        />
+
+        <ArticleDetailsPanel values={form} onChange={updateField} blogId={blogId} />
       </div>
 
       {/* ===== Sidebar ===== */}
       <aside className="space-y-6 lg:sticky lg:top-6 lg:self-start">
-        <section className={cardClass}>
-          <h2 className="text-base font-semibold text-slate-900">Publish</h2>
-          {isEdit && (
-            <p className="mt-1 text-sm text-slate-500">
-              Current status:{" "}
-              <span
-                className={
-                  wasPublished
-                    ? "font-medium text-emerald-600"
-                    : "font-medium text-amber-600"
-                }
-              >
-                {wasPublished ? "Published" : "Draft"}
-              </span>
-            </p>
-          )}
-
-          <div className="mt-4 flex flex-col gap-2.5">
-            <button
-              type="submit"
-              disabled={Boolean(saving)}
-              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-200 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {saving === "published" ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Send className="h-4 w-4" />
-              )}
-              {saving === "published" ? "Saving..." : primaryLabel}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => submit("draft")}
-              disabled={Boolean(saving)}
-              className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              {saving === "draft" ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Save className="h-4 w-4" />
-              )}
-              {saving === "draft"
-                ? "Saving..."
-                : isEdit && wasPublished
-                  ? "Unpublish (save as draft)"
-                  : "Save as draft"}
-            </button>
-
-            <Link
-              href="/dashboard/blogs"
-              onClick={confirmLeave}
-              className="rounded-xl px-4 py-2 text-center text-sm font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-700"
-            >
-              Cancel
-            </Link>
-          </div>
-
-          <p className="mt-3 text-center text-xs text-slate-400">
-            {dirty ? (
-              <span className="text-amber-600">Unsaved changes · </span>
-            ) : null}
-            Press{" "}
-            <kbd className="rounded border border-slate-200 bg-slate-50 px-1 font-mono">
-              Ctrl
-            </kbd>{" "}
-            +{" "}
-            <kbd className="rounded border border-slate-200 bg-slate-50 px-1 font-mono">
-              S
-            </kbd>{" "}
-            to quick save
-          </p>
-        </section>
+        <PublishPanel
+          phase={phase}
+          publishedAt={savedBlog?.publishedAt}
+          saving={saving}
+          dirty={dirty}
+          scheduleAt={form.scheduleAt}
+          onScheduleAtChange={(value) => updateField("scheduleAt", value)}
+          majorUpdate={form.majorUpdate}
+          onMajorUpdateChange={(value) => updateField("majorUpdate", value)}
+          onSave={submit}
+          onLeave={confirmLeave}
+        />
 
         <section className={cardClass}>
           <h2 className="mb-4 text-base font-semibold text-slate-900">
@@ -413,6 +418,23 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
             }
             onError={(message) => toast.error(message, "Invalid image")}
           />
+          <div className="mt-4">
+            <div className="flex items-center justify-between">
+              <label htmlFor="coverAlt" className={labelClass}>
+                Alt text
+              </label>
+              <span className="text-xs text-slate-400">{form.coverAlt.length}/125</span>
+            </div>
+            <input
+              id="coverAlt"
+              type="text"
+              maxLength={125}
+              value={form.coverAlt}
+              onChange={(e) => updateField("coverAlt", e.target.value)}
+              placeholder={form.title || "What the image shows"}
+              className={inputClass}
+            />
+          </div>
         </section>
 
         <section className={`${cardClass} space-y-5`}>

@@ -15,6 +15,7 @@ import type {
   BlogArticle,
   BlogCategory,
   BlogListPage,
+  BlogRedirect,
   CandidateProfile,
   CircularStage,
   Company,
@@ -530,9 +531,9 @@ export async function listBlogPosts(query: { category?: BlogCategory; q?: string
   return api<BlogListPage>('/blog', { query: { category: query.category, q: query.q, page: query.page } });
 }
 
-/** One article with TOC, related posts, linked circular and the viewer's like / save state. */
-export const getBlogArticle = cache(async (slug: string, token?: string | null): Promise<BlogArticle | null> =>
-  apiOrNull<BlogArticle>(`/blog/${encodeURIComponent(slug)}`, { token: token ?? undefined }),
+/** One article with TOC, related posts, jobs, linked circular and the viewer's like / save state; an old slug → the new one. */
+export const getBlogArticle = cache(async (slug: string, token?: string | null): Promise<BlogArticle | BlogRedirect | null> =>
+  apiOrNull<BlogArticle | BlogRedirect>(`/blog/${encodeURIComponent(slug)}`, { token: token ?? undefined }),
 );
 
 /** +1 view (fire-and-forget from the page render). */

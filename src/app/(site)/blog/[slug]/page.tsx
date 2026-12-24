@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { Landmark } from 'lucide-react';
+import { ArticleCta, ArticleJobs, ArticleSources } from '@/components/blog/ArticleExtras';
 import { BlogActions } from '@/components/blog/BlogActions';
 import { BlogComments } from '@/components/blog/BlogComments';
 import { BlogToc } from '@/components/blog/BlogToc';
@@ -11,33 +12,64 @@ import { AdSlot, Breadcrumb } from '@/components/ui';
 import { getSessionToken } from '@/lib/auth';
 import { getActiveAd, getBlogArticle, recordBlogView } from '@/lib/db';
 import { pageAds } from '@/lib/ads';
-import { compactNumber, formatDate } from '@/lib/format';
+import { compactNumber, formatDate, formatDhakaDate } from '@/lib/format';
 import { getSessionUser } from '@/lib/session';
+import { NOINDEX, SITE_URL } from '@/lib/site';
+import type { BlogArticle } from '@/lib/types';
 
 type Props = { params: Promise<{ slug: string }> };
 
+// Rendered per request, never cached: a scheduled article is public the minute its time comes.
 export const dynamic = 'force-dynamic';
+
+/** Default author: the site's own desk, not a person. */
+const DESK_AUTHOR = 'Polytechnic Info Desk';
+const MIN_TOC = 3;
+
+/** The slug param arrives percent-encoded; older articles can have a Bangla one. */
+function decodeSlug(slug: string): string {
+  try {
+    return decodeURIComponent(slug);
+  } catch {
+    return slug;
+  }
+}
+
+const canonicalOf = (post: BlogArticle['post']) => post.canonicalUrl || `${SITE_URL}/blog/${encodeURIComponent(post.slug)}`;
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params;
-  const article = await getBlogArticle(params.slug, await getSessionToken());
-  if (!article) return { title: 'Blog not found' };
+  const article = await getBlogArticle(decodeSlug(params.slug), await getSessionToken());
+  if (!article || 'redirectTo' in article) return { title: 'Blog not found' };
   const { post } = article;
-  const description = post.seoDescription || post.excerpt;
+  const title = post.seoTitle || post.title;
+  const description = post.seoDescription || post.excerpt || undefined;
+  const canonical = canonicalOf(post);
+  const image = post.ogImage || post.cover;
+  const social = {
+    title: post.ogTitle || title,
+    description: post.ogDescription || description,
+    images: image ? [{ url: image, alt: post.coverAlt }] : undefined,
+  };
   return {
-    title: post.seoTitle || post.title,
+    title,
     description,
-    alternates: { canonical: `/blog/${post.slug}` },
+    alternates: { canonical },
+    // NOINDEX (preview deploys) is set in the root layout and must not be undone here
+    ...(post.noindex && !NOINDEX ? { robots: { index: false, follow: true } } : {}),
+    // A page's openGraph replaces the layout's, so siteName and locale are repeated
     openGraph: {
       type: 'article',
-      title: post.title,
-      description,
+      siteName: 'jobpi.com.bd',
+      locale: 'bn_BD',
+      url: canonical,
+      ...social,
       publishedTime: post.publishedAt,
-      modifiedTime: post.updatedAt,
+      modifiedTime: post.updatedAt ?? post.publishedAt,
       authors: [post.author],
       tags: post.tags,
-      images: post.cover ? [post.cover] : undefined,
     },
+    twitter: { card: image ? 'summary_large_image' : 'summary', ...social },
   };
 }
 
@@ -58,9 +90,10 @@ const DAY = 86_400_000;
 /** Blog Details (README 3.8, design 10). */
 export default async function BlogArticlePage(props: Props) {
   const params = await props.params;
-  const article = await getBlogArticle(params.slug, await getSessionToken());
+  const article = await getBlogArticle(decodeSlug(params.slug), await getSessionToken());
   if (!article) notFound();
-  const { post, toc, related, circular, viewer } = article;
+  if ('redirectTo' in article) permanentRedirect(`/blog/${article.redirectTo}`);
+  const { post, toc, related, jobs, circular, viewer } = article;
   const cat = categoryOf(post.category);
 
   const [user, adB03, adB04] = await Promise.all([
@@ -74,31 +107,65 @@ export default async function BlogArticlePage(props: Props) {
   const [before, after] = splitForAd(post.content, toc.length);
   const daysLeft = circular?.deadline ? Math.ceil((new Date(circular.deadline).getTime() - Date.now()) / DAY) : null;
 
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'BlogPosting',
-    headline: post.title,
-    description: post.seoDescription || post.excerpt,
-    datePublished: post.publishedAt,
-    dateModified: post.updatedAt,
-    author: { '@type': 'Organization', name: post.author },
-    publisher: { '@type': 'Organization', name: 'jobpi.com.bd' },
-    keywords: post.tags.join(', '),
-    ...(post.cover ? { image: post.cover } : {}),
-  };
+  const canonical = canonicalOf(post);
+  const breadcrumb = [
+    { label: 'Home', href: '/' },
+    { label: 'Blog', href: '/blog' },
+    { label: cat.label, href: `/blog?category=${cat.key}` },
+  ];
+  const image = post.cover || post.ogImage;
+  const jsonLd = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BlogPosting',
+      headline: post.title,
+      description: post.seoDescription || post.excerpt || undefined,
+      image: image || undefined,
+      datePublished: post.publishedAt,
+      dateModified: post.updatedAt ?? post.publishedAt,
+      author: { '@type': post.author === DESK_AUTHOR ? 'Organization' : 'Person', name: post.author },
+      publisher: { '@type': 'Organization', name: 'jobpi.com.bd', url: SITE_URL },
+      mainEntityOfPage: { '@type': 'WebPage', '@id': canonical },
+      inLanguage: 'bn-BD',
+      keywords: post.tags.join(', ') || undefined,
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: breadcrumb.map((c, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: c.label,
+        item: `${SITE_URL}${c.href}`,
+      })),
+    },
+  ];
 
   return (
     <div className="flex-1 bg-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       <Container className="pb-24 pt-8">
-        <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Blog', href: '/blog' }, { label: cat.label, href: `/blog?category=${cat.key}` }]} />
+        <Breadcrumb items={breadcrumb} />
         <span className={`mt-4 inline-block rounded-md bg-white px-2.5 py-1 text-xs font-bold shadow-card ${cat.chip}`}>{cat.label}</span>
         <h1 className="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-forest md:text-5xl">{post.title}</h1>
         <div className="mt-5">
           <AuthorBadge
             name={post.author}
-            sub={`${formatDate(post.publishedAt)} · ${post.readMinutes} min read · ${compactNumber(post.views)} views`}
+            sub={[
+              `Published ${formatDhakaDate(post.publishedAt)}`,
+              post.updatedAt && `Updated ${formatDhakaDate(post.updatedAt)}`,
+              `${post.readMinutes} min read`,
+              `${compactNumber(post.views)} views`,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
           />
+          {post.reviewedBy && (
+            <p className="mt-3 text-sm text-ink-muted">
+              Reviewed by <span className="font-semibold text-ink">{post.reviewedBy}</span>
+              {post.reviewerRole && `, ${post.reviewerRole}`}
+            </p>
+          )}
         </div>
         <BlogCover post={post} size="lg" className="mt-6 aspect-[2/1] md:aspect-[3/1]" />
 
@@ -121,6 +188,8 @@ export default async function BlogArticlePage(props: Props) {
                 <div className="blog-content" dangerouslySetInnerHTML={{ __html: after }} />
               </>
             )}
+
+            <ArticleSources sources={post.sources} factCheckedAt={post.factCheckedAt} />
 
             {post.tags.length > 0 && (
               <ul aria-label="Tags" className="mt-8 flex flex-wrap gap-2">
@@ -163,13 +232,16 @@ export default async function BlogArticlePage(props: Props) {
               </div>
             )}
 
+            <ArticleCta type={post.ctaType} technologies={post.technologies} loggedIn={viewer.loggedIn} />
+            <ArticleJobs jobs={jobs} />
+
             <div className="mt-12">
               <BlogComments slug={post.slug} count={post.comments} me={me} />
             </div>
           </article>
 
           <aside className="flex flex-col gap-6 lg:sticky lg:top-24">
-            <BlogToc items={toc} />
+            {toc.length >= MIN_TOC && <BlogToc items={toc} />}
             <AdSlot slotId="B-04" sizeLabel="300×250" layout="sidebar" ad={adB04View} />
           </aside>
         </div>

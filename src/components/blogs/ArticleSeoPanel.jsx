@@ -35,6 +35,9 @@ export default function ArticleSeoPanel({ values, onChange, hasCoverImage }) {
 
   const wordCount = useMemo(() => countWords(values.content), [values.content]);
 
+  // A Bangla keyword can't be in the (English) slug, so that check is left out
+  const keywordSlug = slugify(keyword);
+
   const checks = [
     {
       label: "SEO title is 30–70 characters",
@@ -54,10 +57,14 @@ export default function ArticleSeoPanel({ values, onChange, hasCoverImage }) {
       passed:
         Boolean(keyword) && metaDescription.toLowerCase().includes(keyword),
     },
-    {
-      label: "Focus keyword is in the slug",
-      passed: Boolean(keyword) && values.slug.includes(slugify(keyword)),
-    },
+    ...(keyword && !keywordSlug
+      ? []
+      : [
+          {
+            label: "Focus keyword is in the slug",
+            passed: Boolean(keywordSlug) && values.slug.includes(keywordSlug),
+          },
+        ]),
     {
       label: `Content has at least 300 words (${wordCount})`,
       passed: wordCount >= 300,
@@ -142,9 +149,10 @@ export default function ArticleSeoPanel({ values, onChange, hasCoverImage }) {
             maxLength={80}
             value={values.focusKeyword}
             onChange={(e) => onChange("focusKeyword", e.target.value)}
-            placeholder="e.g. next.js dashboard"
+            placeholder="যেমন: রড সিমেন্টের হিসাব"
             className={inputClass}
           />
+          <p className="mt-1.5 text-xs text-slate-400">Internal checklist only.</p>
         </div>
 
         {/* Checklist */}
@@ -187,7 +195,7 @@ export default function ArticleSeoPanel({ values, onChange, hasCoverImage }) {
 
           {values.faqs.length === 0 ? (
             <p className="rounded-xl border border-dashed border-slate-200 px-4 py-6 text-center text-sm text-slate-400">
-              No FAQs yet. FAQs can show as rich results in Google.
+              No FAQs yet. FAQs help readers find quick answers.
             </p>
           ) : (
             <div className="space-y-3">
