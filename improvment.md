@@ -339,6 +339,37 @@ Egulo prostabito target, forecast noy. Prothome Rajshahi, Gazipur ar Narayanganj
 - [ ] Privacy, Terms ar complaint contact thik
 - [ ] Database backup ar error monitoring chalu
 
+## 10. Login ar Telegram setup (code ready, key dite hobe)
+
+Asol key shudhu `.env` ba hosting-er env settings-e din, ei file-e na.
+
+### 10.1 Google login
+
+- [ ] Google Cloud Console-e OAuth client (Web) banan
+- [ ] Server-er `.env`-e `GOOGLE_CLIENT_ID` ar `GOOGLE_CLIENT_SECRET` din
+- [ ] Authorized redirect URI-te ei duita din:
+  - `http://localhost:3000/api/auth/google/callback`
+  - `https://jobpi.com.bd/api/auth/google/callback`
+
+### 10.2 SMS (mobile code login)
+
+- [ ] Live server-e `SMS_PROVIDER=http`, `SMS_API_URL`, `SMS_API_KEY` ar `SMS_SENDER_ID` din
+
+Na dile live site-e mobile code button dekhabe na. Local-e code server log-e ashe.
+
+### 10.3 Telegram auto-post
+
+- [ ] @BotFather theke bot banan
+- [ ] Bot-ke channel-er admin korun, "Post messages" permission shoho
+- [ ] Dashboard → Site Settings → Telegram auto-post-e token ar channel naam din, tarpor "Send test message" diye dekhun
+- [ ] Live server-e `SITE_URL=https://jobpi.com.bd` din, na hole job link bhul hote pare
+
+### 10.4 PROXY_SECRET
+
+- [ ] Live-e frontend ar backend duitatei eki `PROXY_SECRET` din
+
+Na dile shob user-ke ek IP dhore login atke jete pare.
+
 ---
 
 ## Reference
