@@ -98,7 +98,7 @@ export function EmployerSidebar({ company }: { company: SidebarCompany }) {
             return (
               <li key={n.href}>
                 {n.soon ? (
-                  <span className={cls} aria-disabled="true" title="Porer step-e ashbe">
+                  <span className={cls} aria-disabled="true" title="পরের step-এ আসবে">
                     {inner}
                   </span>
                 ) : (

@@ -8,7 +8,7 @@ import { TECHNOLOGY_BY_KEY } from '@/lib/constants';
 import { getAccount, getMyProfile, getNotificationSettings } from '@/lib/db';
 import { getSessionUser } from '@/lib/session';
 
-export const metadata: Metadata = { title: 'Settings | jobpi', robots: { index: false } };
+export const metadata: Metadata = { title: 'Settings', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
 /** Account Settings (README 4.10, design 18) for students and employers. Staff use /dashboard/profile. */

@@ -6,7 +6,7 @@ import { getSiteStats } from '@/lib/db';
 import { safeNext } from '@/lib/safeNext';
 import { getSessionUser } from '@/lib/session';
 
-export const metadata: Metadata = { title: 'Login | jobpi' };
+export const metadata: Metadata = { title: 'Login' };
 export const dynamic = 'force-dynamic';
 
 type Props = { searchParams: Promise<{ next?: string; role?: string }> };

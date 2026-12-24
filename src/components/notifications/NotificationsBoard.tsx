@@ -80,7 +80,7 @@ function ago(iso: string) {
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, { cache: 'no-store', ...init });
   const json = await res.json().catch(() => null);
-  if (!res.ok || !json?.success) throw new Error(json?.message ?? 'Kichu ekta vul hoyeche.');
+  if (!res.ok || !json?.success) throw new Error(json?.message ?? 'কিছু একটা ভুল হয়েছে।');
   return json.data as T;
 }
 const post = (url: string, body?: unknown) =>
@@ -159,7 +159,7 @@ export function NotificationsBoard({ initial }: { initial: NotificationPage }) {
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight text-forest">Notifications</h1>
           <p className="mt-1 text-ink-muted">
-            {page.unread.all ? `You have ${page.unread.all} unread notification${page.unread.all === 1 ? '' : 's'}` : 'Shob pora hoye geche 🎉'}
+            {page.unread.all ? `You have ${page.unread.all} unread notification${page.unread.all === 1 ? '' : 's'}` : 'সব পড়া হয়ে গেছে 🎉'}
           </p>
         </div>
         <Button variant="outline" icon={Check} onClick={() => markRead()} disabled={!page.unread.all}>
@@ -201,7 +201,7 @@ export function NotificationsBoard({ initial }: { initial: NotificationPage }) {
 
       <div className={cn('pb-6 transition-opacity', loading && 'opacity-50')} aria-busy={loading}>
         {page.items.length === 0 ? (
-          <EmptyState icon={Bell} className="m-6" title="Kono notification nai" description="Notun job, circular ar application update ekhane ashbe." />
+          <EmptyState icon={Bell} className="m-6" title="কোনো notification নেই" description="নতুন job, circular আর application update এখানে আসবে।" />
         ) : (
           <>
             {[

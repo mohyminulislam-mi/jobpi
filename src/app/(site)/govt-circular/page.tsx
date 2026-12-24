@@ -19,18 +19,18 @@ export async function generateMetadata(props: { searchParams: Promise<SearchPara
   const { technology } = parseCircularQuery(searchParams);
   const tech = technology ? `${TECHNOLOGY_BY_KEY[technology].label} ` : '';
   return {
-    title: `${tech}Govt Job Circular for Diploma Engineers | jobpi`,
+    title: `${tech}Govt Job Circular for Diploma Engineers`,
     description: 'শুধু diploma engineer-দের জন্য সরকারি চাকরির circular — Sub-Assistant Engineer, deadline, admit card, exam date ও result.',
     alternates: { canonical: circularHref({ technology }) },
   };
 }
 
 const EMPTY_TEXT: Record<string, string> = {
-  open: 'Ekhon kono open circular nei. Circular Alert chalu rakho, notun circular ashlei janabo.',
-  admit: 'Ekhon kono admit card-er notice nei.',
-  exam: 'Samne kono exam-er date nei.',
-  result: 'Kono result ekhono publish hoyni.',
-  expired: 'Kono expired circular nei.',
+  open: 'এখন কোনো open circular নেই। Circular Alert চালু রাখো, নতুন circular আসলেই জানাবো।',
+  admit: 'এখন কোনো admit card-এর notice নেই।',
+  exam: 'সামনে কোনো exam-এর date নেই।',
+  result: 'কোনো result এখনো publish হয়নি।',
+  expired: 'কোনো expired circular নেই।',
 };
 
 /** Govt Circular (README 3.4, design 12). Stage + technology in the URL: /govt-circular?stage=admit&tech=civil. */
@@ -71,12 +71,12 @@ export default async function GovtCircularPage(props: { searchParams: Promise<Se
               {circulars.length === 0 ? (
                 <EmptyState
                   icon={Landmark}
-                  title={`Kono ${stageLabel.toLowerCase()} circular nei`}
+                  title={`কোনো ${stageLabel.toLowerCase()} circular নেই`}
                   description={EMPTY_TEXT[query.stage]}
                   action={
                     query.technology ? (
                       <Button href={circularHref({ stage: query.stage })} variant="outline">
-                        Sob technology dekho
+                        সব technology দেখো
                       </Button>
                     ) : undefined
                   }

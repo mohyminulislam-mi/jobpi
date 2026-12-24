@@ -79,7 +79,7 @@ export function ApplySidebar({ ctx, draft }: { ctx: ApplyContext; draft: ApplyDr
             <FileRow title={cv.title} sub={cv.sub} on tone={cv.tone} />
           ) : (
             <div className="flex items-center gap-3 rounded-2xl border border-dashed border-line p-4 text-sm text-ink-muted">
-              <Paperclip className="h-5 w-5" aria-hidden /> CV select kora hoyni
+              <Paperclip className="h-5 w-5" aria-hidden /> CV select করা হয়নি
             </div>
           )}
           {draft.documentFile && <FileRow title={draft.documentFile.name} sub={fileSize(draft.documentFile.size)} on />}

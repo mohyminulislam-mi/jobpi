@@ -6,7 +6,7 @@ import { Breadcrumb } from '@/components/ui';
 import { getSessionToken } from '@/lib/auth';
 import { listEmployerJobs, listJobApplicants } from '@/lib/db';
 
-export const metadata: Metadata = { title: 'Applicants | jobpi', robots: { index: false } };
+export const metadata: Metadata = { title: 'Applicants', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
 /** Applicant pipeline for one job (README 5.3, design 24). */

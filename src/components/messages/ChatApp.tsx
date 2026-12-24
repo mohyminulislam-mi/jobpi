@@ -14,12 +14,12 @@ import { listTime, others, STAGE_LABEL, threadName, threadSubtitle } from './sha
 type Filter = 'all' | 'recruiters' | 'unread' | 'groups';
 const THREAD_POLL = 8_000;
 const LIST_POLL = 30_000;
-const QUICK_REPLIES = ['Ha, confirm korchi', 'Onno somoy deya jabe?'];
+const QUICK_REPLIES = ['Ha, confirm korchi', 'অন্য সময় দেওয়া যাবে?'];
 
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, { cache: 'no-store', ...init });
   const json = await res.json().catch(() => null);
-  if (!res.ok || !json?.success) throw new Error(json?.message ?? 'Kichu ekta vul hoyeche.');
+  if (!res.ok || !json?.success) throw new Error(json?.message ?? 'কিছু একটা ভুল হয়েছে।');
   return json.data as T;
 }
 
@@ -256,7 +256,7 @@ export function ChatApp({
         <ul className="min-h-0 flex-1 overflow-y-auto">
           {shown.length === 0 && (
             <li className="px-5 py-10 text-center text-sm text-ink-muted">
-              {convs.length ? 'Ei filter-e kono chat nai.' : role === 'employer' ? 'Applicants board theke candidate-ke message koro.' : 'Ekhono kono message nai.'}
+              {convs.length ? 'এই filter-এ কোনো chat নেই।' : role === 'employer' ? 'Applicants board থেকে candidate-কে message করো।' : 'এখনো কোনো message নেই।'}
             </li>
           )}
           {shown.map((c) => {
@@ -307,7 +307,7 @@ export function ChatApp({
       <section className={cn('flex min-h-0 flex-col', !active && 'hidden md:flex')} aria-label="Chat">
         {!active ? (
           <div className="flex flex-1 items-center justify-center p-6">
-            <EmptyState icon={MessagesSquare} title={loading ? 'Loading…' : 'Ekta chat bachai koro'} description="Recruiter-er message, interview invitation ar group chat ekhane." />
+            <EmptyState icon={MessagesSquare} title={loading ? 'Loading…' : 'একটা chat বাছাই করো'} description="Recruiter-এর message, interview invitation আর group chat এখানে।" />
           </div>
         ) : (
           <>
@@ -378,7 +378,7 @@ export function ChatApp({
               )}
               {suggestions.length > 0 && (
                 <div className="mb-3 rounded-xl bg-brand-50 p-3">
-                  <p className="mb-2 text-xs font-semibold text-brand-700">Jobpi AI suggestion — chap dile box-e boshbe:</p>
+                  <p className="mb-2 text-xs font-semibold text-brand-700">Jobpi AI suggestion — চাপ দিলে box-এ বসবে:</p>
                   <div className="flex flex-wrap gap-2">
                     {suggestions.map((s) => (
                       <button
@@ -419,7 +419,7 @@ export function ChatApp({
                   onChange={(e) => {
                     const f = e.target.files?.[0] ?? null;
                     e.target.value = '';
-                    if (f && f.size > 5 * 1024 * 1024) return setError('File 5 MB-er beshi hote parbe na.');
+                    if (f && f.size > 5 * 1024 * 1024) return setError('File 5 MB-এর বেশি হতে পারবে না।');
                     setFile(f);
                   }}
                 />
@@ -483,7 +483,7 @@ function NewChatModal({ open, onClose, onStarted }: { open: boolean; onClose: ()
       open={open}
       onClose={onClose}
       title="New message"
-      description="Onno diploma student-ke message koro (tar username diye)."
+      description="অন্য diploma student-কে message করো (তার username দিয়ে)।"
       size="sm"
       footer={
         <>

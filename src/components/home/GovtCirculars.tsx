@@ -5,6 +5,7 @@ import { Button, CompanyAvatar, SectionHeading } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { avatarInitials, technologyLabel } from '@/lib/constants';
 import { daysLeft, deadlineLabel, deadlineTone } from '@/lib/format';
+import { hasPdf } from '@/components/circulars/shared';
 import type { GovtCircular } from '@/lib/types';
 import { Countdown } from './Countdown';
 
@@ -70,9 +71,11 @@ export function GovtCirculars({ circulars, now }: { circulars: GovtCircular[]; n
                 <Button href={`/govt-circular/${top.slug}`} variant="lime" iconRight={ArrowRight}>
                   Apply Guide
                 </Button>
-                <a href={top.pdfUrl} target="_blank" rel="noopener noreferrer" className={outlineDark}>
-                  <FileText className="h-4 w-4" aria-hidden /> Circular PDF
-                </a>
+                {hasPdf(top) && (
+                  <a href={top.pdfUrl} target="_blank" rel="noopener noreferrer" className={outlineDark}>
+                    <FileText className="h-4 w-4" aria-hidden /> Circular PDF
+                  </a>
+                )}
                 <Link href={`/govt-circular/${top.slug}#remind`} className={outlineDark}>
                   <Bell className="h-4 w-4" aria-hidden /> Remind me
                 </Link>

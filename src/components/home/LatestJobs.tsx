@@ -75,11 +75,11 @@ export function LatestJobs({
         ) : (
           <EmptyState
             icon={Briefcase}
-            title="Ei category-te ekhon kono job nai"
-            description="Notun job ashle notification pete Job Alert chalu koro."
+            title="এই category-তে এখন কোনো job নেই"
+            description="নতুন job আসলে notification পেতে Job Alert চালু করো।"
             action={
               <Button href="/jobs" variant="outline">
-                Sob job dekho
+                সব job দেখো
               </Button>
             }
           />
@@ -89,7 +89,7 @@ export function LatestJobs({
 
         <div className="mt-10 flex justify-center">
           <Button href={viewAllHref[tab]} variant="dark" size="lg" iconRight={ArrowRight}>
-            {tab === 'all' ? `View All ${formatCount(totalJobs)} Jobs` : 'View All'}
+            {tab === 'all' && totalJobs > 0 ? `View All ${formatCount(totalJobs)} Jobs` : 'View All'}
           </Button>
         </div>
       </Container>

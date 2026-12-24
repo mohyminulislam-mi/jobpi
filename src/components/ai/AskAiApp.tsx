@@ -74,7 +74,7 @@ function groupChats(chats: AiChatSummary[]) {
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, { cache: 'no-store', ...init });
   const json = await res.json().catch(() => null);
-  if (!res.ok || !json?.success) throw new Error(json?.message ?? 'AI ekhon uttor dite parche na. Abar chesta koro.');
+  if (!res.ok || !json?.success) throw new Error(json?.message ?? 'AI এখন উত্তর দিতে পারছে না। আবার চেষ্টা করো।');
   return json.data as T;
 }
 
@@ -133,7 +133,7 @@ export function AskAiApp({ firstName, technology, initialChats, initialChat, usa
   const deleteChat = async () => {
     if (!chat) return;
     setMenuOpen(false);
-    if (!window.confirm('Ei chat muche felbe?')) return;
+    if (!window.confirm('এই chat মুছে ফেলবে?')) return;
     try {
       await call(`/api/me/ai/chats/${encodeURIComponent(chat.id)}`, { method: 'DELETE' });
       setChats((l) => l.filter((c) => c.id !== chat.id));
@@ -147,7 +147,7 @@ export function AskAiApp({ firstName, technology, initialChats, initialChat, usa
     const msg = (raw ?? text).trim();
     if (!msg || busy) return;
     if (left <= 0) {
-      setError(`Ajker ${usage.limit}ta message shesh. Kal abar pabe.`);
+      setError(`Ajker ${usage.limit}টা message শেষ। কাল আবার পাবে।`);
       return;
     }
     const target = fresh ? null : chat;
@@ -191,7 +191,7 @@ export function AskAiApp({ firstName, technology, initialChats, initialChat, usa
         <Plus className="h-5 w-5" aria-hidden /> New Chat
       </button>
       {chats.length === 0 ? (
-        <p className="mt-5 px-2 text-sm text-ink-muted">Ekhono kono chat nei. Niche ekta prosno koro!</p>
+        <p className="mt-5 px-2 text-sm text-ink-muted">এখনো কোনো chat নেই। নিচে একটা প্রশ্ন করো!</p>
       ) : (
         groupChats(chats).map((g) => (
           <div key={g.label} className="mt-5">
@@ -276,7 +276,7 @@ export function AskAiApp({ firstName, technology, initialChats, initialChat, usa
               </AiBubble>
               {ctx?.label && !chat && (
                 <p className="text-center text-sm text-ink-muted">
-                  Ei chat <span className="font-semibold text-ink">{ctx.label}</span> niye — prothom message-er sathe AI details pabe.
+                  Ei chat <span className="font-semibold text-ink">{ctx.label}</span> নিয়ে — প্রথম message-এর সাথে AI details পাবে।
                 </p>
               )}
               {messages.map((m) =>
@@ -408,7 +408,7 @@ export function AskAiApp({ firstName, technology, initialChats, initialChat, usa
               Unlimited-এর জন্য Pro নাও।
             </Link>
           </p>
-          {usage.live === false && <p className="mt-3 rounded-lg bg-white/10 px-3 py-2 text-xs text-white/80">Demo mode: server-e AI key set kora nei, tai built-in uttor ashche.</p>}
+          {usage.live === false && <p className="mt-3 rounded-lg bg-white/10 px-3 py-2 text-xs text-white/80">Demo mode: server-এ AI key set করা নেই, তাই built-in উত্তর আসছে।</p>}
         </section>
       </aside>
 
@@ -463,7 +463,7 @@ function AssistantMessage({ m }: { m: AiMessage }) {
           💡 <strong>Tip:</strong> {m.tip}
         </p>
       )}
-      {m.offline && <p className="mt-3 text-xs text-ink-muted">Built-in uttor (AI key chara)</p>}
+      {m.offline && <p className="mt-3 text-xs text-ink-muted">Built-in উত্তর (AI key ছাড়া)</p>}
     </AiBubble>
   );
 }

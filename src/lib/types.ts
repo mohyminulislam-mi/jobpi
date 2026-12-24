@@ -14,10 +14,10 @@ export type Swatch =
 
 export type Technology =
   | 'civil' | 'electrical' | 'mechanical' | 'computer' | 'electronics'
-  | 'power' | 'rac' | 'automobile' | 'chemical' | 'textile';
+  | 'power' | 'rac' | 'automobile' | 'chemical' | 'textile' | 'architecture';
 
-/** What a blog article can be about (jobs have no architecture yet). */
-export type ArticleTechnology = Technology | 'architecture';
+/** What a blog article can be about. */
+export type ArticleTechnology = Technology;
 
 export type Division =
   | 'dhaka' | 'chattogram' | 'rajshahi' | 'khulna' | 'sylhet'
@@ -29,6 +29,10 @@ export type Experience = 'fresher' | '1-2' | '3-5' | '5+';
 
 export type JobKind = 'private' | 'govt' | 'internship' | 'ngo';
 export type EmploymentType = 'full-time' | 'part-time' | 'contract' | 'shift' | 'internship';
+export type JobShift = 'day' | 'night' | 'rotating';
+export type JobWorkplace = 'site' | 'office' | 'factory';
+export type JobFacility = 'housing' | 'food' | 'transport' | 'overtime';
+export type JobPoster = 'company' | 'agency';
 export type JobTag = 'urgent' | 'fresher' | 'featured' | 'remote';
 // draft = employer still writing; flagged = broke the diploma-only rule; rejected = an admin said no. None is public.
 export type JobStatus = 'draft' | 'pending' | 'flagged' | 'active' | 'paused' | 'closed' | 'rejected';
@@ -53,6 +57,13 @@ export interface Job {
   division: Division;
   area: string;
   employmentType: EmploymentType;
+  /** Work details; '' / missing = the employer did not say. */
+  shift?: JobShift | '';
+  workplace?: JobWorkplace | '';
+  facilities?: JobFacility[];
+  postedBy?: JobPoster;
+  /** Seed record: no structured data, not indexed. */
+  isDemo?: boolean;
   /** Monthly BDT. null = not shown (e.g. "Negotiable" with no range). */
   salaryMin: number | null;
   salaryMax: number | null;
@@ -81,6 +92,14 @@ export interface Job {
   boostRequest?: { featured: boolean; urgent: boolean; smsBlast: boolean; total: number; paid: boolean } | null;
 }
 
+/** Saved search ("Save this search as alert"). */
+export interface SearchAlert {
+  id: ID;
+  label: string;
+  href: string;
+  createdAt: ISODate;
+}
+
 /* ----------------------------------------------------------- Companies */
 
 export type CompanyStatus = 'pending' | 'verified' | 'suspended';
@@ -94,6 +113,7 @@ export interface CompanyDocument {
 
 export interface Company {
   id: ID;
+  isDemo?: boolean;
   slug: string;
   name: string;
   initials: string;
@@ -169,6 +189,10 @@ export interface GovtCircular {
   deadline: ISODate;
   pdfUrl: string;
   applyUrl: string;
+  /** Official notice this page was written from, and when an admin last compared them. */
+  sourceUrl?: string;
+  lastCheckedAt?: ISODate | null;
+  isDemo?: boolean;
   stage: CircularStage;
   examDate?: ISODate;
   /** Bangla step-by-step apply guide. */

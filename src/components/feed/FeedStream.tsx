@@ -87,7 +87,7 @@ export function FeedStream({ initial, query, viewer, focusPost, jobs, ad, empty,
           </Button>
         </div>
       )}
-      {!cursor && posts.length > 3 && <p className="text-center text-sm text-ink-muted">Sob post dekha shesh 🎉</p>}
+      {!cursor && posts.length > 3 && <p className="text-center text-sm text-ink-muted">সব post দেখা শেষ 🎉</p>}
     </div>
   );
 }

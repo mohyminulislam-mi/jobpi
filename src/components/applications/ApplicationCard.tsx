@@ -104,7 +104,7 @@ function DetailsModal({ app, open, onClose }: { app: ApplicationWithJob; open: b
   const answered = questions.filter((q) => app.answers[q.id]);
   const label = (s: string) => (s === 'rejected' ? 'Not selected' : TRACK.find((t) => t.stage === s)?.label ?? s);
   const cvText =
-    app.cv.kind === 'auto' ? 'Auto CV (profile theke)' : app.cv.name || (app.cv.kind === 'profile' ? 'Profile CV' : 'Uploaded CV');
+    app.cv.kind === 'auto' ? 'Auto CV (profile থেকে)' : app.cv.name || (app.cv.kind === 'profile' ? 'Profile CV' : 'Uploaded CV');
 
   return (
     <Modal
@@ -162,7 +162,7 @@ function DetailsModal({ app, open, onClose }: { app: ApplicationWithJob; open: b
           </div>
           <div>
             <h3 className="font-bold text-ink">Expected salary</h3>
-            <p className="mt-1 text-ink-muted">{app.expectedSalary !== null ? `${formatBDT(app.expectedSalary)} / month` : 'Dewa hoyni'}</p>
+            <p className="mt-1 text-ink-muted">{app.expectedSalary !== null ? `${formatBDT(app.expectedSalary)} / month` : 'দেওয়া হয়নি'}</p>
           </div>
         </section>
 
@@ -202,7 +202,7 @@ function WithdrawModal({ app, open, onClose }: { app: ApplicationWithJob; open: 
     try {
       const res = await fetch(`/api/me/applications/${encodeURIComponent(app.id)}`, { method: 'DELETE' });
       const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(body?.message || 'Withdraw kora gelo na. Abar chesta koro.');
+      if (!res.ok) throw new Error(body?.message || 'Withdraw করা গেল না। আবার চেষ্টা করো।');
       onClose();
       router.refresh();
     } catch (e) {
@@ -218,7 +218,7 @@ function WithdrawModal({ app, open, onClose }: { app: ApplicationWithJob; open: 
       onClose={onClose}
       size="sm"
       title="Withdraw application?"
-      description={`${app.job.company.name}-er ${app.job.title} pode tomar application, CV ar answer muche jabe. Deadline thakle abar apply korte parbe.`}
+      description={`${app.job.company.name}-er ${app.job.title} পদে তোমার application, CV আর answer মুছে যাবে। Deadline থাকলে আবার apply করতে পারবে।`}
       footer={
         <>
           <Button variant="outline" onClick={onClose} disabled={busy}>

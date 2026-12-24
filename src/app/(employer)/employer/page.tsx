@@ -9,7 +9,7 @@ import { getSessionToken } from '@/lib/auth';
 import { TECHNOLOGY_BY_KEY } from '@/lib/constants';
 import { employerOverview } from '@/lib/db';
 
-export const metadata: Metadata = { title: 'Employer Dashboard | jobpi', robots: { index: false } };
+export const metadata: Metadata = { title: 'Employer Dashboard', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
 const RANGE_LABEL: Record<number, string> = { 7: '7 din', 30: '30 din', 90: '90 din', 365: '12 mash' };
@@ -54,7 +54,7 @@ export default async function EmployerDashboardPage(props: { searchParams: Promi
         <Card className="flex flex-col">
           <h2 className="mb-5 text-lg font-bold text-ink">Applicants by technology</h2>
           {totalTech === 0 ? (
-            <p className="text-sm text-ink-muted">Ei somoye kono application ashe nai.</p>
+            <p className="text-sm text-ink-muted">এই সময়ে কোনো application আসেনি।</p>
           ) : (
             <ul className="space-y-4">
               {o.byTechnology.map((t) => {
@@ -91,8 +91,8 @@ export default async function EmployerDashboardPage(props: { searchParams: Promi
           <EmptyState
             icon={Briefcase}
             className="mx-6 mb-6"
-            title="Ekhono kono job post koroni"
-            description="Prothom job post koro — admin review-er por site-e dekhabe."
+            title="এখনো কোনো job post করোনি"
+            description="প্রথম job post করো — admin review-এর পর site-এ দেখাবে।"
             action={<Button href="/employer/jobs/new">Post a Job</Button>}
           />
         ) : (

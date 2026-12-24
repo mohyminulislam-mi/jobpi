@@ -5,18 +5,19 @@ import { SUBJECTS, type ContactType } from '@/components/marketing/contact';
 import { Container } from '@/components/site/Container';
 import { PageHero } from '@/components/site/PageHero';
 import { getSessionUser } from '@/lib/session';
+import { SUPPORT_EMAIL, SUPPORT_PHONE } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'Contact',
-  description: 'Job seeker, employer ba advertiser — jekono proshne jobpi team-er sathe jogajog koro.',
+  description: 'Job seeker, employer বা advertiser — যেকোনো প্রশ্নে jobpi team-এর সাথে যোগাযোগ করো।',
   alternates: { canonical: '/contact' },
 };
 export const dynamic = 'force-dynamic';
 
 // Support details. The phone shows only when NEXT_PUBLIC_SUPPORT_PHONE is set.
 const SUPPORT = {
-  phone: process.env.NEXT_PUBLIC_SUPPORT_PHONE ?? '',
-  email: 'support@jobpi.com.bd',
+  phone: SUPPORT_PHONE,
+  email: SUPPORT_EMAIL,
   office: 'Rajshahi, Bangladesh',
   map: 'https://www.google.com/maps/search/?api=1&query=Rajshahi%2C+Bangladesh',
 };

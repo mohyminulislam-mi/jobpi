@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { Clock, GraduationCap, MapPin } from 'lucide-react';
+import { CalendarClock, Clock, GraduationCap, MapPin } from 'lucide-react';
 import { Badge, Button, CompanyAvatar } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import type { JobCardData } from './jobCardData';
@@ -46,12 +46,25 @@ export function JobCard({ job, className }: { job: JobCardData; className?: stri
 
       <p className="mt-3 text-sm font-bold text-brand-600">{job.salary}</p>
 
+      {job.workTags.length > 0 && (
+        <ul className="mt-3 flex flex-wrap gap-1.5">
+          {job.workTags.map((t) => (
+            <li key={t} className="rounded-md bg-page px-2 py-0.5 text-xs font-medium text-ink">
+              {t}
+            </li>
+          ))}
+        </ul>
+      )}
+
       <div className="flex-1" />
-      <div className="mt-5 flex items-center justify-between border-t border-line pt-4">
-        <span className="flex items-center gap-1 text-xs text-ink-subtle">
-          <Clock className="h-3.5 w-3.5" aria-hidden /> {job.posted}
+      <div className="mt-5 flex items-center justify-between gap-3 border-t border-line pt-4">
+        <span className="min-w-0 text-xs">
+          <span className="flex items-center gap-1 font-semibold text-ink">
+            <CalendarClock className="h-3.5 w-3.5 shrink-0 text-brand-600" aria-hidden /> Deadline: {job.deadline}
+          </span>
+          <span className="mt-0.5 block text-ink-muted">Posted {job.posted}</span>
         </span>
-        <Button href={job.href} size="sm" className="relative z-10">
+        <Button href={job.href} size="sm" className="relative z-10 shrink-0">
           Apply Now
         </Button>
       </div>

@@ -13,7 +13,7 @@ async function post(action: 'forgot' | 'reset', body: Record<string, string>) {
     body: JSON.stringify(body),
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok || !data.success) throw new Error(data.message || 'Kichu ekta gondogol hoyeche — abar cheshta koro.');
+  if (!res.ok || !data.success) throw new Error(data.message || 'কিছু একটা গণ্ডগোল হয়েছে — আবার চেষ্টা করো।');
   return data as { message?: string; data?: { simulated?: boolean } };
 }
 
@@ -27,12 +27,12 @@ export function ForgotPasswordForm() {
 
   async function ask(e?: FormEvent) {
     e?.preventDefault();
-    if (!login.trim()) return setError('Mobile number ba email dao.');
+    if (!login.trim()) return setError('Mobile number বা email দাও।');
     setBusy(true);
     setError(null);
     try {
       const r = await post('forgot', { login: login.trim() });
-      setInfo(`${r.message ?? 'Code pathano hoyeche.'}${r.data?.simulated ? ' (Dev: SMS gateway nei — code server log-e.)' : ''}`);
+      setInfo(`${r.message ?? 'Code পাঠানো হয়েছে।'}${r.data?.simulated ? ' (Dev: SMS gateway নেই — code server log-এ।)' : ''}`);
       setStep('reset');
     } catch (err) {
       setError((err as Error).message);
@@ -50,7 +50,7 @@ export function ForgotPasswordForm() {
     setError(null);
     try {
       const r = await post('reset', { login: login.trim(), code: String(form.get('code') ?? '').trim(), password });
-      setInfo(r.message ?? 'Password bodle geche.');
+      setInfo(r.message ?? 'Password বদলে গেছে।');
       setStep('done');
     } catch (err) {
       setError((err as Error).message);
@@ -62,7 +62,7 @@ export function ForgotPasswordForm() {
   return (
     <>
       <h1 className="text-4xl font-extrabold tracking-tight text-forest">Password bhule gecho?</h1>
-      <p className="mt-2 text-lg text-ink-muted">Account-er mobile-e 6 digit code pathabo — tarpor notun password dao.</p>
+      <p className="mt-2 text-lg text-ink-muted">Account-এর mobile-এ 6 digit code পাঠাবো — তারপর নতুন password দাও।</p>
 
       {step === 'ask' && (
         <form onSubmit={ask} className="mt-8 flex flex-col gap-5" noValidate>
@@ -79,7 +79,7 @@ export function ForgotPasswordForm() {
           />
           {error && <FormMessage tone="error">{error}</FormMessage>}
           <Button type="submit" size="lg" fullWidth disabled={busy} className="h-14 text-lg">
-            {busy ? 'Pathacchi…' : 'Code pathao'}
+            {busy ? 'Pathacchi…' : 'Code পাঠাও'}
           </Button>
         </form>
       )}
@@ -112,10 +112,10 @@ export function ForgotPasswordForm() {
           <Input name="confirm" type="password" label="Confirm password" icon={ShieldCheck} autoComplete="new-password" required className="h-14 text-base" />
           {error && <FormMessage tone="error">{error}</FormMessage>}
           <Button type="submit" size="lg" fullWidth disabled={busy} className="h-14 text-lg">
-            {busy ? 'Save hocche…' : 'Password bodlao'}
+            {busy ? 'Save hocche…' : 'Password বদলাও'}
           </Button>
           <button type="button" onClick={() => void ask()} disabled={busy} className="text-sm font-semibold text-brand-600 hover:text-brand-700 disabled:opacity-50">
-            Code paoni? Abar pathao
+            Code পাওনি? আবার পাঠাও
           </button>
         </form>
       )}
@@ -124,15 +124,15 @@ export function ForgotPasswordForm() {
         <div className="mt-8 flex flex-col gap-5">
           {info && <FormMessage tone="info">{info}</FormMessage>}
           <Button href="/login" size="lg" fullWidth className="h-14 text-lg">
-            Login koro
+            Login করো
           </Button>
         </div>
       )}
 
       <p className="mt-8 text-center text-sm text-ink-muted">
-        Account-e mobile number nei?{' '}
+        Account-এ mobile number নেই?{' '}
         <Link href="/contact?type=report" className="font-semibold text-brand-600 hover:text-brand-700">
-          Support-e jogajog koro
+          Support-এ যোগাযোগ করো
         </Link>
         {' · '}
         <Link href="/login" className="font-semibold text-brand-600 hover:text-brand-700">

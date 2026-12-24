@@ -3,7 +3,7 @@ import { BillingApp, type BillingData } from '@/components/employer/BillingApp';
 import { getSessionToken } from '@/lib/auth';
 import { api } from '@/lib/server';
 
-export const metadata: Metadata = { title: 'Billing & Plan | jobpi', robots: { index: false } };
+export const metadata: Metadata = { title: 'Billing & Plan', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
 type Props = { searchParams: Promise<{ plan?: string; payment?: string; invoice?: string }> };

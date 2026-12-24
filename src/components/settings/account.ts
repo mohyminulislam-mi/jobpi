@@ -10,10 +10,10 @@ export async function meRequest<T>(path: string, init: { method?: string; body?:
       body: init.body === undefined ? undefined : JSON.stringify(init.body),
     });
   } catch {
-    throw new Error('Network problem. Internet check kore abar try koro.');
+    throw new Error('Network problem। Internet check করে আবার try করো।');
   }
   const json = await res.json().catch(() => null);
-  if (!res.ok || !json?.success) throw new Error(json?.message ?? 'Kichu ekta somossa hoyeche. Abar chesta koro.');
+  if (!res.ok || !json?.success) throw new Error(json?.message ?? 'কিছু একটা সমস্যা হয়েছে। আবার চেষ্টা করো।');
   return json.data as T;
 }
 

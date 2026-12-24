@@ -92,7 +92,7 @@ export function RemindButton({
       onClick={toggle}
       disabled={busy}
       aria-pressed={saved}
-      title={saved ? 'My Applications-e track hocche. Abar chaple bondho hobe.' : 'Deadline, admit card ar exam-er reminder'}
+      title={saved ? 'My Applications-এ track হচ্ছে। আবার চাপলে বন্ধ হবে।' : 'Deadline, admit card আর exam-এর reminder'}
       className={cn(
         'inline-flex h-10 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-semibold transition-colors',
         saved ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-line bg-white text-ink hover:bg-page',

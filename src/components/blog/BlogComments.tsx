@@ -66,7 +66,7 @@ export function BlogComments({ slug, count: initialCount, me }: Props) {
   }
 
   async function remove(id: string) {
-    if (!window.confirm('Comment-ti muche felbe?')) return;
+    if (!window.confirm('Comment-টি মুছে ফেলবে?')) return;
     try {
       const r = await feedRequest<{ comments: number }>(`${base}/${encodeURIComponent(id)}`, { method: 'DELETE' });
       setItems((prev) => prev.filter((c) => c.id !== id));
@@ -93,7 +93,7 @@ export function BlogComments({ slug, count: initialCount, me }: Props) {
             maxLength={1000}
             onFocus={() => !me && toLogin()}
             onChange={(e) => setText(e.target.value)}
-            placeholder={me ? 'মন্তব্য লেখো…' : 'Comment korte login koro'}
+            placeholder={me ? 'মন্তব্য লেখো…' : 'Comment করতে login করো'}
             className="h-full flex-1 bg-transparent px-4 text-ink placeholder:text-ink-subtle focus:outline-none"
           />
           <button type="submit" disabled={sending || (Boolean(me) && !text.trim())} aria-label="Send comment" className="p-2 text-brand-600 disabled:opacity-40">
@@ -142,11 +142,11 @@ export function BlogComments({ slug, count: initialCount, me }: Props) {
       ) : (
         cursor && (
           <button type="button" onClick={() => load(cursor)} className="mt-5 text-sm font-semibold text-brand-700 hover:underline">
-            Aro comment dekho
+            আরো comment দেখো
           </button>
         )
       )}
-      {!loading && !items.length && <p className="mt-4 text-sm text-ink-muted">Ekhono kono comment nei — prothom comment tumi koro!</p>}
+      {!loading && !items.length && <p className="mt-4 text-sm text-ink-muted">এখনো কোনো comment নেই — প্রথম comment তুমি করো!</p>}
     </section>
   );
 }

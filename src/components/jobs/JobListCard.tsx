@@ -1,10 +1,10 @@
 import Link from 'next/link';
-import { BadgeCheck, Banknote, Clock, GraduationCap, MapPin, Sparkles, type LucideIcon } from 'lucide-react';
+import { BadgeCheck, Banknote, CalendarClock, Check, Clock, GraduationCap, MapPin, Sparkles, X, type LucideIcon } from 'lucide-react';
 import { Badge, Button, CompanyAvatar, MatchRing, type BadgeVariant } from '@/components/ui';
 import { cn } from '@/lib/cn';
-import { EMPLOYMENT_TYPE_LABEL, EXPERIENCE_LEVELS, avatarInitials, technologyLabel } from '@/lib/constants';
+import { EMPLOYMENT_TYPE_LABEL, EXPERIENCE_LEVELS, avatarInitials, technologyLabel, workTags } from '@/lib/constants';
 import type { Listing } from '@/lib/db';
-import { daysLeft, deadlineLabel, formatSalaryRange, parseSalary, timeAgo } from '@/lib/format';
+import { daysLeft, deadlineText, deadlineTone, formatSalaryRange, parseSalary, shortDate } from '@/lib/format';
 import type { Swatch } from '@/lib/types';
 import { BookmarkButton } from './BookmarkButton';
 
@@ -25,12 +25,13 @@ interface CardModel {
   summary: string;
   chips: string[];
   posted: string;
+  deadline: string;
+  /** Work details: "Site", "Day shift", "থাকা"… */
+  tags: string[];
 }
 
-function deadlineBadge(deadline: string, now: Date): CardModel['badges'] {
-  const d = daysLeft(deadline, now);
-  return d >= 0 && d <= 7 ? [{ label: deadlineLabel(deadline, now), variant: 'danger' }] : [];
-}
+/** Text colour of the deadline: red in the last week. */
+const toneText = { danger: 'text-danger', warn: 'text-amber-700', ok: 'text-ink' } as const;
 
 function model(l: Listing, now: Date): CardModel {
   if (l.type === 'job') {
@@ -41,7 +42,6 @@ function model(l: Listing, now: Date): CardModel {
     if (j.tags.includes('featured')) badges.push({ label: 'Featured', variant: 'featured' });
     if (j.tags.includes('remote')) badges.push({ label: 'Remote', variant: 'remote' });
     if (j.kind === 'internship') badges.push({ label: 'Internship', variant: 'internship' });
-    badges.push(...deadlineBadge(j.deadline, now));
 
     const internship = j.kind === 'internship';
     return {
@@ -74,7 +74,9 @@ function model(l: Listing, now: Date): CardModel {
       ],
       summary: j.summary,
       chips: internship ? j.benefits : j.skills,
-      posted: timeAgo(j.postedAt, now),
+      posted: shortDate(j.postedAt),
+      deadline: j.deadline,
+      tags: workTags(j),
     };
   }
 
@@ -91,7 +93,7 @@ function model(l: Listing, now: Date): CardModel {
     verified: true,
     initials: avatarInitials(c.orgShort),
     color: c.color,
-    badges: [{ label: 'Govt', variant: 'govt' }, ...deadlineBadge(c.deadline, now)],
+    badges: [{ label: 'Govt', variant: 'govt' }],
     meta: [
       { icon: MapPin, text: 'All Bangladesh' },
       { icon: Clock, text: `Govt · ${c.grade}` },
@@ -100,7 +102,9 @@ function model(l: Listing, now: Date): CardModel {
     ],
     summary: `Diploma in ${tech} পাস প্রার্থীরা online-এ আবেদন করতে পারবেন। MCQ + written + viva exam হবে।`,
     chips: [`Diploma in ${tech}`, 'Online Apply', `Fee BDT ${c.fee}`],
-    posted: timeAgo(c.applyStart, now),
+    posted: shortDate(c.applyStart),
+    deadline: c.deadline,
+    tags: [],
   };
 }
 
@@ -118,7 +122,18 @@ interface JobListCardProps {
 /** Wide card for Find Jobs (design 02): private job or govt circular. */
 export function JobListCard({ listing, saved, loggedIn, now, loginHref, highlight }: JobListCardProps) {
   const m = model(listing, now);
-  const score = listing.match?.score;
+  const match = listing.match;
+  const score = match?.score;
+  // Why this %: what fits first, then what does not. Experience is informational.
+  const reasons = (match?.checks ?? []).filter((c) => c.key !== 'experience' && c.required !== 'Any');
+  const dates = (
+    <span className="block text-sm">
+      <span className={cn('flex items-center gap-1.5 font-semibold', toneText[deadlineTone(m.deadline, now)])}>
+        <CalendarClock className="h-4 w-4 shrink-0" aria-hidden /> Deadline: {deadlineText(m.deadline, now)}
+      </span>
+      <span className="text-xs text-ink-muted">Posted {m.posted}</span>
+    </span>
+  );
 
   return (
     <article
@@ -179,6 +194,16 @@ export function JobListCard({ listing, saved, loggedIn, now, loginHref, highligh
 
           <p className="mt-3 line-clamp-2 text-[15px] leading-relaxed text-ink-muted">{m.summary}</p>
 
+          {m.tags.length > 0 && (
+            <ul aria-label="Work details" className="mt-3 flex flex-wrap gap-2">
+              {m.tags.map((t) => (
+                <li key={t} className="rounded-lg border border-brand-200 bg-brand-50 px-2.5 py-0.5 text-sm font-medium text-brand-800">
+                  {t}
+                </li>
+              ))}
+            </ul>
+          )}
+
           {m.chips.length > 0 && (
             <ul className="mt-3 flex flex-wrap gap-2">
               {m.chips.map((c) => (
@@ -195,8 +220,20 @@ export function JobListCard({ listing, saved, loggedIn, now, loginHref, highligh
                 <>
                   <MatchRing value={score} />
                   <span>
-                    <span className="block text-sm font-semibold text-brand-700">Profile match</span>
-                    <span className="text-xs text-ink-subtle">{m.posted}</span>
+                    {dates}
+                    {reasons.length > 0 && (
+                      <details className="text-xs">
+                        <summary className="cursor-pointer font-semibold text-brand-700">কেন {score}% match?</summary>
+                        <ul className="mt-1.5 space-y-1">
+                          {[...reasons].sort((a, b) => Number(b.ok) - Number(a.ok)).map((c) => (
+                            <li key={c.key} className={cn('flex items-start gap-1', c.ok ? 'text-ink' : 'text-danger')}>
+                              {c.ok ? <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-600" aria-label="Mile" /> : <X className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-label="Mile na" />}
+                              {c.label}: {c.yours || '—'} (চাই {c.required})
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    )}
                   </span>
                 </>
               ) : (
@@ -206,7 +243,7 @@ export function JobListCard({ listing, saved, loggedIn, now, loginHref, highligh
                       Login to see your match
                     </Link>
                   )}
-                  {m.posted}
+                  {dates}
                 </span>
               )}
             </div>

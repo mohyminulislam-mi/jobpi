@@ -70,7 +70,7 @@ function PhoneVerify({ onVerified }: { onVerified: () => void }) {
       const r = await meRequest<{ simulated?: boolean; verified?: boolean }>('phone/send-code', { method: 'POST', body: {} });
       if (r?.verified) return onVerified();
       setSent(true);
-      setMsg({ error: false, text: `6 digit code pathano hoyeche (10 minute).${r?.simulated ? ' Dev: SMS gateway nei — code server log-e.' : ''}` });
+      setMsg({ error: false, text: `6 digit code পাঠানো হয়েছে (10 minute)।${r?.simulated ? ' Dev: SMS gateway নেই — code server log-এ।' : ''}` });
     } catch (err) {
       setMsg({ error: true, text: (err as Error).message });
     } finally {
@@ -92,7 +92,7 @@ function PhoneVerify({ onVerified }: { onVerified: () => void }) {
 
   return (
     <div className="mt-2 rounded-xl bg-amber-50 px-4 py-3 text-sm">
-      <p className="font-semibold text-amber-800">Mobile verify kora hoy ni — SMS alert ar SMS diye password reset er jonno lagbe.</p>
+      <p className="font-semibold text-amber-800">Mobile verify করা হয়নি — SMS alert আর SMS দিয়ে password reset-এর জন্য লাগবে।</p>
       <div className="mt-2 flex flex-wrap items-center gap-2">
         {sent && (
           <input
@@ -111,7 +111,7 @@ function PhoneVerify({ onVerified }: { onVerified: () => void }) {
           </Button>
         )}
         <Button type="button" size="sm" variant={sent ? 'ghost' : 'outline'} disabled={busy} onClick={() => void send()}>
-          {sent ? 'Abar pathao' : 'SMS code pathao'}
+          {sent ? 'আবার পাঠাও' : 'SMS code পাঠাও'}
         </Button>
       </div>
       {msg && <p role={msg.error ? 'alert' : 'status'} className={cn('mt-2 text-xs', msg.error ? 'text-danger' : 'text-amber-800')}>{msg.text}</p>}
@@ -153,7 +153,7 @@ function GeneralCard({ state, onState }: { state: AccountState; onState: (s: Acc
   }
 
   return (
-    <Card id="general" title="General" subtitle="Login-er email / mobile ar profile link.">
+    <Card id="general" title="General" subtitle="Login-এর email / mobile আর profile link।">
       <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
         <Row label="Username" htmlFor="set-username">
           <div className="flex h-12 items-center overflow-hidden rounded-xl border border-line bg-white focus-within:border-brand-500 focus-within:ring-4 focus-within:ring-brand-100">
@@ -167,7 +167,7 @@ function GeneralCard({ state, onState }: { state: AccountState; onState: (s: Acc
               className="h-full min-w-0 flex-1 border-0 bg-transparent px-3 text-ink outline-none"
             />
           </div>
-          <p className="mt-1.5 text-xs text-ink-muted">a–z, 0–9 ar -. Bodlale purono profile link ar kaj korbe na.</p>
+          <p className="mt-1.5 text-xs text-ink-muted">a–z, 0–9 আর -। বদলালে পুরোনো profile link আর কাজ করবে না।</p>
         </Row>
         <Row label="Email" htmlFor="set-email">
           <Input id="set-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={254} autoComplete="email" />
@@ -180,7 +180,7 @@ function GeneralCard({ state, onState }: { state: AccountState; onState: (s: Acc
             onChange={(e) => setPhone(e.target.value)}
             maxLength={14}
             autoComplete="tel"
-            hint={a.phoneVerified && phone === a.phone ? 'Verified via OTP ✓' : phone !== a.phone ? 'Save korar por SMS code diye verify koro.' : undefined}
+            hint={a.phoneVerified && phone === a.phone ? 'Verified via OTP ✓' : phone !== a.phone ? 'Save করার পর SMS code দিয়ে verify করো।' : undefined}
           />
           {a.phone && !a.phoneVerified && phone === a.phone && (
             <PhoneVerify onVerified={() => onState({ ...state, account: { ...a, phoneVerified: true } })} />
@@ -194,7 +194,7 @@ function GeneralCard({ state, onState }: { state: AccountState; onState: (s: Acc
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               autoComplete="current-password"
-              hint="Email ba mobile bodlate password lagbe."
+              hint="Email বা mobile বদলাতে password লাগবে।"
             />
           </Row>
         )}
@@ -223,8 +223,8 @@ function PasswordCard({ onChanged }: { onChanged: () => void }) {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    if (next.length < 8 || !/\d/.test(next)) return setStatus({ error: true, text: 'Notun password kompokkhe 8 akkhor ar 1ta number.' });
-    if (next !== confirm) return setStatus({ error: true, text: 'Confirm password mile nai.' });
+    if (next.length < 8 || !/\d/.test(next)) return setStatus({ error: true, text: 'নতুন password কমপক্ষে 8 অক্ষর আর 1টা number।' });
+    if (next !== confirm) return setStatus({ error: true, text: 'Confirm password মেলেনি।' });
     setBusy(true);
     setStatus(null);
     try {
@@ -233,7 +233,7 @@ function PasswordCard({ onChanged }: { onChanged: () => void }) {
       setCurrent('');
       setNext('');
       setConfirm('');
-      setStatus({ error: false, text: 'Password bodlano hoyeche. Onno sob device theke logout kora hoyeche.' });
+      setStatus({ error: false, text: 'Password বদলানো হয়েছে। অন্য সব device থেকে logout করা হয়েছে।' });
       onChanged();
     } catch (err) {
       setStatus({ error: true, text: (err as Error).message });
@@ -268,7 +268,7 @@ function PasswordCard({ onChanged }: { onChanged: () => void }) {
             onChange={(e) => setConfirm(e.target.value)}
             placeholder="Must match the new password"
             autoComplete="new-password"
-            error={mismatch ? 'Password mile nai.' : undefined}
+            error={mismatch ? 'Password মেলেনি।' : undefined}
             required
           />
         </Row>
@@ -311,7 +311,7 @@ function SessionsCard({ state, onState }: { state: AccountState; onState: (s: Ac
     setStatus(null);
     try {
       onState(await meRequest<AccountState>('account/sessions/revoke-others', { method: 'POST' }));
-      setStatus({ error: false, text: 'Onno sob device theke logout kora hoyeche.' });
+      setStatus({ error: false, text: 'অন্য সব device থেকে logout করা হয়েছে।' });
     } catch (err) {
       setStatus({ error: true, text: (err as Error).message });
     } finally {
@@ -384,15 +384,15 @@ function DeleteAccountModal({ open, onClose }: { open: boolean; onClose: () => v
   }
 
   return (
-    <Modal open={open} onClose={onClose} title="Delete account" description="Ei kaj ar ferano jabe na.">
+    <Modal open={open} onClose={onClose} title="Delete account" description="এই কাজ আর ফেরানো যাবে না।">
       <form onSubmit={onSubmit} className="flex flex-col gap-4">
         <ul className="list-disc space-y-1 rounded-xl bg-red-50 py-3 pl-8 pr-4 text-sm text-danger">
-          <li>Profile, CV, photo, saved job, notification, AI chat ar post muche jabe.</li>
-          <li>Company-r kache thaka application-e naam &quot;Deleted user&quot; dekhabe.</li>
-          <li>Ei email / mobile diye abar notun account khola jabe.</li>
+          <li>Profile, CV, photo, saved job, notification, AI chat আর post মুছে যাবে।</li>
+          <li>Company-র কাছে থাকা application-এ নাম &quot;Deleted user&quot; দেখাবে।</li>
+          <li>এই email / mobile দিয়ে আবার নতুন account খোলা যাবে।</li>
         </ul>
         <Input label="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
-        <Input label='Confirm korte "DELETE" likho' value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="off" required />
+        <Input label='Confirm করতে "DELETE" লেখো' value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="off" required />
         {error && (
           <p role="alert" className="text-sm text-danger">
             {error}
@@ -493,7 +493,7 @@ export function AccountSettingsApp({
           <div className="flex items-center justify-between gap-6">
             <div>
               <p className="text-ink-muted">Login-এর সময় SMS OTP চাওয়া হবে</p>
-              <span className="mt-2 inline-block rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700">শীঘ্রই আসছে — SMS chalu hole</span>
+              <span className="mt-2 inline-block rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700">শীঘ্রই আসছে — SMS চালু হলে</span>
             </div>
             <Toggle checked={false} disabled label="Two-factor authentication" className="[&>div:first-child]:sr-only" />
           </div>
@@ -502,7 +502,7 @@ export function AccountSettingsApp({
         {notifications ? (
           <NotificationSettingsCard initial={notifications} role={role} technology={technology} sectionId="notifications" showApp={false} />
         ) : (
-          <Card id="notifications" title="Notifications" subtitle="Settings load kora gelo na. Pore abar chesta koro.">
+          <Card id="notifications" title="Notifications" subtitle="Settings load করা গেল না। পরে আবার চেষ্টা করো।">
             <span />
           </Card>
         )}

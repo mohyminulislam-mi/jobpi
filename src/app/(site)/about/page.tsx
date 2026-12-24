@@ -3,12 +3,12 @@ import Link from 'next/link';
 import { GraduationCap, ShieldCheck, Sparkles, Users } from 'lucide-react';
 import { Container } from '@/components/site/Container';
 import { getSiteStats } from '@/lib/db';
-import { compactNumber } from '@/lib/format';
+import { statText } from '@/lib/stats';
 
 export const metadata: Metadata = {
-  title: 'About — Diploma Engineers-er job platform',
+  title: 'About — Diploma Engineer-দের job platform',
   description:
-    'Polytechnic Info-er obhiggota theke toiri jobpi.com.bd — shudhu diploma o polytechnic graduate-der jonno job, internship ar govt circular.',
+    'Polytechnic Info-এর অভিজ্ঞতা থেকে তৈরি jobpi.com.bd — শুধু diploma ও polytechnic graduate-দের জন্য job, internship আর govt circular।',
   alternates: { canonical: '/about' },
 };
 export const revalidate = 3600;
@@ -41,25 +41,19 @@ const TIMELINE = [
   { year: '2027', text: 'Mobile app ও employer ATS' },
 ];
 
-// Placeholder names until the team page content comes from the dashboard (Blog & Pages, Step 22).
-const TEAM = [
-  { initials: 'FO', role: 'Founder & CEO', color: 'bg-brand-600' },
-  { initials: 'PR', role: 'Product', color: 'bg-teal-600' },
-  { initials: 'LE', role: 'Engineering', color: 'bg-indigo-500' },
-  { initials: 'CO', role: 'Community', color: 'bg-amber-500' },
-];
+// Real people only. The section stays hidden while the list is empty, e.g.
+// { name: 'Full Name', initials: 'FN', role: 'Founder & CEO', color: 'bg-brand-600' }
+const TEAM: { name: string; initials: string; role: string; color: string }[] = [];
 
-const plus = (n: number) => `${compactNumber(n).toUpperCase()}+`;
-
-/** About (README 3.7, design 08). Numbers come from the site's marketing stats. */
+/** About (README 3.7, design 08). Numbers are live counts; small ones are left out (lib/stats.ts). */
 export default async function AboutPage() {
   const stats = await getSiteStats().catch(() => null);
   const cards = [
-    { value: stats ? plus(stats.diplomaEngineers) : '—', label: 'Diploma Engineers' },
-    { value: stats ? plus(stats.companies) : '—', label: 'Hiring Companies' },
-    { value: stats ? plus(stats.polytechnics) : '—', label: 'Polytechnic Institutes' },
-    { value: stats ? plus(stats.hired) : '—', label: 'Successful Hires' },
-  ];
+    { value: statText(stats?.diplomaEngineers), label: 'Diploma Engineers' },
+    { value: statText(stats?.companies), label: 'Hiring Companies' },
+    { value: statText(stats?.polytechnics), label: 'Polytechnic Institutes' },
+    { value: statText(stats?.hired), label: 'Successful Hires' },
+  ].filter((c) => c.value !== null);
 
   return (
     <div className="flex-1 bg-page">
@@ -79,16 +73,16 @@ export default async function AboutPage() {
       </section>
 
       <Container className="pb-24">
-        <ul className="grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
+        {cards.length > 1 && <ul className="mb-24 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
           {cards.map((c) => (
             <li key={c.label} className="rounded-3xl border border-line bg-white px-6 py-10 text-center shadow-card">
               <p className="text-4xl font-extrabold tracking-tight text-brand-600 sm:text-5xl">{c.value}</p>
               <p className="mt-3 text-ink-muted">{c.label}</p>
             </li>
           ))}
-        </ul>
+        </ul>}
 
-        <section aria-labelledby="mission" className="mt-24 grid items-center gap-10 lg:grid-cols-2">
+        <section aria-labelledby="mission" className="grid items-center gap-10 lg:grid-cols-2">
           <div>
             <p className="text-sm font-bold uppercase tracking-[0.2em] text-brand-600">Our Mission</p>
             <h2 id="mission" className="mt-3 text-3xl font-extrabold tracking-tight text-forest sm:text-5xl">
@@ -146,21 +140,21 @@ export default async function AboutPage() {
           </ol>
         </section>
 
-        <section aria-labelledby="team" className="mt-24">
+        {TEAM.length > 0 && <section aria-labelledby="team" className="mt-24">
           <p className="text-sm font-bold uppercase tracking-[0.2em] text-brand-600">The People</p>
           <h2 id="team" className="mt-3 text-3xl font-extrabold tracking-tight text-forest sm:text-5xl">Meet the Team</h2>
           <ul className="mt-10 grid grid-cols-2 gap-4 lg:grid-cols-4 lg:gap-6">
             {TEAM.map((m) => (
-              <li key={m.role} className="rounded-3xl border border-line bg-white p-8 text-center shadow-card">
+              <li key={m.name} className="rounded-3xl border border-line bg-white p-8 text-center shadow-card">
                 <span className={`mx-auto flex h-24 w-24 items-center justify-center rounded-full text-3xl font-extrabold text-white ${m.color}`} aria-hidden>
                   {m.initials}
                 </span>
-                <p className="mt-5 text-lg font-bold text-forest">Team Member</p>
+                <p className="mt-5 text-lg font-bold text-forest">{m.name}</p>
                 <p className="text-sm text-ink-muted">{m.role}</p>
               </li>
             ))}
           </ul>
-        </section>
+        </section>}
       </Container>
     </div>
   );

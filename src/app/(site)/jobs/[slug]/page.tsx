@@ -4,7 +4,6 @@ import { notFound } from 'next/navigation';
 import {
   ArrowRight,
   Banknote,
-  BadgeCheck,
   Briefcase,
   CalendarDays,
   Check,
@@ -22,6 +21,8 @@ import { BookmarkButton } from '@/components/jobs/BookmarkButton';
 import { EligibilityCard } from '@/components/jobs/EligibilityCard';
 import { ShareButton } from '@/components/jobs/ShareButton';
 import { Container } from '@/components/site/Container';
+import { SafetyNote } from '@/components/site/SafetyNote';
+import { VerifiedBadge } from '@/components/site/VerifiedBadge';
 import {
   AdSlot,
   Badge,
@@ -34,7 +35,7 @@ import {
   type Step,
 } from '@/components/ui';
 import { cn } from '@/lib/cn';
-import { DIVISION_LABEL, EMPLOYMENT_TYPE_LABEL, TECHNOLOGY_BY_KEY, technologyLabel } from '@/lib/constants';
+import { DIVISION_LABEL, EMPLOYMENT_TYPE_LABEL, TECHNOLOGY_BY_KEY, technologyLabel, workTags } from '@/lib/constants';
 import {
   getMyApplication,
   getActiveAd,
@@ -69,8 +70,8 @@ async function load(slug: string) {
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params;
   const job = await load(params.slug);
-  if (!job) return { title: 'Job not found | jobpi' };
-  const title = `${job.title} — ${job.company.name} | jobpi`;
+  if (!job) return { title: 'Job not found' };
+  const title = `${job.title} — ${job.company.name}`;
   const description = `${job.title} at ${job.company.name}, ${job.area}. ${formatSalaryRange(job.salaryMin, job.salaryMax)}. ${job.summary}`.slice(0, 160);
   return { title, description, alternates: { canonical: `/jobs/${job.slug}` }, openGraph: { title, description, type: 'website', url: `/jobs/${job.slug}` } };
 }
@@ -214,14 +215,19 @@ export default async function JobDetailsPage(props: Props) {
 
   return (
     <div className="bg-page pb-28 pt-6 sm:pt-8 lg:pb-20">
-      <script type="application/ld+json" // `<` escaped so employer text can never close the script tag.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jobPostingLd(job)).replace(/</g, '\\u003c') }} />
+      {/* Google rule: no JobPosting for a closed job. Demo jobs are never real openings. */}
+      {!closed && !job.isDemo && (
+        <script
+          type="application/ld+json" // `<` escaped so employer text can never close the script tag.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jobPostingLd(job)).replace(/</g, '\\u003c') }}
+        />
+      )}
       <Container>
         <Breadcrumb
           items={[
             { label: 'Home', href: '/' },
             { label: 'Find Jobs', href: '/jobs' },
-            ...(firstTech ? [{ label: TECHNOLOGY_BY_KEY[firstTech].label, href: `/jobs?tech=${firstTech}` }] : []),
+            ...(firstTech ? [{ label: TECHNOLOGY_BY_KEY[firstTech].label, href: `/jobs/technology/${firstTech}` }] : []),
             { label: job.title },
           ]}
         />
@@ -249,22 +255,19 @@ export default async function JobDetailsPage(props: Props) {
                   </div>
                 )}
                 <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">{job.title}</h1>
-                <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-ink-muted">
+                <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-ink-muted">
                   <Link href={`/company/${job.company.slug}`} className="text-lg font-bold text-brand-600 hover:underline">
                     {job.company.name}
                   </Link>
                   {job.company.status === 'verified' && (
-                    <>
-                      <BadgeCheck className="h-5 w-5 fill-brand-600 text-white" aria-hidden />
-                      <span>· Verified employer</span>
-                    </>
+                    <VerifiedBadge />
                   )}
                   {job.company.reviewCount > 0 && (
                     <span className="flex items-center gap-1">
                       · {job.company.rating.toFixed(1)} <Star className="h-4 w-4" aria-label="rating" />
                     </span>
                   )}
-                </p>
+                </div>
                 <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink-muted sm:text-base">
                   {meta.map(({ icon: Icon, text }) => (
                     <li key={text} className="flex items-center gap-1.5">
@@ -363,6 +366,7 @@ export default async function JobDetailsPage(props: Props) {
 
           <aside className="flex min-w-0 flex-col gap-6">
             <EligibilityCard match={match} role={role} loginHref={loginHref} />
+            <SafetyNote targetType="job" targetId={job.id} loggedIn={!!viewer} />
 
             <Card>
               <h2 className="mb-5 text-lg font-bold text-ink">How to Apply</h2>
@@ -390,7 +394,7 @@ export default async function JobDetailsPage(props: Props) {
                 </ul>
                 {firstTech && (
                   <Link
-                    href={`/jobs?tech=${firstTech}`}
+                    href={`/jobs/technology/${firstTech}`}
                     className="mt-1 inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:text-brand-700"
                   >
                     More {TECHNOLOGY_BY_KEY[firstTech].label} jobs <ArrowRight className="h-4 w-4" aria-hidden />

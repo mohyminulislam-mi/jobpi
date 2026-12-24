@@ -20,7 +20,7 @@ export function ReviewForm({ companyId, initial }: { companyId: string; initial:
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const text = String(new FormData(e.currentTarget).get('text') ?? '').trim();
-    if (!rating) return setError('Star diye rating dao.');
+    if (!rating) return setError('Star দিয়ে rating দাও।');
     setBusy(true);
     setError('');
     try {
@@ -35,7 +35,7 @@ export function ReviewForm({ companyId, initial }: { companyId: string; initial:
   }
 
   async function remove() {
-    if (!window.confirm('Tomar review muche felbe?')) return;
+    if (!window.confirm('তোমার review মুছে ফেলবে?')) return;
     setBusy(true);
     try {
       await meRequest(path, { method: 'DELETE' });
@@ -60,7 +60,7 @@ export function ReviewForm({ companyId, initial }: { companyId: string; initial:
   return (
     <form onSubmit={submit} className="mt-4 w-full rounded-2xl border border-line bg-page p-5">
       <fieldset>
-        <legend className="text-sm font-semibold text-ink">Tomar rating</legend>
+        <legend className="text-sm font-semibold text-ink">তোমার rating</legend>
         <div className="mt-2 flex gap-1" onMouseLeave={() => setHover(0)}>
           {[1, 2, 3, 4, 5].map((n) => (
             <button
@@ -82,7 +82,7 @@ export function ReviewForm({ companyId, initial }: { companyId: string; initial:
         label="Review"
         rows={3}
         defaultValue={initial?.text ?? ''}
-        placeholder="Kaj-er poribesh, shekhar shujog, salary — tomar obhiggota likho"
+        placeholder="কাজের পরিবেশ, শেখার সুযোগ, salary — তোমার অভিজ্ঞতা লেখো"
         required
         minLength={10}
         maxLength={1000}

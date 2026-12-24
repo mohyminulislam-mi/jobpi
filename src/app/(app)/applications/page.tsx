@@ -9,7 +9,7 @@ import { getSessionToken } from '@/lib/auth';
 import { listMyApplications, listMyInternshipApplications, listSavedItems } from '@/lib/db';
 import { getSessionUser } from '@/lib/session';
 
-export const metadata: Metadata = { title: 'My Applications | jobpi', robots: { index: false } };
+export const metadata: Metadata = { title: 'My Applications', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
 type Props = { searchParams: Promise<{ tab?: string; q?: string }> };
@@ -47,8 +47,8 @@ export default async function ApplicationsPage(props: Props) {
       <EmptyState
         icon={AlertTriangle}
         className="mt-8"
-        title="Applications load kora gelo na"
-        description="Server-e somossa hocche. Ektu por abar chesta koro."
+        title="Applications load করা গেল না"
+        description="Server-এ সমস্যা হচ্ছে। একটু পর আবার চেষ্টা করো।"
         action={<Button href="/applications">Try again</Button>}
       />
     );

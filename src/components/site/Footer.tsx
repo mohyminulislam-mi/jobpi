@@ -24,7 +24,7 @@ const columns = [
     title: 'Resources',
     links: [
       { href: '/blog', label: 'Blog' },
-      { href: '/polytechnic', label: 'Polytechnic Info' },
+      { href: 'https://www.polytechnicinfo.com', label: 'Polytechnic Info' },
       { href: '/blog?category=salary', label: 'Salary Guide' },
     ],
   },
@@ -33,6 +33,7 @@ const columns = [
     links: [
       { href: '/about', label: 'About' },
       { href: '/contact', label: 'Contact' },
+      { href: '/safety', label: 'নিরাপদ থাকো' },
       { href: '/privacy', label: 'Privacy' },
       { href: '/terms', label: 'Terms' },
     ],
@@ -55,9 +56,15 @@ export function Footer() {
             <ul className="space-y-2.5">
               {col.links.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="text-sm text-white/60 transition-colors hover:text-white">
-                    {l.label}
-                  </Link>
+                  {l.href.startsWith('http') ? (
+                    <a href={l.href} target="_blank" rel="noopener" className="text-sm text-white/60 transition-colors hover:text-white">
+                      {l.label}
+                    </a>
+                  ) : (
+                    <Link href={l.href} className="text-sm text-white/60 transition-colors hover:text-white">
+                      {l.label}
+                    </Link>
+                  )}
                 </li>
               ))}
             </ul>

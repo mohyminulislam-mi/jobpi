@@ -15,7 +15,7 @@ export const SUBJECTS = [
   { value: 'job', label: 'Job / application' },
   { value: 'plan', label: 'Employer plan / pricing' },
   { value: 'advertise', label: 'Ad / sponsorship' },
-  { value: 'report', label: 'Fake ba vul job report' },
-  { value: 'bug', label: 'Site-e bug' },
-  { value: 'other', label: 'Onno kichu' },
+  { value: 'report', label: 'Fake বা ভুল job report' },
+  { value: 'bug', label: 'Site-এ bug' },
+  { value: 'other', label: 'অন্য কিছু' },
 ];

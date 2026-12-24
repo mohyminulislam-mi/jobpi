@@ -277,7 +277,7 @@ export function ApplicantsBoard({ data, jobs }: { data: JobApplicants; jobs: { i
       )}
 
       {list.length === 0 ? (
-        <EmptyState icon={Users} title="Ekhono kono application ashe nai" description="Job live hole ar candidate apply korle ekhane dekhabe." />
+        <EmptyState icon={Users} title="এখনো কোনো application আসেনি" description="Job live হলে আর candidate apply করলে এখানে দেখাবে।" />
       ) : view === 'board' ? (
         <>
           <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-4">
@@ -379,9 +379,9 @@ export function ApplicantsBoard({ data, jobs }: { data: JobApplicants; jobs: { i
       >
         <div className="flex flex-col gap-4">
           <Input label="Date & time" type="datetime-local" value={interviewAt} min={localDefault(0).slice(0, 10) + 'T00:00'} onChange={(e) => setInterviewAt(e.target.value)} hint="Bangladesh time." />
-          <Input label="Place" value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Head Office, Mirpur-10, Dhaka" maxLength={200} hint="Faka rakhle company-r address." />
+          <Input label="Place" value={place} onChange={(e) => setPlace(e.target.value)} placeholder="Head Office, Mirpur-10, Dhaka" maxLength={200} hint="ফাঁকা রাখলে company-র address।" />
           <Input label="Note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={300} />
-          <p className="text-xs text-ink-muted">Candidate notification ar Messages-e Interview Invitation card pabe (Accept / Reschedule).</p>
+          <p className="text-xs text-ink-muted">Candidate notification আর Messages-এ Interview Invitation card পাবে (Accept / Reschedule)।</p>
         </div>
       </Modal>
 
@@ -402,7 +402,7 @@ export function ApplicantsBoard({ data, jobs }: { data: JobApplicants; jobs: { i
                   body: JSON.stringify({ applicationId: open.id }),
                 });
                 const json = await res.json().catch(() => null);
-                if (!res.ok || !json?.success) throw new Error(json?.message ?? 'Chat khola gelo na.');
+                if (!res.ok || !json?.success) throw new Error(json?.message ?? 'Chat খোলা গেল না।');
                 router.push(`/messages?c=${json.data.id}`);
               } catch (e) {
                 setOpen(null);
@@ -525,7 +525,7 @@ function ApplicantDetail({
             {a.cv.name || 'CV'}
           </Button>
         ) : (
-          <span className="text-xs text-ink-muted">CV: profile theke auto-generated (upore-r info).</span>
+          <span className="text-xs text-ink-muted">CV: profile থেকে auto-generated (উপরের info)।</span>
         )}
         {a.document && (
           <Button href={a.document.url} target="_blank" rel="noopener noreferrer" variant="outline" size="sm" icon={FileText}>

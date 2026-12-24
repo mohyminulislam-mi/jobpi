@@ -4,7 +4,7 @@ import { Breadcrumb } from '@/components/ui';
 import { getCompany } from '@/lib/db';
 import { getSessionUser } from '@/lib/session';
 
-export const metadata: Metadata = { title: 'Post a Job | jobpi', robots: { index: false } };
+export const metadata: Metadata = { title: 'Post a Job', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
 /** Post a Job — 4-step wizard (README 5.2, design 22). */

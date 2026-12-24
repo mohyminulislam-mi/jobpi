@@ -19,7 +19,7 @@ function validate(form: FormData): Errors {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) errors.email = 'Valid email address dao.';
   if (String(form.get('password') ?? '').length < 8) errors.password = 'Password at least 8 characters.';
   else if (form.get('password') !== form.get('confirm')) errors.confirm = 'Password duto mileni.';
-  if (form.get('terms') !== 'on') errors.terms = 'Terms accept korte hobe.';
+  if (form.get('terms') !== 'on') errors.terms = 'Terms accept করতে হবে।';
   return errors;
 }
 
@@ -129,7 +129,7 @@ export function RegisterForm({ next, initialRole }: { next: string | null; initi
         </div>
 
         <div>
-          <Checkbox name="terms" label="Ami jobpi-r terms o privacy policy mene nicchi" />
+          <Checkbox name="terms" label="আমি jobpi-র terms ও privacy policy মেনে নিচ্ছি" />
           {errors.terms && <p className="text-xs text-danger">{errors.terms}</p>}
         </div>
 

@@ -6,7 +6,7 @@ import { getSessionToken } from '@/lib/auth';
 import { getCompany, getEmployerJob } from '@/lib/db';
 import { getSessionUser } from '@/lib/session';
 
-export const metadata: Metadata = { title: 'Edit Job | jobpi', robots: { index: false } };
+export const metadata: Metadata = { title: 'Edit Job', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
 export default async function EditJobPage(props: { params: Promise<{ id: string }> }) {

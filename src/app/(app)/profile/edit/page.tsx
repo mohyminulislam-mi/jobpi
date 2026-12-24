@@ -9,7 +9,7 @@ import { getSessionToken } from '@/lib/auth';
 import { getMyProfile } from '@/lib/db';
 import { getSessionUser } from '@/lib/session';
 
-export const metadata: Metadata = { title: 'Edit Profile | jobpi', robots: { index: false } };
+export const metadata: Metadata = { title: 'Edit Profile', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
 type Props = { searchParams: Promise<{ section?: string }> };
@@ -56,11 +56,11 @@ export default async function EditProfilePage(props: Props) {
           <div role="alert" className="mb-6 flex items-start gap-3 rounded-2xl border border-danger/30 bg-danger-soft p-4 text-sm text-danger">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
             <p>
-              <span className="font-bold">BTEB roll / registration verify hoy ni.</span> {state.profile.btebNote}{' '}
+              <span className="font-bold">BTEB roll / registration verify হয়নি।</span> {state.profile.btebNote}{' '}
               <Link href="/profile/edit?section=education" className="font-semibold underline">
-                Education-e thik koro
+                Education-এ ঠিক করো
               </Link>{' '}
-              — notun roll dile admin abar check korbe.
+              — নতুন roll দিলে admin আবার check করবে।
             </p>
           </div>
         )}

@@ -4,11 +4,12 @@ import { PricingPlans } from '@/components/marketing/PricingPlans';
 import { Container } from '@/components/site/Container';
 import { Breadcrumb } from '@/components/ui';
 import { getCompany, getPricing, getSiteStats } from '@/lib/db';
+import { statText } from '@/lib/stats';
 import { getSessionUser } from '@/lib/session';
 
 export const metadata: Metadata = {
   title: 'Pricing — Hire Diploma Engineers',
-  description: 'Students-der jonno sob free. Company-der jonno Free, Starter, Premium ar Enterprise plan; ad o sponsor rate.',
+  description: 'Student-দের জন্য সব free। Company-দের জন্য Free, Starter, Premium আর Enterprise plan; ad ও sponsor rate।',
   alternates: { canonical: '/pricing' },
 };
 export const dynamic = 'force-dynamic';
@@ -20,7 +21,7 @@ export default async function PricingPage() {
   const [pricing, stats, user] = await Promise.all([getPricing(), getSiteStats().catch(() => null), getSessionUser()]);
   const company = user?.role === 'employer' && user.companyId ? await getCompany(user.companyId) : null;
   const freeHref = user?.role === 'employer' ? '/employer/jobs/new' : '/register?role=employer';
-  const reach = stats?.diplomaEngineers ? `${stats.diplomaEngineers.toLocaleString('en-US')}+` : 'hajar hajar';
+  const reach = statText(stats?.diplomaEngineers);
 
   return (
     <div className="flex-1 bg-page">
@@ -43,14 +44,14 @@ export default async function PricingPage() {
           freeHref={freeHref}
         />
         <p className="mt-6 text-center text-sm text-ink-muted">
-          Online payment (bKash / SSLCommerz) shighroi ashche — ekhon plan choose korle amader team call kore activate kore debe.
+          Online payment (bKash / SSLCommerz) শীঘ্রই আসছে — এখন plan choose করলে আমাদের team call করে activate করে দেবে।
         </p>
 
         <section id="advertise" aria-labelledby="advertise-title" className="mt-24 grid scroll-mt-24 items-center gap-10 lg:grid-cols-[1fr_1.15fr]">
           <div>
             <p className="text-sm font-bold uppercase tracking-[0.2em] text-brand-600">Advertise & Sponsor</p>
             <h2 id="advertise-title" className="mt-3 text-4xl font-extrabold tracking-tight text-forest md:text-5xl">
-              Reach {reach} diploma engineers
+              Reach {reach && `${reach} `}diploma engineers
             </h2>
             <p className="mt-4 text-lg text-ink-muted">
               Coaching center, polytechnic institute, book publisher বা training — technology, division ও polytechnic অনুযায়ী target করে ad দিন।

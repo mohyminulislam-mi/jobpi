@@ -31,7 +31,7 @@ export default function ArticleDetailsPanel({ values, onChange, blogId }) {
       <section className={`${cardClass} space-y-5`}>
         <div>
           <h2 className="text-base font-semibold text-slate-900">Sources &amp; review</h2>
-          <p className="mt-1 text-sm text-slate-500">Optional. Fill korle public page-e dekhabe.</p>
+          <p className="mt-1 text-sm text-slate-500">Optional। Fill করলে public page-এ দেখাবে।</p>
         </div>
 
         <div>
@@ -152,7 +152,7 @@ export default function ArticleDetailsPanel({ values, onChange, blogId }) {
               );
             })}
           </div>
-          <p className="mt-1.5 text-xs text-slate-400">Ei technology-r 3 ta live job article-er niche dekhabe.</p>
+          <p className="mt-1.5 text-xs text-slate-400">এই technology-র ৩টা live job article-এর নিচে দেখাবে।</p>
         </fieldset>
 
         <RelatedPostsPicker value={values.relatedPosts} onChange={(v) => onChange("relatedPosts", v)} selfId={blogId} />

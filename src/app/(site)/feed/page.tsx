@@ -45,8 +45,8 @@ export async function generateMetadata(props: { searchParams: Promise<Search> })
   const searchParams = await props.searchParams;
   const tag = one(searchParams.tag)?.replace(/^#/, '');
   return {
-    title: tag ? `#${tag} — Social Feed | jobpi` : 'Social Feed — Diploma Engineers Community | jobpi',
-    description: 'Diploma engineer-der community: SAE exam note, job tip, site life, poll ar prosno-uttor.',
+    title: tag ? `#${tag} — Social Feed` : 'Social Feed — Diploma Engineers Community',
+    description: 'Diploma engineer-দের community: SAE exam note, job tip, site life, poll আর প্রশ্ন-উত্তর।',
     // One canonical feed page; filtered views are not separate pages for search engines.
     alternates: { canonical: '/feed' },
     robots: searchParams.view || searchParams.tag || searchParams.post ? { index: false } : undefined,
@@ -160,11 +160,11 @@ export default async function FeedPage(props: { searchParams: Promise<Search> })
             </div>
           )}
           {view === 'poly' && institute && !tag && (
-            <p className="text-sm text-ink-muted">{shortInstitute(institute)}-er student o alumni-der post.</p>
+            <p className="text-sm text-ink-muted">{shortInstitute(institute)}-এর student ও alumni-দের post।</p>
           )}
           {postId && !focusPost && (
             <p role="status" className="rounded-2xl border border-line bg-white px-5 py-3 text-sm text-ink-muted">
-              Ei post-ti ar nei — hoyto muche fela hoyeche.
+              এই post-টি আর নেই — হয়তো মুছে ফেলা হয়েছে।
             </p>
           )}
 
@@ -181,7 +181,7 @@ export default async function FeedPage(props: { searchParams: Promise<Search> })
               showComposer={!tag && ['all', 'network', 'mine', 'exam', 'tips', 'qa', 'site', 'tech', 'poly'].includes(view)}
             />
           ) : (
-            <EmptyState title="Feed load kora gelo na" description="Server-e somossa. Ektu pore abar chesta koro." />
+            <EmptyState title="Feed load করা গেল না" description="Server-এ সমস্যা। একটু পরে আবার চেষ্টা করো।" />
           )}
         </section>
 
@@ -198,24 +198,24 @@ export default async function FeedPage(props: { searchParams: Promise<Search> })
 }
 
 function emptyFor(view: FeedView, ctx: { loggedIn: boolean; hasProfile: boolean; tag?: string }) {
-  if (ctx.tag) return { title: `#${ctx.tag} diye kono post nei`, description: 'Prothom post-ta tumi koro — hashtag likhe dao.' };
+  if (ctx.tag) return { title: `#${ctx.tag} দিয়ে কোনো post নেই`, description: 'প্রথম post-টা তুমি করো — hashtag লিখে দাও।' };
   switch (view) {
     case 'network':
       return {
-        title: 'Network-e ekhono kono post nei',
-        description: '"Add to your feed" theke diploma engineer ar company follow koro — tader post ekhane ashbe.',
+        title: 'Network-এ এখনো কোনো post নেই',
+        description: '"Add to your feed" থেকে diploma engineer আর company follow করো — তাদের post এখানে আসবে।',
       };
     case 'saved':
-      return { title: 'Kono post save kora nei', description: 'Post-er niche Save chaple ekhane thakbe.' };
+      return { title: 'কোনো post save করা নেই', description: 'Post-এর নিচে Save চাপলে এখানে থাকবে।' };
     case 'mine':
-      return { title: 'Tumi ekhono post koroni', description: 'Upore likhe prothom post koro.' };
+      return { title: 'তুমি এখনো post করোনি', description: 'উপরে লিখে প্রথম post করো।' };
     case 'tech':
     case 'poly':
       return ctx.hasProfile || !ctx.loggedIn
-        ? { title: 'Ekhane ekhono kono post nei', description: 'Prothom post-ta tumi koro.' }
+        ? { title: 'এখানে এখনো কোনো post নেই', description: 'প্রথম post-টা তুমি করো।' }
         : {
             title: 'Diploma details dao',
-            description: 'Technology ar polytechnic dile tomar group-er post dekhabo.',
+            description: 'Technology আর polytechnic দিলে তোমার group-এর post দেখাবো।',
             action: (
               <Button href="/onboarding?step=diploma&next=/feed" size="md">
                 Profile setup
@@ -223,6 +223,6 @@ function emptyFor(view: FeedView, ctx: { loggedIn: boolean; hasProfile: boolean;
             ),
           };
     default:
-      return { title: 'Ekhane ekhono kono post nei', description: 'Prothom post-ta tumi koro.' };
+      return { title: 'এখানে এখনো কোনো post নেই', description: 'প্রথম post-টা তুমি করো।' };
   }
 }

@@ -7,11 +7,11 @@ export default function JobNotFound() {
     <Container className="py-20">
       <EmptyState
         icon={SearchX}
-        title="Ei job-ta pawa jacche na"
-        description="Job-ta hoyto bondho hoye geche ba employer sorie niyeche."
+        title="এই job-টা পাওয়া যাচ্ছে না"
+        description="Job-টা হয়তো বন্ধ হয়ে গেছে বা employer সরিয়ে নিয়েছে।"
         action={
           <Button href="/jobs" variant="primary">
-            Onno job dekho
+            অন্য job দেখো
           </Button>
         }
       />

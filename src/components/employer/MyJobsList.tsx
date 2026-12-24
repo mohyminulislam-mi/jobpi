@@ -28,10 +28,10 @@ const TAB_LABEL: Record<Tab, string> = {
 
 type Action = 'pause' | 'resume' | 'close' | 'delete';
 const CONFIRM: Record<Action, { title: string; body: string; cta: string }> = {
-  pause: { title: 'Job pause korbe?', body: 'Pause thakle job site-e dekhabe na, notun application ashbe na.', cta: 'Pause' },
-  resume: { title: 'Job abar chalu korbe?', body: 'Job abar site-e dekhabe.', cta: 'Resume' },
-  close: { title: 'Job close korbe?', body: 'Close korle ar chalu kora jabe na. Applicant-ra thakbe.', cta: 'Close job' },
-  delete: { title: 'Draft delete korbe?', body: 'Ei draft permanently muche jabe.', cta: 'Delete' },
+  pause: { title: 'Job pause করবে?', body: 'Pause থাকলে job site-এ দেখাবে না, নতুন application আসবে না।', cta: 'Pause' },
+  resume: { title: 'Job আবার চালু করবে?', body: 'Job আবার site-এ দেখাবে।', cta: 'Resume' },
+  close: { title: 'Job close করবে?', body: 'Close করলে আর চালু করা যাবে না। Applicant-রা থাকবে।', cta: 'Close job' },
+  delete: { title: 'Draft delete করবে?', body: 'এই draft permanently মুছে যাবে।', cta: 'Delete' },
 };
 
 export function MyJobsList({ jobs }: { jobs: EmployerJob[] }) {
@@ -81,7 +81,7 @@ export function MyJobsList({ jobs }: { jobs: EmployerJob[] }) {
         />
         <Input
           type="search"
-          placeholder="Job title khojo…"
+          placeholder="Job title খোঁজো…"
           aria-label="Search jobs"
           value={q}
           onChange={(e) => setQ(e.target.value)}
@@ -92,8 +92,8 @@ export function MyJobsList({ jobs }: { jobs: EmployerJob[] }) {
       {shown.length === 0 ? (
         <EmptyState
           icon={Briefcase}
-          title={jobs.length ? 'Ei filter-e kono job nai' : 'Ekhono kono job post koroni'}
-          description={jobs.length ? 'Onno tab dekho ba search clear koro.' : 'Prothom job post koro — admin review-er por live hobe.'}
+          title={jobs.length ? 'এই filter-এ কোনো job নেই' : 'এখনো কোনো job post করোনি'}
+          description={jobs.length ? 'অন্য tab দেখো বা search clear করো।' : 'প্রথম job post করো — admin review-এর পর live হবে।'}
           action={!jobs.length && <Button href="/employer/jobs/new">Post a Job</Button>}
         />
       ) : (
@@ -120,7 +120,7 @@ export function MyJobsList({ jobs }: { jobs: EmployerJob[] }) {
                   {j.status === 'flagged' && j.flagReason && (
                     <p className="mt-2 flex items-start gap-2 rounded-lg bg-danger-soft px-3 py-2 text-sm text-danger">
                       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                      {j.flagReason} Edit kore thik korle abar review-e jabe.
+                      {j.flagReason} Edit করে ঠিক করলে আবার review-এ যাবে।
                     </p>
                   )}
                 </div>

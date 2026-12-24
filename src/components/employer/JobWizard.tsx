@@ -7,10 +7,10 @@ import { JobCard } from '@/components/jobs/JobCard';
 import type { JobCardData } from '@/components/jobs/jobCardData';
 import { Button, Card, Checkbox, Field, Input, SegmentedControl, Select, Stepper, Textarea, Toggle } from '@/components/ui';
 import { cn } from '@/lib/cn';
-import { DIVISIONS, EMPLOYMENT_TYPE_LABEL, EXPERIENCE_LEVELS, TECHNOLOGIES, technologyLabel } from '@/lib/constants';
+import { DIVISIONS, EMPLOYMENT_TYPE_LABEL, EXPERIENCE_LEVELS, JOB_FACILITIES, JOB_SHIFTS, JOB_WORKPLACES, TECHNOLOGIES, technologyLabel, workTags } from '@/lib/constants';
 import type { EmployerJob } from '@/lib/db';
-import { formatSalaryRange } from '@/lib/format';
-import type { Division, EmploymentType, Experience, ScreeningQuestion, Swatch, Technology } from '@/lib/types';
+import { deadlineText, formatSalaryRange } from '@/lib/format';
+import type { Division, EmploymentType, Experience, JobFacility, JobPoster, JobShift, JobWorkplace, ScreeningQuestion, Swatch, Technology } from '@/lib/types';
 import { employerFetch } from './shared';
 
 /* ------------------------------------------------------------------ form */
@@ -32,6 +32,10 @@ interface Form {
   deadline: string; // YYYY-MM-DD (Dhaka)
   division: Division;
   area: string;
+  workplace: JobWorkplace | '';
+  shift: JobShift | '';
+  facilities: JobFacility[];
+  postedBy: JobPoster;
   salaryMin: string;
   salaryMax: string;
   negotiable: boolean;
@@ -60,9 +64,9 @@ export interface WizardCompany {
 
 const STEPS = ['Job Details', 'Requirements', 'Screening', 'Boost & Publish'];
 const BOOSTS = [
-  { key: 'featured', label: 'Featured', price: 499, note: 'Home-e top + list-e upore, 7 din' },
+  { key: 'featured', label: 'Featured', price: 499, note: 'Home-এ top + list-এ উপরে, ৭ দিন' },
   { key: 'urgent', label: 'Urgent badge', price: 199, note: 'Laal "Urgent" tag' },
-  { key: 'smsBlast', label: 'SMS blast', price: 999, note: 'Matching candidate-der SMS' },
+  { key: 'smsBlast', label: 'SMS blast', price: 999, note: 'Matching candidate-দের SMS' },
 ] as const;
 const Q_TYPES: { value: QType; label: string }[] = [
   { value: 'yesno', label: 'Yes / No' },
@@ -87,6 +91,10 @@ function initialForm(job: EmployerJob | undefined, company: WizardCompany): Form
       deadline: addDays(21),
       division: company.division,
       area: '',
+      workplace: '',
+      shift: '',
+      facilities: [],
+      postedBy: 'company',
       salaryMin: '',
       salaryMax: '',
       negotiable: false,
@@ -114,6 +122,10 @@ function initialForm(job: EmployerJob | undefined, company: WizardCompany): Form
     deadline: dhakaDate(new Date(job.deadline)),
     division: job.division,
     area: job.area,
+    workplace: job.workplace ?? '',
+    shift: job.shift ?? '',
+    facilities: job.facilities ?? [],
+    postedBy: job.postedBy ?? 'company',
     salaryMin: str(job.salaryMin),
     salaryMax: str(job.salaryMax),
     negotiable: job.negotiable,
@@ -152,6 +164,10 @@ function toBody(f: Form, publish: boolean) {
     deadline: f.deadline ? `${f.deadline}T12:00:00+06:00` : null,
     division: f.division,
     area: f.area,
+    workplace: f.workplace,
+    shift: f.shift,
+    facilities: f.facilities,
+    postedBy: f.postedBy,
     salaryMin: f.salaryMin,
     salaryMax: f.salaryMax,
     negotiable: f.negotiable,
@@ -184,22 +200,22 @@ function stepIssues(f: Form, step: number): string[] {
   if (step === 0) {
     if (f.title.trim().length < 3) out.push('Job title dao.');
     if (!f.area.trim()) out.push('Location (area) dao.');
-    if (!f.deadline || f.deadline < addDays(1)) out.push('Deadline kom-pokkhe kal theke hote hobe.');
-    if (f.deadline > addDays(90)) out.push('Deadline 90 diner beshi na.');
-    if (f.salaryMin && f.salaryMax && Number(f.salaryMin) > Number(f.salaryMax)) out.push('Salary minimum, maximum-er beshi.');
+    if (!f.deadline || f.deadline < addDays(1)) out.push('Deadline কমপক্ষে কাল থেকে হতে হবে।');
+    if (f.deadline > addDays(90)) out.push('Deadline ৯০ দিনের বেশি না।');
+    if (f.salaryMin && f.salaryMax && Number(f.salaryMin) > Number(f.salaryMax)) out.push('Salary minimum, maximum-এর বেশি।');
   }
   if (step === 1) {
-    if (!f.technology.length) out.push('Kom-pokkhe ekta technology bachai koro (diploma-only rule).');
-    if (!f.summary.trim() && !f.responsibilities.trim()) out.push('Job description ba responsibilities likho.');
+    if (!f.technology.length) out.push('কমপক্ষে একটা technology বাছাই করো (diploma-only rule)।');
+    if (!f.summary.trim() && !f.responsibilities.trim()) out.push('Job description বা responsibilities লেখো।');
     if (f.passingYearFrom && f.passingYearTo && Number(f.passingYearFrom) > Number(f.passingYearTo)) {
-      out.push('Passing year: shuru-r bochhor sesher age hobe.');
+      out.push('Passing year: শুরুর বছর শেষের আগে হবে।');
     }
   }
   if (step === 2) {
     f.questions.forEach((q, i) => {
-      if (!q.question.trim()) out.push(`Question ${i + 1}: prosno likho.`);
+      if (!q.question.trim()) out.push(`Question ${i + 1}: প্রশ্ন লেখো।`);
       if (q.type === 'choice' && q.options.split(',').filter((x) => x.trim()).length < 2) {
-        out.push(`Question ${i + 1}: kom-pokkhe 2ta option dao.`);
+        out.push(`Question ${i + 1}: কমপক্ষে ২টা option দাও।`);
       }
     });
   }
@@ -247,10 +263,10 @@ export function JobWizard({ company, job }: { company: WizardCompany; job?: Empl
   // "Generate with AI" (Step 19): AI-written summary / responsibilities / requirements; the template if the AI is off.
   const generate = async () => {
     if (!f.title.trim()) {
-      setAiNote('Age job title likho.');
+      setAiNote('আগে job title লেখো।');
       return;
     }
-    if ((f.summary || f.responsibilities || f.requirements) && !window.confirm('Ekhon-kar description-er bodole AI draft boshabe?')) return;
+    if ((f.summary || f.responsibilities || f.requirements) && !window.confirm('এখনকার description-এর বদলে AI draft বসাবে?')) return;
     setAiBusy(true);
     setAiNote('');
     try {
@@ -266,10 +282,10 @@ export function JobWizard({ company, job }: { company: WizardCompany; job?: Empl
         },
       });
       setF((p) => ({ ...p, summary: d.summary, responsibilities: d.responsibilities.join('\n'), requirements: d.requirements.join('\n') }));
-      setAiNote('AI draft — porikkha kore edit koro.');
+      setAiNote('AI draft — পরীক্ষা করে edit করো।');
     } catch (e) {
       setF((p) => ({ ...p, ...templateDraft({ ...p, summary: '', responsibilities: '', requirements: '' }) }));
-      setAiNote(`${(e as Error).message} Template draft deya holo.`);
+      setAiNote(`${(e as Error).message} Template draft দেওয়া হলো।`);
     } finally {
       setAiBusy(false);
     }
@@ -299,7 +315,7 @@ export function JobWizard({ company, job }: { company: WizardCompany; job?: Empl
       }
     } else if (f.title.trim().length < 3) {
       setStep(0);
-      setIssues(['Draft save korte kom-pokkhe job title dao.']);
+      setIssues(['Draft save করতে কমপক্ষে job title দাও।']);
       return;
     }
     setIssues([]);
@@ -333,7 +349,9 @@ export function JobWizard({ company, job }: { company: WizardCompany; job?: Empl
       ...(f.fresherAllowed || f.experience === 'fresher' ? [{ label: 'Fresher OK', variant: 'fresher' as const }] : []),
       ...(f.boost.featured ? [{ label: 'Featured', variant: 'featured' as const }] : []),
     ],
-    posted: 'Just now',
+    deadline: f.deadline ? deadlineText(`${f.deadline}T23:59:00+06:00`) : '—',
+    posted: 'today',
+    workTags: workTags(f),
     group: 'private',
     fresher: f.experience === 'fresher',
   };
@@ -349,7 +367,7 @@ export function JobWizard({ company, job }: { company: WizardCompany; job?: Empl
       {live && (
         <p className="flex items-start gap-2 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
           <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-          Ei job ekhon live/review-e ase. Edit kore publish korle abar admin review-e jabe.
+          এই job এখন live/review-এ আছে। Edit করে publish করলে আবার admin review-এ যাবে।
         </p>
       )}
 
@@ -389,6 +407,40 @@ export function JobWizard({ company, job }: { company: WizardCompany; job?: Empl
                 />
                 <Input label="Area / location" required value={f.area} onChange={(e) => set('area', e.target.value)} placeholder="e.g. Tongi, Gazipur" maxLength={150} />
               </div>
+              <div className="grid gap-4 sm:grid-cols-3">
+                <Select
+                  label="Workplace"
+                  value={f.workplace}
+                  onChange={(e) => set('workplace', e.target.value as Form['workplace'])}
+                  options={[{ value: '', label: 'Select' }, ...JOB_WORKPLACES.map((x) => ({ value: x.key, label: x.label }))]}
+                />
+                <Select
+                  label="Shift"
+                  value={f.shift}
+                  onChange={(e) => set('shift', e.target.value as Form['shift'])}
+                  options={[{ value: '', label: 'Select' }, ...JOB_SHIFTS.map((x) => ({ value: x.key, label: x.label }))]}
+                />
+                <Select
+                  label="Who is hiring"
+                  value={f.postedBy}
+                  onChange={(e) => set('postedBy', e.target.value as JobPoster)}
+                  options={[
+                    { value: 'company', label: 'Our own company' },
+                    { value: 'agency', label: 'Agency (for a client)' },
+                  ]}
+                />
+              </div>
+              <fieldset className="flex flex-wrap items-center gap-x-6 gap-y-2">
+                <legend className="mb-1 text-sm font-semibold text-ink">Company কী কী দেয়</legend>
+                {JOB_FACILITIES.map((x) => (
+                  <Checkbox
+                    key={x.key}
+                    label={x.label}
+                    checked={f.facilities.includes(x.key)}
+                    onChange={(e) => set('facilities', e.target.checked ? [...f.facilities, x.key] : f.facilities.filter((k) => k !== x.key))}
+                  />
+                ))}
+              </fieldset>
               <div className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
                 <Input label="Salary min (BDT / month)" type="number" min={0} value={f.salaryMin} onChange={(e) => set('salaryMin', e.target.value)} />
                 <Input label="Salary max" type="number" min={0} value={f.salaryMax} onChange={(e) => set('salaryMax', e.target.value)} />
@@ -399,7 +451,7 @@ export function JobWizard({ company, job }: { company: WizardCompany; job?: Empl
 
           {step === 1 && (
             <>
-              <Field label="Technology" required hint="Kon diploma technology apply korte parbe. Ekadhik bachai kora jay.">
+              <Field label="Technology" required hint="কোন diploma technology apply করতে পারবে। একাধিক বাছাই করা যায়।">
                 <div className="flex flex-wrap gap-2" role="group" aria-label="Technology">
                   {TECHNOLOGIES.map((t) => {
                     const on = f.technology.includes(t.key);
@@ -437,7 +489,7 @@ export function JobWizard({ company, job }: { company: WizardCompany; job?: Empl
               </div>
               <Toggle
                 label="Fresher allowed"
-                description='Job-e "Fresher OK" tag dekhabe.'
+                description='Job-এ "Fresher OK" tag দেখাবে।'
                 checked={f.fresherAllowed}
                 onChange={(v) => set('fresherAllowed', v)}
               />
@@ -452,12 +504,12 @@ export function JobWizard({ company, job }: { company: WizardCompany; job?: Empl
                   {aiNote}
                 </p>
               )}
-              <Textarea label="Summary" rows={3} value={f.summary} onChange={(e) => set('summary', e.target.value)} maxLength={1000} hint="List card-e ei text dekhabe." />
-              <Textarea label="Responsibilities" rows={5} value={f.responsibilities} onChange={(e) => set('responsibilities', e.target.value)} hint="Protiti line-e ekta." />
-              <Textarea label="Requirements" rows={4} value={f.requirements} onChange={(e) => set('requirements', e.target.value)} hint="Protiti line-e ekta." />
+              <Textarea label="Summary" rows={3} value={f.summary} onChange={(e) => set('summary', e.target.value)} maxLength={1000} hint="List card-এ এই text দেখাবে।" />
+              <Textarea label="Responsibilities" rows={5} value={f.responsibilities} onChange={(e) => set('responsibilities', e.target.value)} hint="প্রতিটি line-এ একটা।" />
+              <Textarea label="Requirements" rows={4} value={f.requirements} onChange={(e) => set('requirements', e.target.value)} hint="প্রতিটি line-এ একটা।" />
               <div className="grid gap-4 sm:grid-cols-2">
-                <Input label="Skills" value={f.skills} onChange={(e) => set('skills', e.target.value)} placeholder="AutoCAD, Site survey, MS Excel" hint="Comma diye alada koro." />
-                <Input label="Benefits" value={f.benefits} onChange={(e) => set('benefits', e.target.value)} placeholder="Lunch, Transport, Festival bonus" hint="Comma diye alada koro." />
+                <Input label="Skills" value={f.skills} onChange={(e) => set('skills', e.target.value)} placeholder="AutoCAD, Site survey, MS Excel" hint="Comma দিয়ে আলাদা করো।" />
+                <Input label="Benefits" value={f.benefits} onChange={(e) => set('benefits', e.target.value)} placeholder="Lunch, Transport, Festival bonus" hint="Comma দিয়ে আলাদা করো।" />
               </div>
             </>
           )}
@@ -465,7 +517,7 @@ export function JobWizard({ company, job }: { company: WizardCompany; job?: Empl
           {step === 2 && (
             <>
               <p className="text-sm text-ink-muted">
-                Apply korar somoy candidate ei prosno-gula answer korbe (max 5). Na dile shudhu profile + CV jabe.
+                Apply করার সময় candidate এই প্রশ্নগুলো answer করবে (max 5)। না দিলে শুধু profile + CV যাবে।
               </p>
               <ol className="flex flex-col gap-4">
                 {f.questions.map((q, i) => (
@@ -473,13 +525,13 @@ export function JobWizard({ company, job }: { company: WizardCompany; job?: Empl
                     <div className="flex items-start gap-3">
                       <span className="mt-2 text-sm font-bold text-ink-muted">{i + 1}.</span>
                       <div className="flex flex-1 flex-col gap-3">
-                        <Input aria-label={`Question ${i + 1}`} value={q.question} onChange={(e) => setQ(q.key, { question: e.target.value })} placeholder="e.g. AutoCAD-e kaj korar ovigota ase?" maxLength={300} />
+                        <Input aria-label={`Question ${i + 1}`} value={q.question} onChange={(e) => setQ(q.key, { question: e.target.value })} placeholder="যেমন: AutoCAD-এ কাজ করার অভিজ্ঞতা আছে?" maxLength={300} />
                         <div className="grid gap-3 sm:grid-cols-[200px_minmax(0,1fr)] sm:items-center">
                           <Select aria-label="Answer type" value={q.type} onChange={(e) => setQ(q.key, { type: e.target.value as QType })} options={Q_TYPES} />
                           <Checkbox label="Required" checked={q.required} onChange={(e) => setQ(q.key, { required: e.target.checked })} />
                         </div>
                         {q.type === 'choice' && (
-                          <Input aria-label="Options" value={q.options} onChange={(e) => setQ(q.key, { options: e.target.value })} placeholder="Option 1, Option 2, Option 3" hint="Comma diye 2–6ta option." />
+                          <Input aria-label="Options" value={q.options} onChange={(e) => setQ(q.key, { options: e.target.value })} placeholder="Option 1, Option 2, Option 3" hint="Comma দিয়ে ২–৬টা option।" />
                         )}
                       </div>
                       <Button
@@ -511,7 +563,7 @@ export function JobWizard({ company, job }: { company: WizardCompany; job?: Empl
 
           {step === 3 && (
             <>
-              <p className="text-sm text-ink-muted">Boost optional. Payment pore (admin approve-er por) — ekhon shudhu request jabe.</p>
+              <p className="text-sm text-ink-muted">Boost optional। Payment পরে (admin approve-এর পর) — এখন শুধু request যাবে।</p>
               <ul className="flex flex-col gap-3">
                 {BOOSTS.map((b) => (
                   <li key={b.key}>
@@ -542,8 +594,7 @@ export function JobWizard({ company, job }: { company: WizardCompany; job?: Empl
               </p>
               <p className="flex items-start gap-2 rounded-xl bg-page px-4 py-3 text-sm text-ink-muted">
                 <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden />
-                Publish korle job admin review-e jabe (shadharonoto 24 ghontar moddhe). Shudhu diploma engineer-der job allowed —
-                B.Sc/BBA lagbe emon job flag hobe.
+                Publish করলে job admin review-এ যাবে (সাধারণত ২৪ ঘণ্টার মধ্যে)। শুধু diploma engineer-দের job allowed — B.Sc/BBA লাগবে এমন job flag হবে।
               </p>
             </>
           )}

@@ -149,7 +149,7 @@ export function FeedProfileCard({
             )}
           </>
         ) : (
-          <p className="mt-1 text-sm text-ink-muted">Diploma details dile tomar technology ar polytechnic group dekhbe.</p>
+          <p className="mt-1 text-sm text-ink-muted">Diploma details দিলে তোমার technology আর polytechnic group দেখবে।</p>
         )}
       </div>
       {user.role === 'student' && (
@@ -170,8 +170,8 @@ export function FeedJoinCard() {
     <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
       <Cover />
       <div className="p-6">
-        <p className="text-lg font-bold text-ink">Diploma engineer-der community</p>
-        <p className="mt-1 text-sm text-ink-muted">Exam note, job tip, site-er golpo — post koro, prosno koro, follow koro.</p>
+        <p className="text-lg font-bold text-ink">Diploma engineer-দের community</p>
+        <p className="mt-1 text-sm text-ink-muted">Exam note, job tip, site-এর গল্প — post করো, প্রশ্ন করো, follow করো।</p>
         <div className="mt-4 grid gap-2">
           <Button href="/register?next=/feed">Join free</Button>
           <Button href="/login?next=/feed" variant="outline">
@@ -193,7 +193,7 @@ export function TrendingCard({ tags, active }: { tags: TrendingTag[]; active?: s
         <TrendingUp className="h-5 w-5 text-ink" aria-hidden />
       </div>
       {tags.length === 0 ? (
-        <p className="py-2 text-sm text-ink-muted">Ekhono kono hashtag nei.</p>
+        <p className="py-2 text-sm text-ink-muted">এখনো কোনো hashtag নেই।</p>
       ) : (
         <ul className="divide-y divide-line">
           {tags.map((t) => (
@@ -229,7 +229,7 @@ export function ExamCalendarCard({ items }: { items: ExamTrackerItem[] }) {
         <CalendarDays className="h-5 w-5" aria-hidden />
       </div>
       {items.length === 0 ? (
-        <p className="py-2 text-sm text-white/70">Samne kono exam date nei.</p>
+        <p className="py-2 text-sm text-white/70">সামনে কোনো exam date নেই।</p>
       ) : (
         <ul className="divide-y divide-white/10">
           {items.map((e) => (

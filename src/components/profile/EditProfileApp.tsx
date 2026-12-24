@@ -145,7 +145,7 @@ export function EditProfileApp({
                 onClick={() => open(gains[0].section)}
                 className="mt-4 text-sm font-semibold text-lime hover:underline"
               >
-                {gains[0].label} add koro →
+                {gains[0].label} add করো →
               </button>
             )}
           </div>
@@ -161,7 +161,7 @@ export function EditProfileApp({
           >
             {saved && (
               <>
-                <CheckCircle2 className="h-4 w-4" aria-hidden /> Saved — profile update hoyeche.
+                <CheckCircle2 className="h-4 w-4" aria-hidden /> Saved — profile update হয়েছে।
               </>
             )}
           </p>
@@ -179,7 +179,7 @@ export function EditProfileApp({
             <div>
               <h2 className="mb-6 text-2xl font-extrabold tracking-tight text-forest">CV & Documents</h2>
               <CvUpload profile={state.profile} onChange={setState} />
-              <p className="mt-2 text-xs text-ink-muted">CV shudhu tumi ar recruiter-ra dekhbe, public profile-e na.</p>
+              <p className="mt-2 text-xs text-ink-muted">CV শুধু তুমি আর recruiter-রা দেখবে, public profile-এ না।</p>
               <CertificatesForm key="certificates" state={state} onSaved={props.onSaved} />
             </div>
           )}

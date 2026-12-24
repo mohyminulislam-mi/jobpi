@@ -33,10 +33,10 @@ export interface BillingData {
 const taka = (n: number) => `৳${n.toLocaleString('en-US')}`;
 
 const RESULT: Record<string, { tone: 'success' | 'error' | 'info'; text: string }> = {
-  success: { tone: 'success', text: 'Payment sofol — plan chalu hoyeche. Dhonnobad!' },
-  review: { tone: 'info', text: 'Payment pawa geche, kintu jobpi team ekbar check korbe — kichukkhoner moddhe plan chalu hobe.' },
-  failed: { tone: 'error', text: 'Payment hoyni. Taka kete thakle bank / bKash 3–7 din-e ferot dey — na hole support-e invoice number diye jogajog koro.' },
-  cancelled: { tone: 'info', text: 'Payment cancel kora hoyeche — kono taka kata hoyni.' },
+  success: { tone: 'success', text: 'Payment সফল — plan চালু হয়েছে। ধন্যবাদ!' },
+  review: { tone: 'info', text: 'Payment পাওয়া গেছে, কিন্তু jobpi team একবার check করবে — কিছুক্ষণের মধ্যে plan চালু হবে।' },
+  failed: { tone: 'error', text: 'Payment হয়নি। টাকা কেটে থাকলে bank / bKash ৩–৭ দিনে ফেরত দেয় — না হলে support-এ invoice number দিয়ে যোগাযোগ করো।' },
+  cancelled: { tone: 'info', text: 'Payment cancel করা হয়েছে — কোনো টাকা কাটা হয়নি।' },
 };
 
 const METHOD_LABEL: Record<string, string> = { sslcommerz: 'Online (SSLCommerz)', bkash: 'bKash', nagad: 'Nagad', bank: 'Bank', cash: 'Cash' };
@@ -75,7 +75,7 @@ export function BillingApp({ initial, preselect, result, invoice }: { initial: B
       }
       setBuying(null);
       setTrx('');
-      setNotice({ tone: 'info', text: `${r?.invoice ?? 'Invoice'} jama hoyeche — TrxID mile gele jobpi team plan chalu korbe (shadharonoto 2–6 ghonta).` });
+      setNotice({ tone: 'info', text: `${r?.invoice ?? 'Invoice'} জমা হয়েছে — TrxID মিলে গেলে jobpi team plan চালু করবে (সাধারণত ২–৬ ঘণ্টা)।` });
       router.refresh();
     } catch (e) {
       setError((e as Error).message);
@@ -87,7 +87,7 @@ export function BillingApp({ initial, preselect, result, invoice }: { initial: B
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="text-3xl font-extrabold tracking-tight text-forest sm:text-4xl">Billing &amp; Plan</h1>
-        <p className="mt-1 text-ink-muted">Plan kino ba renew koro — online card / mobile banking ba bKash Send Money.</p>
+        <p className="mt-1 text-ink-muted">Plan কেনো বা renew করো — online card / mobile banking বা bKash Send Money।</p>
       </div>
 
       {notice && (
@@ -110,7 +110,7 @@ export function BillingApp({ initial, preselect, result, invoice }: { initial: B
           <p className="text-2xl font-extrabold text-ink">{current?.name ?? data.current.id}</p>
           <p className="text-sm text-ink-muted">
             {data.current.limits.activeJobs === null ? 'Unlimited active job' : `${data.current.limits.activeJobs}ta active job`}
-            {data.current.expiresAt ? ` · meyad ${shortDay(data.current.expiresAt)} porjonto` : data.current.id === 'free' ? ' · free, meyad nei' : ''}
+            {data.current.expiresAt ? ` · meyad ${shortDay(data.current.expiresAt)} porjonto` : data.current.id === 'free' ? ' · free, মেয়াদ নেই' : ''}
           </p>
         </div>
         <SegmentedControl<Cycle>
@@ -148,7 +148,7 @@ export function BillingApp({ initial, preselect, result, invoice }: { initial: B
               </ul>
               <div className="mt-5">
                 {p.buyable ? (
-                  <Button fullWidth variant={mine ? 'outline' : 'primary'} disabled={!canPay} onClick={() => setBuying(p)} title={canPay ? undefined : 'Online payment ekhon bondho'}>
+                  <Button fullWidth variant={mine ? 'outline' : 'primary'} disabled={!canPay} onClick={() => setBuying(p)} title={canPay ? undefined : 'Online payment এখন বন্ধ'}>
                     {mine ? 'Renew' : 'Choose plan'}
                   </Button>
                 ) : p.price === null ? (
@@ -165,12 +165,12 @@ export function BillingApp({ initial, preselect, result, invoice }: { initial: B
           );
         })}
       </div>
-      {!canPay && <p className="text-sm text-ink-muted">Online payment ekhon bondho — plan nite Contact page theke jobpi team-ke jante dao.</p>}
+      {!canPay && <p className="text-sm text-ink-muted">Online payment এখন বন্ধ — plan নিতে Contact page থেকে jobpi team-কে জানাও।</p>}
 
       <Card className="border border-line">
         <h2 className="text-lg font-bold text-ink">Invoices</h2>
         {data.history.length === 0 ? (
-          <p className="mt-2 text-sm text-ink-muted">Ekhono kono payment nei.</p>
+          <p className="mt-2 text-sm text-ink-muted">এখনো কোনো payment নেই।</p>
         ) : (
           <div className="relative mt-3 overflow-x-auto">
             <table className="w-full min-w-[640px] text-left text-sm">
@@ -212,14 +212,14 @@ export function BillingApp({ initial, preselect, result, invoice }: { initial: B
         open={!!buying}
         onClose={() => !busy && setBuying(null)}
         title={buying ? `${buying.name} · ${cycle === 'yearly' ? 'Yearly' : 'Monthly'}` : ''}
-        description={buying ? `Mot ${taka(amount)}${cycle === 'yearly' ? ' (12 mash)' : ' (1 mash)'} — ager plan-er meyad thakle tar sathe jog hobe.` : undefined}
+        description={buying ? `Mot ${taka(amount)}${cycle === 'yearly' ? ' (12 mash)' : ' (1 mash)'} — আগের plan-এর মেয়াদ থাকলে তার সাথে যোগ হবে।` : undefined}
         footer={
           <>
             <Button variant="ghost" onClick={() => setBuying(null)} disabled={busy}>
               Cancel
             </Button>
             <Button onClick={() => void pay()} disabled={busy || (method === 'bkash' && !/^[A-Za-z0-9]{8,12}$/.test(trx.trim()))}>
-              {busy ? 'Opekkha koro…' : method === 'sslcommerz' ? `Pay ${taka(amount)}` : 'TrxID jama dao'}
+              {busy ? 'অপেক্ষা করো…' : method === 'sslcommerz' ? `Pay ${taka(amount)}` : 'TrxID jama dao'}
             </Button>
           </>
         }
@@ -235,7 +235,7 @@ export function BillingApp({ initial, preselect, result, invoice }: { initial: B
               <CreditCard className="mt-0.5 h-5 w-5 text-brand-600" aria-hidden />
               <span>
                 <span className="block font-semibold text-ink">Card / mobile banking (SSLCommerz)</span>
-                <span className="text-sm text-ink-muted">Visa, Mastercard, bKash, Nagad, Rocket — payment-er shathe shathe plan chalu.</span>
+                <span className="text-sm text-ink-muted">Visa, Mastercard, bKash, Nagad, Rocket — payment-এর সাথে সাথে plan চালু।</span>
               </span>
             </button>
           )}
@@ -249,7 +249,7 @@ export function BillingApp({ initial, preselect, result, invoice }: { initial: B
               <Smartphone className="mt-0.5 h-5 w-5 text-pink-600" aria-hidden />
               <span>
                 <span className="block font-semibold text-ink">bKash Send Money</span>
-                <span className="text-sm text-ink-muted">Taka pathiye TrxID dao — team mile dekhe plan chalu korbe.</span>
+                <span className="text-sm text-ink-muted">টাকা পাঠিয়ে TrxID দাও — team মিলিয়ে দেখে plan চালু করবে।</span>
               </span>
             </button>
           )}
@@ -260,9 +260,9 @@ export function BillingApp({ initial, preselect, result, invoice }: { initial: B
                   bKash app → Send Money → <b>{data.gateways.bkashNumber}</b>
                 </li>
                 <li>
-                  Amount <b>{taka(amount)}</b>, reference-e company-r naam
+                  Amount <b>{taka(amount)}</b>, reference-এ company-র নাম
                 </li>
-                <li>SMS-er TrxID niche dao</li>
+                <li>SMS-এর TrxID নিচে দাও</li>
               </ol>
               <Input
                 className="mt-3"

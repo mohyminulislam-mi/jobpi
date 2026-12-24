@@ -173,9 +173,9 @@ function HouseAd({ layout, className }: { layout: 'sidebar' | 'tall'; className?
       <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-forest text-lime">
         <Megaphone className="h-5 w-5" aria-hidden />
       </span>
-      <p className="mt-4 text-lg font-bold leading-snug text-ink">Ekhane tomar ad</p>
+      <p className="mt-4 text-lg font-bold leading-snug text-ink">এখানে তোমার ad</p>
       <p className="mt-1 text-sm text-ink-muted">
-        Diploma engineer ar polytechnic student-der kache pouchao — technology ar division diye target koro.
+        Diploma engineer আর polytechnic student-দের কাছে পৌঁছাও — technology আর division দিয়ে target করো।
       </p>
       <Link
         href="/pricing#advertise"

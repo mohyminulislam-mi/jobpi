@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { DEFAULT_OG_IMAGE } from '@/lib/site';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -72,7 +73,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     alternates: { canonical: `/u/${page.person.username ?? params.username}` },
     // Members-only and empty profiles stay out of search.
     robots: page.locked || (!p && page.person.role === 'student') ? { index: false } : undefined,
-    openGraph: { title: `${page.person.name} | jobpi.com.bd`, description, type: 'profile' },
+    openGraph: { title: `${page.person.name} | jobpi.com.bd`, description, type: 'profile', images: [DEFAULT_OG_IMAGE] },
   };
 }
 
@@ -212,8 +213,8 @@ export default async function PublicProfilePage(props: Props) {
             <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
               <Lock className="h-6 w-6" aria-hidden />
             </span>
-            <h2 className="mt-4 text-xl font-bold text-forest">Ei profile shudhu jobpi member-ra dekhte pare</h2>
-            <p className="mt-2 text-sm text-ink-muted">Login korle {person.name}-er diploma, skill ar experience dekhte parbe.</p>
+            <h2 className="mt-4 text-xl font-bold text-forest">এই profile শুধু jobpi member-রা দেখতে পারে</h2>
+            <p className="mt-2 text-sm text-ink-muted">Login করলে {person.name}-এর diploma, skill আর experience দেখতে পারবে।</p>
             <Button href={`/login?next=${encodeURIComponent(`/u/${username}`)}`} size="lg" className="mt-6">
               Login
             </Button>
@@ -223,8 +224,8 @@ export default async function PublicProfilePage(props: Props) {
             <div className="flex min-w-0 flex-col gap-6">
               {person.role === 'student' && !p && (
                 <EmptyState
-                  title={self ? 'Profile ekhono setup kora hoyni' : 'Ei user ekhono profile setup koreni'}
-                  description={self ? 'Diploma details dile recruiter-ra tomake khuje pabe.' : 'Diploma details dile ekhane dekhabe.'}
+                  title={self ? 'Profile এখনো setup করা হয়নি' : 'এই user এখনো profile setup করেনি'}
+                  description={self ? 'Diploma details দিলে recruiter-রা তোমাকে খুঁজে পাবে।' : 'Diploma details দিলে এখানে দেখাবে।'}
                   action={self ? <Button href="/onboarding">Set up profile</Button> : undefined}
                 />
               )}
@@ -330,7 +331,7 @@ export default async function PublicProfilePage(props: Props) {
                   <p className="font-bold text-forest">{page.company.name}</p>
                   <p className="text-sm text-ink-muted">{[page.company.industry, page.company.location].filter(Boolean).join(' · ')}</p>
                   <Button href={`/jobs?q=${encodeURIComponent(page.company.name)}`} variant="outline" className="mt-4">
-                    Open jobs dekho
+                    Open jobs দেখো
                   </Button>
                 </Section>
               )}
@@ -367,7 +368,7 @@ export default async function PublicProfilePage(props: Props) {
                   </ul>
                 ) : (
                   <p className="flex items-center gap-2 text-sm text-ink-muted">
-                    <MessageCircle className="h-4 w-4" aria-hidden /> Ekhono kono post nei.
+                    <MessageCircle className="h-4 w-4" aria-hidden /> এখনো কোনো post নেই।
                   </p>
                 )}
               </Section>

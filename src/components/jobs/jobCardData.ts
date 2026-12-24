@@ -1,6 +1,6 @@
-import { avatarInitials, EMPLOYMENT_TYPE_LABEL, technologyLabel } from '@/lib/constants';
+import { avatarInitials, EMPLOYMENT_TYPE_LABEL, technologyLabel, workTags } from '@/lib/constants';
 import type { JobWithCompany } from '@/lib/db';
-import { formatSalaryRange, timeAgo } from '@/lib/format';
+import { deadlineText, formatSalaryRange, shortDate } from '@/lib/format';
 import type { GovtCircular, Swatch } from '@/lib/types';
 import type { BadgeVariant } from '@/components/ui';
 
@@ -20,7 +20,12 @@ export interface JobCardData {
   technology: string;
   salary: string;
   badges: { label: string; variant: BadgeVariant }[];
+  /** "24 Dec · ৩ দিন বাকি" */
+  deadline: string;
+  /** "13 Dec" */
   posted: string;
+  /** "Site", "Day shift", "থাকা"… */
+  workTags: string[];
   /** For Home "Latest Diploma Jobs" tabs. */
   group: 'private' | 'govt' | 'internship' | 'ngo';
   fresher: boolean;
@@ -54,7 +59,9 @@ export function jobToCard(j: JobWithCompany, now: Date = new Date()): JobCardDat
     technology: technologyLabel(j.technology),
     salary,
     badges,
-    posted: timeAgo(j.postedAt, now),
+    deadline: deadlineText(j.deadline, now),
+    posted: shortDate(j.postedAt),
+    workTags: workTags(j),
     group: j.kind,
     fresher: j.experience === 'fresher',
   };
@@ -73,7 +80,9 @@ export function circularToCard(c: GovtCircular, now: Date = new Date()): JobCard
     technology: technologyLabel(c.technology),
     salary: c.salary,
     badges: [{ label: 'Govt', variant: 'govt' }],
-    posted: timeAgo(c.applyStart, now),
+    deadline: deadlineText(c.deadline, now),
+    posted: shortDate(c.applyStart),
+    workTags: [],
     group: 'govt',
     fresher: true,
   };

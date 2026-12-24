@@ -31,18 +31,18 @@ export function BasicStep({ state, onSaved, onChange, onSkip, last }: StepProps)
     if (!file) return;
     setPhotoError(null);
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      setPhotoError('JPG, PNG ba WebP chobi dao.');
+      setPhotoError('JPG, PNG বা WebP ছবি দাও।');
       return;
     }
     if (file.size > 5 * 1024 * 1024) {
-      setPhotoError('Chobi 5 MB-er choto hote hobe.');
+      setPhotoError('ছবি 5 MB-এর ছোট হতে হবে।');
       return;
     }
     setPhotoBusy(true);
     try {
       onChange(await uploadFile('avatar', file));
     } catch (e) {
-      setPhotoError(e instanceof SaveError ? e.message : 'Upload hoyni.');
+      setPhotoError(e instanceof SaveError ? e.message : 'Upload হয়নি।');
     } finally {
       setPhotoBusy(false);
       if (fileRef.current) fileRef.current.value = '';
@@ -55,7 +55,7 @@ export function BasicStep({ state, onSaved, onChange, onSkip, last }: StepProps)
     try {
       onChange(await removeFile('avatar'));
     } catch (e) {
-      setPhotoError(e instanceof SaveError ? e.message : 'Remove hoyni.');
+      setPhotoError(e instanceof SaveError ? e.message : 'Remove হয়নি।');
     } finally {
       setPhotoBusy(false);
     }
@@ -67,9 +67,9 @@ export function BasicStep({ state, onSaved, onChange, onSkip, last }: StepProps)
     const v = (k: string) => String(form.get(k) ?? '').trim();
     const found: Record<string, string> = {};
     if (v('name').length < 2) found.name = 'Full name dao.';
-    if (!v('dob')) found.dob = 'Date of birth dao (job-er age limit milate lage).';
-    if (!v('gender')) found.gender = 'Gender select koro.';
-    if (!v('division')) found.division = 'Division select koro.';
+    if (!v('dob')) found.dob = 'Date of birth দাও (job-এর age limit মেলাতে লাগে)।';
+    if (!v('gender')) found.gender = 'Gender select করো।';
+    if (!v('division')) found.division = 'Division select করো।';
     setErrors(found);
     if (Object.keys(found).length) return;
 
@@ -91,7 +91,7 @@ export function BasicStep({ state, onSaved, onChange, onSkip, last }: StepProps)
   return (
     <form onSubmit={onSubmit} noValidate>
       <StepHeading index={0} title="Basic Info">
-        {edit ? null : 'Recruiter prothome eigulo dekhe.'}
+        {edit ? null : 'Recruiter প্রথমে এগুলো দেখে।'}
       </StepHeading>
 
       <div className="flex flex-wrap items-center gap-5 rounded-2xl border border-dashed border-line p-4">
@@ -154,7 +154,7 @@ export function BasicStep({ state, onSaved, onChange, onSkip, last }: StepProps)
           value={account.email}
           readOnly
           disabled
-          hint={edit ? <a href="/settings#general" className="font-semibold text-brand-700 hover:underline">Mobile / email Settings theke bodlao</a> : undefined}
+          hint={edit ? <a href="/settings#general" className="font-semibold text-brand-700 hover:underline">Mobile / email Settings থেকে বদলাও</a> : undefined}
         />
         <Input
           name="dob"
@@ -176,7 +176,7 @@ export function BasicStep({ state, onSaved, onChange, onSkip, last }: StepProps)
         />
         <Select
           name="division"
-          label="Division (ekhon kothay thako)"
+          label="Division (এখন কোথায় থাকো)"
           options={DIVISIONS.map((d) => ({ value: d.key, label: `${d.label} · ${d.labelBn}` }))}
           placeholder="Select division"
           defaultValue={account.division ?? ''}
@@ -201,7 +201,7 @@ export function BasicStep({ state, onSaved, onChange, onSkip, last }: StepProps)
               defaultValue={profile.about}
               rows={4}
               maxLength={2000}
-              placeholder="Kon polytechnic, ki kaj korecho, ki shikhte chao…"
+              placeholder="কোন polytechnic, কী কাজ করেছো, কী শিখতে চাও…"
               wrapperClassName="sm:col-span-2"
             />
             <Input name="facebook" label="Facebook" defaultValue={profile.links.facebook ?? ''} placeholder="facebook.com/…" maxLength={300} />

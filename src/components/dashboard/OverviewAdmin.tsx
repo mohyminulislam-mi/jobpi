@@ -23,6 +23,7 @@ import { apiRequest } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { compactNumber } from '@/lib/format';
 import { KpiCard } from './adminUi';
+import { SearchMissesCard } from './SearchMissesCard';
 
 /* ------------------------------------------------------------------ types */
 
@@ -368,6 +369,7 @@ export default function OverviewAdmin() {
               </ul>
             </section>
           </div>
+          <SearchMissesCard />
         </>
       )}
     </div>

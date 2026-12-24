@@ -49,7 +49,7 @@ export default function PublishPanel({
       )}
       {scheduled && <p className="mt-1 text-sm text-slate-500">{formatDhakaDateTime(publishedAt)} (Dhaka)</p>}
       {suggested && new Date(publishedAt) <= new Date() && (
-        <p className="mt-1 text-xs text-slate-500">Publish korle date thakbe: {formatDhakaDateTime(publishedAt)}</p>
+        <p className="mt-1 text-xs text-slate-500">Publish করলে date থাকবে: {formatDhakaDateTime(publishedAt)}</p>
       )}
 
       {!live && (
@@ -78,7 +78,7 @@ export default function PublishPanel({
           />
           <span>
             <span className="font-semibold">Major content update</span>
-            <span className="block text-xs text-slate-400">Public page-er &ldquo;Updated&rdquo; date bodlabe.</span>
+            <span className="block text-xs text-slate-400">Public page-এর &ldquo;Updated&rdquo; date বদলাবে।</span>
           </span>
         </label>
       )}

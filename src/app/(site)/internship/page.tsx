@@ -4,7 +4,7 @@ import { SearchX } from 'lucide-react';
 import type { ApplyState } from '@/components/internships/InternshipApply';
 import { InternshipCard } from '@/components/internships/InternshipCard';
 import { CompanyInternCta, HowItWorks } from '@/components/internships/Sidebar';
-import { INTERNSHIP_CHIPS, internshipHref, parseInternshipQuery, type InternshipQuery } from '@/components/internships/shared';
+import { INTERNSHIP_CHIPS, MAX_MONTHS, MIN_STIPENDS, internshipHref, parseInternshipQuery, type InternshipQuery } from '@/components/internships/shared';
 import { Container } from '@/components/site/Container';
 import { PageHero } from '@/components/site/PageHero';
 import { AdSlot, Button, EmptyState, Pagination, SearchBar } from '@/components/ui';
@@ -18,8 +18,9 @@ import { getViewer, type Viewer } from '@/lib/session';
 import type { Division } from '@/lib/types';
 
 export const metadata: Metadata = {
-  title: 'Industrial Attachment & Internship for Diploma Students | jobpi',
+  title: 'Industrial Attachment & Internship for Diploma Students',
   description: 'BTEB-এর ৭ম/৮ম সেমিস্টারের industrial attachment — verified company, stipend, hostel আর certificate সহ।',
+  alternates: { canonical: '/internship' },
 };
 
 const PAGE_SIZE = 12;
@@ -44,7 +45,7 @@ function applyState(i: InternshipWithCompany, viewer: Viewer | null, applied: Se
     applyingAs: parts.join(' · '),
     techMismatch:
       i.technology.length && !i.technology.includes(p.technology)
-        ? `Ei attachment ${technologyLabel(i.technology)}-er jonno; tomar technology ${TECHNOLOGY_BY_KEY[p.technology].label}.`
+        ? `Ei attachment ${technologyLabel(i.technology)}-এর জন্য; তোমার technology ${TECHNOLOGY_BY_KEY[p.technology].label}.`
         : null,
     passed: p.status === 'passed',
   };
@@ -72,6 +73,8 @@ export default async function InternshipPage(props: { searchParams: Promise<Sear
           division,
           paid: query.chip === 'paid' ? true : undefined,
           perk: query.chip === 'hostel' ? 'hostel' : undefined,
+          minStipend: query.minStipend,
+          maxMonths: query.maxMonths,
           page: query.page,
           limit: PAGE_SIZE,
         }),
@@ -132,25 +135,58 @@ export default async function InternshipPage(props: { searchParams: Promise<Sear
               </nav>
             </div>
 
+            {/* Plain GET form: works without JavaScript */}
+            <form action="/internship" className="mt-4 flex flex-wrap items-end gap-3 text-sm">
+              {query.q && <input type="hidden" name="q" value={query.q} />}
+              {query.technology && <input type="hidden" name="tech" value={query.technology} />}
+              {query.division && <input type="hidden" name="div" value={query.division} />}
+              {query.chip !== 'all' && <input type="hidden" name="f" value={query.chip} />}
+              <label className="font-semibold text-ink">
+                Stipend
+                <select name="min" defaultValue={query.minStipend ?? ''} className="mt-1 block h-10 rounded-xl border border-line bg-white px-3 font-normal">
+                  <option value="">যেকোনো</option>
+                  {MIN_STIPENDS.map((n) => (
+                    <option key={n} value={n}>
+                      ৳{n.toLocaleString('en-US')}+
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="font-semibold text-ink">
+                সময়
+                <select name="months" defaultValue={query.maxMonths ?? ''} className="mt-1 block h-10 rounded-xl border border-line bg-white px-3 font-normal">
+                  <option value="">যেকোনো</option>
+                  {MAX_MONTHS.map((n) => (
+                    <option key={n} value={n}>
+                      {n} মাস পর্যন্ত
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <Button type="submit" variant="outline" size="sm" className="h-10">
+                Filter
+              </Button>
+            </form>
+
             <div className="mt-5">
               {nearMissing ? (
                 <EmptyState
-                  title="Tomar division jana nei"
-                  description="Near me dekhate profile-e division dao."
+                  title="তোমার division জানা নেই"
+                  description="Near me দেখাতে profile-এ division দাও।"
                   action={
                     <Button href={viewer ? '/onboarding?step=basic' : `/login?next=${encodeURIComponent(here)}`}>
-                      {viewer ? 'Division add koro' : 'Login'}
+                      {viewer ? 'Division add করো' : 'Login'}
                     </Button>
                   }
                 />
               ) : !page || page.items.length === 0 ? (
                 <EmptyState
                   icon={SearchX}
-                  title="Kono internship pawa jay nai"
-                  description="Filter kom kore dekho, ba onno division / technology try koro."
+                  title="কোনো internship পাওয়া যায়নি"
+                  description="Filter কমিয়ে দেখো, বা অন্য division / technology try করো।"
                   action={
                     <Button href="/internship" variant="outline">
-                      Sob filter muche felo
+                      সব filter মুছে ফেলো
                     </Button>
                   }
                 />

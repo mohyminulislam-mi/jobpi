@@ -111,7 +111,7 @@ export default async function BlogPage(props: Props) {
                 ))}
               </div>
             ) : (
-              !featured && <EmptyState title="Kono lekha pawa jay ni" description="Onno category ba search diye dekho." />
+              !featured && <EmptyState title="কোনো লেখা পাওয়া যায়নি" description="অন্য category বা search দিয়ে দেখো।" />
             )}
             <AdSlot slotId="B-02" sizeLabel="728×90" layout="banner" ad={adB02View} className="mt-6" />
             <Pagination

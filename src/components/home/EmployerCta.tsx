@@ -1,10 +1,12 @@
 import Link from 'next/link';
 import { Container } from '@/components/site/Container';
 import { Button } from '@/components/ui';
-import { formatCount, toBanglaDigits } from '@/lib/format';
+import { toBanglaDigits } from '@/lib/format';
+import { statText } from '@/lib/stats';
 
 /** "Hiring Diploma Engineers?" green band at the bottom of Home (design 01). */
 export function EmployerCta({ engineers }: { engineers: number }) {
+  const count = statText(engineers);
   return (
     <section className="pb-20">
       <Container>
@@ -19,8 +21,8 @@ export function EmployerCta({ engineers }: { engineers: number }) {
             <div>
               <h2 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Hiring Diploma Engineers?</h2>
               <p className="mt-2 text-white/85">
-                Job post করো, technology অনুযায়ী verified candidate filter করো —{' '}
-                {toBanglaDigits(formatCount(engineers, true))} diploma engineer অপেক্ষায়।
+                Job post করো, technology অনুযায়ী verified candidate filter করো
+                {count && <> — {toBanglaDigits(count)} জন diploma engineer অপেক্ষায়</>}।
               </p>
             </div>
             <div className="flex flex-wrap gap-3">

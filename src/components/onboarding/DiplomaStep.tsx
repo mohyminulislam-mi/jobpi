@@ -19,7 +19,7 @@ const SESSIONS = Array.from({ length: 17 }, (_, i) => {
 const PASSING_YEARS = Array.from({ length: YEAR + 5 - 1990 + 1 }, (_, i) => String(YEAR + 5 - i)).map((y) => ({ value: y, label: y }));
 const SEMESTERS = Array.from({ length: 8 }, (_, i) => ({ value: String(i + 1), label: `${i + 1}${['st', 'nd', 'rd'][i] ?? 'th'} semester` }));
 const STATUSES = [
-  { value: 'studying', label: 'Studying (semester cholche)' },
+  { value: 'studying', label: 'Studying (semester চলছে)' },
   { value: 'passed', label: 'Passed' },
 ];
 
@@ -40,16 +40,16 @@ export function DiplomaStep({ state, onSaved, onBack, onSkip, last }: StepProps)
     const form = new FormData(e.currentTarget);
     const v = (k: string) => String(form.get(k) ?? '').trim();
     const found: Errors = {};
-    if (!/^\d{6,12}$/.test(v('btebRoll'))) found.btebRoll = 'BTEB roll 6–12 digit-er number.';
+    if (!/^\d{6,12}$/.test(v('btebRoll'))) found.btebRoll = 'BTEB roll 6–12 digit-এর number।';
     if (v('regNo') && !/^\d{6,14}$/.test(v('regNo'))) found.regNo = 'Registration no. 6–14 digit.';
-    if (!technology) found.technology = 'Tomar technology select koro.';
-    if (!v('institute')) found.institute = 'Polytechnic institute-er naam dao.';
-    if (!status) found.status = 'Current status select koro.';
-    if (!v('passingYear')) found.passingYear = status === 'studying' ? 'Kobe pass korbe (expected year).' : 'Passing year dao.';
-    else if (status === 'passed' && Number(v('passingYear')) > YEAR) found.passingYear = 'Passed hole year future-e hote pare na.';
+    if (!technology) found.technology = 'তোমার technology select করো।';
+    if (!v('institute')) found.institute = 'Polytechnic institute-এর নাম দাও।';
+    if (!status) found.status = 'Current status select করো।';
+    if (!v('passingYear')) found.passingYear = status === 'studying' ? 'কবে pass করবে (expected year)।' : 'Passing year dao.';
+    else if (status === 'passed' && Number(v('passingYear')) > YEAR) found.passingYear = 'Passed হলে year future-এ হতে পারে না।';
     const cgpa = v('cgpa');
     if (cgpa && !(Number(cgpa) >= 0 && Number(cgpa) <= 4)) found.cgpa = 'CGPA 0.00 – 4.00.';
-    else if (status === 'passed' && !Number(cgpa)) found.cgpa = 'Passed hole CGPA dao.';
+    else if (status === 'passed' && !Number(cgpa)) found.cgpa = 'Passed হলে CGPA দাও।';
     setErrors(found);
     if (Object.keys(found).length) return;
 
@@ -89,7 +89,7 @@ export function DiplomaStep({ state, onSaved, onBack, onSkip, last }: StepProps)
           </p>
           <p className="text-sm text-white/75">
             {p.btebVerified
-              ? 'Tomar diploma verified. Roll ba registration bodlale abar verify korte hobe.'
+              ? 'তোমার diploma verified। Roll বা registration বদলালে আবার verify করতে হবে।'
               : 'Roll ও registration দিলে আমরা BTEB result-এর সাথে মিলিয়ে Verified badge দেব। Auto-check শীঘ্রই আসছে।'}
           </p>
         </div>
@@ -136,7 +136,7 @@ export function DiplomaStep({ state, onSaved, onBack, onSkip, last }: StepProps)
           icon={GraduationCap}
           list="polytechnic-list"
           defaultValue={p.institute ?? ''}
-          placeholder="Type ba list theke select koro"
+          placeholder="Type বা list থেকে select করো"
           autoComplete="off"
           required
           error={errors.institute}

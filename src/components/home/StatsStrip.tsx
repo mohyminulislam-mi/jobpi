@@ -1,6 +1,7 @@
 import { Briefcase, Building2, GraduationCap, Landmark, Users, type LucideIcon } from 'lucide-react';
 import { Container } from '@/components/site/Container';
 import { formatCount } from '@/lib/format';
+import { statText } from '@/lib/stats';
 
 interface Stats {
   liveJobs: number;
@@ -10,15 +11,18 @@ interface Stats {
   polytechnics: number;
 }
 
-/** Dark strip under the hero (design 01). */
+/** Dark strip under the hero (design 01). Small counts are left out; under three numbers the strip is not shown. */
 export function StatsStrip({ stats }: { stats: Stats }) {
-  const items: { icon: LucideIcon; value: string; label: string }[] = [
-    { icon: Briefcase, value: formatCount(stats.liveJobs, true), label: 'Live Jobs' },
-    { icon: Landmark, value: formatCount(stats.govtCircularsOpen), label: 'Govt Circulars' },
-    { icon: Building2, value: formatCount(stats.companies, true), label: 'Companies' },
-    { icon: Users, value: formatCount(stats.diplomaEngineers, true), label: 'Diploma Engineers' },
-    { icon: GraduationCap, value: formatCount(stats.polytechnics, true), label: 'Polytechnic Institutes' },
+  const all: { icon: LucideIcon; value: string | null; label: string }[] = [
+    { icon: Briefcase, value: statText(stats.liveJobs), label: 'Live Jobs' },
+    // A handful of open circulars is normal, so any number is worth showing
+    { icon: Landmark, value: stats.govtCircularsOpen > 0 ? formatCount(stats.govtCircularsOpen) : null, label: 'Govt Circulars' },
+    { icon: Building2, value: statText(stats.companies), label: 'Companies' },
+    { icon: Users, value: statText(stats.diplomaEngineers), label: 'Diploma Engineers' },
+    { icon: GraduationCap, value: statText(stats.polytechnics), label: 'Polytechnic Institutes' },
   ];
+  const items = all.filter((i) => i.value !== null);
+  if (items.length < 3) return null;
   return (
     <section className="bg-forest text-white">
       <Container>

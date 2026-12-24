@@ -11,7 +11,7 @@ import { daysLeft, formatDate } from '@/lib/format';
 import { matchProfile } from '@/lib/match';
 import { getViewer } from '@/lib/session';
 
-export const metadata: Metadata = { title: 'Apply | jobpi', robots: { index: false } };
+export const metadata: Metadata = { title: 'Apply', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -62,7 +62,7 @@ export default async function ApplyPage(props: Props) {
       <Notice
         icon={CheckCircle2}
         title="Already applied"
-        text={`Tumi ${formatDate(application.createdAt)}-e ei job-e apply korecho. Status: ${application.stage}.`}
+        text={`তুমি ${formatDate(application.createdAt)}-এ এই job-এ apply করেছো। Status: ${application.stage}.`}
         href="/applications"
         cta="My Applications"
       />
@@ -72,7 +72,7 @@ export default async function ApplyPage(props: Props) {
       <Notice
         icon={Clock}
         title="Application closed"
-        text="Ei job-e ar apply kora jabe na. Notun job dekho."
+        text="এই job-এ আর apply করা যাবে না। নতুন job দেখো।"
         href="/jobs?sort=match"
         cta="Find more jobs"
       />

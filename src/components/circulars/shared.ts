@@ -63,3 +63,13 @@ export function circularSteps(c: GovtCircular, now = new Date()): Step[] {
   const at = CIRCULAR_TRACK.findIndex((t) => t.stage === stage);
   return CIRCULAR_TRACK.map((t, i) => ({ label: t.label, status: i <= at ? 'done' : 'upcoming' }));
 }
+
+/** Name people search for: "LGED" when the name itself is short, else the short name (PWD). */
+export const orgName = (c: Pick<GovtCircular, 'org' | 'orgShort'>) => (/^[A-Za-z]{2,8}$/.test(c.org) ? c.org : c.orgShort || c.org);
+export const orgSlug = (c: Pick<GovtCircular, 'org' | 'orgShort'>) =>
+  orgName(c)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+/** /govt-circular/org/lged; the list page when the name has no Latin letters. */
+export const orgPath = (c: Pick<GovtCircular, 'org' | 'orgShort'>) => (orgSlug(c) ? `/govt-circular/org/${orgSlug(c)}` : '/govt-circular');

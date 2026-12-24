@@ -1,9 +1,10 @@
 import Link from 'next/link';
-import { Check, Cpu, Landmark, Briefcase, Ruler, Zap, Snowflake } from 'lucide-react';
+import { Cpu, Landmark, Briefcase, Ruler, Zap, Snowflake } from 'lucide-react';
 import { Container } from '@/components/site/Container';
 import { Badge, SearchBar } from '@/components/ui';
 import { TECHNOLOGIES } from '@/lib/constants';
 import { formatCount } from '@/lib/format';
+import { statText } from '@/lib/stats';
 
 export interface HeroConfig {
   headline: string;
@@ -15,7 +16,7 @@ export interface HeroConfig {
 
 interface HeroProps {
   config: HeroConfig;
-  stats: { liveJobs: number; govtCircularsOpen: number; hiredToday: number };
+  stats: { liveJobs: number; govtCircularsOpen: number };
 }
 
 const techOptions = TECHNOLOGIES.map((t) => ({ value: t.key, label: t.label }));
@@ -90,6 +91,7 @@ const orbitIcons = [
 
 /** Decorative; hidden below lg. Numbers inside are real links to the matching pages. */
 function Orbit({ stats }: Pick<HeroProps, 'stats'>) {
+  const jobs = statText(stats.liveJobs);
   return (
     <div className="relative mx-auto hidden aspect-square w-full max-w-[460px] lg:block">
       <div aria-hidden className="absolute inset-[6%] rounded-full border border-brand-200/70" />
@@ -121,17 +123,10 @@ function Orbit({ stats }: Pick<HeroProps, 'stats'>) {
           <Briefcase className="h-5 w-5" aria-hidden />
         </span>
         <span>
-          <span className="block text-xl font-extrabold leading-none text-ink">{formatCount(stats.liveJobs, true)}</span>
-          <span className="text-xs text-ink-muted">Live Diploma Jobs</span>
+          {jobs && <span className="block text-xl font-extrabold leading-none text-ink">{jobs}</span>}
+          <span className={jobs ? 'text-xs text-ink-muted' : 'text-sm font-bold text-ink'}>Live Diploma Jobs</span>
         </span>
       </Link>
-
-      <p className="absolute -right-2 top-[46%] flex items-center gap-2 rounded-full bg-forest py-2 pl-2 pr-4 text-sm font-semibold text-white shadow-soft-lg">
-        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-lime text-forest">
-          <Check className="h-4 w-4" aria-hidden />
-        </span>
-        {formatCount(stats.hiredToday)} Hired Today
-      </p>
 
       <Link
         href="/govt-circular"
@@ -141,8 +136,10 @@ function Orbit({ stats }: Pick<HeroProps, 'stats'>) {
           <Landmark className="h-5 w-5" aria-hidden />
         </span>
         <span>
-          <span className="block text-xl font-extrabold leading-none text-ink">{stats.govtCircularsOpen}</span>
-          <span className="text-xs text-ink-muted">Govt Circulars open</span>
+          {stats.govtCircularsOpen > 0 && <span className="block text-xl font-extrabold leading-none text-ink">{formatCount(stats.govtCircularsOpen)}</span>}
+          <span className={stats.govtCircularsOpen > 0 ? 'text-xs text-ink-muted' : 'text-sm font-bold text-ink'}>
+            Govt Circulars{stats.govtCircularsOpen > 0 && ' open'}
+          </span>
         </span>
       </Link>
     </div>

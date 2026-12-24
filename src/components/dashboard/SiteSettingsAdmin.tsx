@@ -46,7 +46,6 @@ const STAT_FIELDS = [
   ['companies', 'Companies'],
   ['diplomaEngineers', 'Diploma engineers'],
   ['polytechnics', 'Polytechnics'],
-  ['hiredToday', 'Hired today'],
   ['hired', 'Hired (total)'],
   ['internships', 'Internships'],
 ] as const;
@@ -116,7 +115,7 @@ function SectionOptions({ section, onChange }: { section: Section; onChange: (co
   }
 
   if (section.key === 'stats') {
-    return <p className="text-sm text-ink-muted">সংখ্যাগুলো বাঁ দিকের “Stats numbers” থেকে বদলাও।</p>;
+    return <p className="text-sm text-ink-muted">সংখ্যাগুলো database থেকে নিজে থেকেই আসে।</p>;
   }
 
   return <p className="text-sm text-ink-muted">এই section-এর কোনো option নেই — শুধু order আর on/off।</p>;
@@ -127,7 +126,6 @@ function SectionOptions({ section, onChange }: { section: Section; onChange: (co
 export default function SiteSettingsAdmin() {
   const [saved, setSaved] = useState<Settings | null>(null);
   const [sections, setSections] = useState<Section[]>([]);
-  const [stats, setStats] = useState<Stats | null>(null);
   const [panel, setPanel] = useState<Panel>('home');
   const [editing, setEditing] = useState<HomeSectionKey>('hero');
   const [dragIndex, setDragIndex] = useState<number | null>(null);
@@ -139,7 +137,6 @@ export default function SiteSettingsAdmin() {
   function apply(data: Settings) {
     setSaved(data);
     setSections(data.homeSections);
-    setStats(data.stats);
   }
 
   useEffect(() => {
@@ -150,10 +147,8 @@ export default function SiteSettingsAdmin() {
 
   const dirty = useMemo(
     () =>
-      saved !== null &&
-      (JSON.stringify(sections) !== JSON.stringify(saved.homeSections) ||
-        JSON.stringify(stats) !== JSON.stringify(saved.stats)),
-    [saved, sections, stats],
+      saved !== null && JSON.stringify(sections) !== JSON.stringify(saved.homeSections),
+    [saved, sections],
   );
 
   // Warn before leaving with unsaved changes.
@@ -183,7 +178,7 @@ export default function SiteSettingsAdmin() {
     try {
       const res = await apiRequest('/admin/site/settings', {
         method: 'PUT',
-        body: { homeSections: sections, stats },
+        body: { homeSections: sections },
       });
       apply(res.data);
       setNotice({ tone: 'ok', text: 'Saved. Homepage এখনই নতুন settings দেখাবে।' });
@@ -260,7 +255,7 @@ export default function SiteSettingsAdmin() {
           </Link>
         </nav>
 
-        {!saved || !stats ? (
+        {!saved ? (
           <div className="h-96 animate-pulse rounded-2xl bg-white" />
         ) : panel === 'home' ? (
           <>
@@ -343,21 +338,15 @@ export default function SiteSettingsAdmin() {
         ) : (
           <section className="rounded-2xl border border-line bg-white p-6 shadow-card xl:col-span-2">
             <h2 className="text-xl font-bold text-ink">Stats numbers</h2>
-            <p className="mt-1 text-sm text-ink-muted">Home stats band, hero, login/register আর About page-এ এই সংখ্যাগুলো দেখায়।</p>
-            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            <p className="mt-1 text-sm text-ink-muted">Database থেকে সরাসরি গোনা — হাতে বদলানো যায় না। ৫০-এর কম হলে site-এ সংখ্যাটা দেখায় না।</p>
+            <dl className="mt-5 grid gap-4 sm:grid-cols-2">
               {STAT_FIELDS.map(([key, label]) => (
-                <label key={key} className="block">
-                  <span className="mb-1.5 block text-sm font-semibold text-ink">{label}</span>
-                  <input
-                    type="number"
-                    min={0}
-                    value={stats[key]}
-                    onChange={(e) => setStats({ ...stats, [key]: e.target.value === '' ? 0 : Number(e.target.value) })}
-                    className={field}
-                  />
-                </label>
+                <div key={key} className="rounded-xl bg-page p-4">
+                  <dt className="text-sm text-ink-muted">{label}</dt>
+                  <dd className="text-2xl font-bold text-ink">{(saved.stats[key] ?? 0).toLocaleString('en-US')}</dd>
+                </div>
               ))}
-            </div>
+            </dl>
           </section>
         )}
       </div>

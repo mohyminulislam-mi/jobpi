@@ -71,7 +71,7 @@ export default function RelatedPostsPicker({ value, onChange, selfId }) {
           disabled={full}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
-          placeholder={full ? "3 ta select kora hoyeche" : "Title ba slug diye khujo"}
+          placeholder={full ? "৩টা select করা হয়েছে" : "Title বা slug দিয়ে খোঁজো"}
           className={`${inputClass} pl-10`}
         />
       </div>
@@ -85,7 +85,7 @@ export default function RelatedPostsPicker({ value, onChange, selfId }) {
           ) : found.error ? (
             <p className="px-3 py-2 text-sm text-rose-600">{found.error}</p>
           ) : options.length === 0 ? (
-            <p className="px-3 py-2 text-sm text-slate-400">Kono article paoa jay ni.</p>
+            <p className="px-3 py-2 text-sm text-slate-400">কোনো article পাওয়া যায়নি।</p>
           ) : (
             options.map((post) => (
               <button
@@ -102,7 +102,7 @@ export default function RelatedPostsPicker({ value, onChange, selfId }) {
           )}
         </div>
       )}
-      <p className="mt-1.5 text-xs text-slate-400">Khali thakle same category-r article dekhabe. Public na howa porjonto draft dekhabe na.</p>
+      <p className="mt-1.5 text-xs text-slate-400">খালি থাকলে same category-র article দেখাবে। Public না হওয়া পর্যন্ত draft দেখাবে না।</p>
     </div>
   );
 }

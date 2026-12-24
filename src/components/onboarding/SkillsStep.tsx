@@ -44,7 +44,7 @@ export function SkillsStep({ state, onSaved, onChange, onBack, onSkip, goTo, las
   function add(raw: string) {
     const s = raw.trim().replace(/\s+/g, ' ');
     if (!s) return;
-    if (s.length > 40) return setSkillError('Ekta skill 40 akkhor porjonto.');
+    if (s.length > 40) return setSkillError('একটা skill 40 অক্ষর পর্যন্ত।');
     if (skills.length >= MAX_SKILLS) return setSkillError(`Sorbochcho ${MAX_SKILLS}ta skill.`);
     setSkillError(null);
     if (!has(s)) setSkills((xs) => [...xs, s]);
@@ -65,7 +65,7 @@ export function SkillsStep({ state, onSaved, onChange, onBack, onSkip, goTo, las
     // Whatever is still typed in the box counts too.
     const all = draft.trim() && !has(draft.trim()) ? [...skills, draft.trim()] : skills;
     if (all.length < 3) {
-      setSkillError('Kompokkhe 3ta skill dao — match % er 25% skill theke ashe.');
+      setSkillError('কমপক্ষে ৩টা skill দাও — match %-এর 25% skill থেকে আসে।');
       return;
     }
     const form = new FormData(e.currentTarget);
@@ -86,7 +86,7 @@ export function SkillsStep({ state, onSaved, onChange, onBack, onSkip, goTo, las
   return (
     <form onSubmit={onSubmit} noValidate>
       <StepHeading index={3} title={edit ? 'Skills' : 'Skills & CV'}>
-        Job-er required skill-er sathe milie match % hoy.
+        Job-এর required skill-এর সাথে মিলিয়ে match % হয়।
       </StepHeading>
 
       <div className="flex flex-col gap-1.5">
@@ -119,7 +119,7 @@ export function SkillsStep({ state, onSaved, onChange, onBack, onSkip, goTo, las
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={onKey}
             onBlur={() => draft.trim() && add(draft)}
-            placeholder={skills.length ? 'Aro skill…' : 'AutoCAD likhe Enter chapo'}
+            placeholder={skills.length ? 'Aro skill…' : 'AutoCAD লিখে Enter চাপো'}
             maxLength={40}
             className="h-8 min-w-[10rem] flex-1 border-0 bg-transparent px-1 text-sm outline-none placeholder:text-ink-subtle"
           />
@@ -127,7 +127,7 @@ export function SkillsStep({ state, onSaved, onChange, onBack, onSkip, goTo, las
         {skillError ? (
           <p className="text-xs text-danger">{skillError}</p>
         ) : (
-          <p className="text-xs text-ink-muted">Enter ba comma diye alada koro. Kompokkhe 3ta.</p>
+          <p className="text-xs text-ink-muted">Enter বা comma দিয়ে আলাদা করো। কমপক্ষে ৩টা।</p>
         )}
       </div>
 
@@ -157,7 +157,7 @@ export function SkillsStep({ state, onSaved, onChange, onBack, onSkip, goTo, las
           defaultValue={profile.headline}
           placeholder="Diploma in Civil · Site Supervision · AutoCAD"
           maxLength={120}
-          hint="Tomar naam-er niche dekhabe."
+          hint="তোমার নামের নিচে দেখাবে।"
           wrapperClassName="mt-6"
         />
       )}

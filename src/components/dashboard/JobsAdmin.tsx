@@ -12,6 +12,7 @@ import type { JobKind, Technology } from '@/lib/types';
 import { CompanyAvatar, type AvatarColor } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { SIDEBAR_BADGES_EVENT } from '@/components/layout/Sidebar';
+import { ReportsPanel } from './ReportsPanel';
 
 /* ------------------------------------------------------------------ types */
 
@@ -334,6 +335,8 @@ export default function JobsAdmin({ initialQuery = '', initialTab = 'all' }: { i
           {notice.text}
         </p>
       )}
+
+      <ReportsPanel />
 
       {/* Listing card */}
       <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">

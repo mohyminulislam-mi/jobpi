@@ -37,7 +37,7 @@ export function FollowSuggestions({ items }: { items: FeedSuggestion[] }) {
         <Users className="h-5 w-5 text-ink" aria-hidden />
       </div>
       {items.length === 0 ? (
-        <p className="text-sm text-ink-muted">Shobaike follow kora hoye geche. 👏</p>
+        <p className="text-sm text-ink-muted">সবাইকে follow করা হয়ে গেছে। 👏</p>
       ) : (
         <ul className="space-y-4">
           {items.map((s) => {

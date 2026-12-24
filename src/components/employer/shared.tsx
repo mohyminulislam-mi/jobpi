@@ -32,7 +32,7 @@ export async function employerFetch<T = unknown>(path: string, init?: { method?:
     body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
   });
   const json = await res.json().catch(() => null);
-  if (!res.ok || !json?.success) throw new Error(json?.message ?? 'Kichu ekta vul hoyeche, abar chesta koro.');
+  if (!res.ok || !json?.success) throw new Error(json?.message ?? 'কিছু একটা ভুল হয়েছে, আবার চেষ্টা করো।');
   return json.data as T;
 }
 

@@ -6,7 +6,7 @@ import { cn } from '@/lib/cn';
 import { TECHNOLOGIES } from '@/lib/constants';
 import type { Technology } from '@/lib/types';
 
-/** "Browse by Your Department" — 10 technology cards, first one green (design 01). */
+/** "Browse by Your Department" — technology cards, first one green (design 01). */
 export function Departments({ counts }: { counts: Partial<Record<Technology, number>> }) {
   return (
     <section className="py-16 lg:py-20">
@@ -34,7 +34,7 @@ export function Departments({ counts }: { counts: Partial<Record<Technology, num
             return (
               <li key={key}>
                 <Link
-                  href={`/jobs?tech=${key}`}
+                  href={`/jobs/technology/${key}`}
                   className={cn(
                     'group flex h-full flex-col rounded-2xl border p-5 transition-all hover:-translate-y-0.5 hover:shadow-soft-lg',
                     first ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-white text-ink',
@@ -51,7 +51,7 @@ export function Departments({ counts }: { counts: Partial<Record<Technology, num
                   <span className="mt-6 font-bold">{label}</span>
                   <span className="mt-0.5 flex items-center justify-between gap-2 text-xs">
                     <span className={first ? 'text-white/80' : 'text-ink-muted'}>
-                      {n} {n === 1 ? 'Job' : 'Jobs'} available
+                      {n === 0 ? 'Job alert চালু রাখো' : `${n} ${n === 1 ? 'Job' : 'Jobs'} available`}
                     </span>
                     <ArrowRight
                       className={cn(

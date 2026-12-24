@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronDown, X } from 'lucide-react';
-import { DIVISION_LABEL, EXPERIENCE_LEVELS, JOB_KINDS, TECHNOLOGY_BY_KEY } from '@/lib/constants';
+import { DIVISION_LABEL, EXPERIENCE_LEVELS, JOB_FACILITIES, JOB_KINDS, JOB_SHIFTS, JOB_WORKPLACES, TECHNOLOGY_BY_KEY } from '@/lib/constants';
 import type { JobFilters, JobSort } from '@/lib/db';
 import { compactNumber } from '@/lib/format';
 import { useFilterNav } from './FilterNav';
@@ -59,6 +59,14 @@ function chipsFor(f: JobFilters): Chip[] {
   f.division?.forEach((d) => chips.push({ key: `d-${d}`, label: DIVISION_LABEL[d], remove: { division: without(f.division, d) } }));
   if (f.experience)
     chips.push({ key: 'exp', label: EXPERIENCE_LEVELS.find((e) => e.key === f.experience)!.label, remove: { experience: undefined } });
+  f.workplace?.forEach((k) =>
+    chips.push({ key: `w-${k}`, label: JOB_WORKPLACES.find((x) => x.key === k)!.label, remove: { workplace: without(f.workplace, k) } }),
+  );
+  f.shift?.forEach((k) => chips.push({ key: `s-${k}`, label: JOB_SHIFTS.find((x) => x.key === k)!.label, remove: { shift: without(f.shift, k) } }));
+  f.facilities?.forEach((k) =>
+    chips.push({ key: `f-${k}`, label: JOB_FACILITIES.find((x) => x.key === k)!.label, remove: { facilities: without(f.facilities, k) } }),
+  );
+  if (f.postedBy) chips.push({ key: 'by', label: f.postedBy === 'agency' ? 'Agency' : 'Direct company', remove: { postedBy: undefined } });
   if (f.passingYear) chips.push({ key: 'year', label: `Pass ${f.passingYear}`, remove: { passingYear: undefined } });
   if (f.cgpa) chips.push({ key: 'cgpa', label: `CGPA ${f.cgpa.toFixed(2)}`, remove: { cgpa: undefined } });
   if (f.salaryMin != null || f.salaryMax != null)

@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { Departments } from '@/components/home/Departments';
 import { EmployerCta } from '@/components/home/EmployerCta';
@@ -18,9 +19,35 @@ import {
   searchJobs,
 } from '@/lib/db';
 import { pageAds } from '@/lib/ads';
+import { SITE_URL, SUPPORT_EMAIL } from '@/lib/site';
 import type { HomeSectionKey } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
+
+// Title and description come from the root layout.
+export const metadata: Metadata = { alternates: { canonical: '/' } };
+
+const SITE_LD = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${SITE_URL}/#organization`,
+      name: 'jobpi.com.bd',
+      url: SITE_URL,
+      logo: `${SITE_URL}/icons/icon-512.png`,
+      email: SUPPORT_EMAIL,
+    },
+    {
+      '@type': 'WebSite',
+      '@id': `${SITE_URL}/#website`,
+      name: 'jobpi.com.bd',
+      url: SITE_URL,
+      inLanguage: 'bn-BD',
+      publisher: { '@id': `${SITE_URL}/#organization` },
+    },
+  ],
+};
 
 const DEFAULT_HERO: HeroConfig = {
   headline: 'Find Your Next Diploma Job in Bangladesh',
@@ -58,7 +85,7 @@ export default async function HomePage() {
     hero: () => (
       <Hero
         config={{ ...DEFAULT_HERO, ...(config('hero') as Partial<HeroConfig>) }}
-        stats={{ liveJobs: stats.liveJobs, govtCircularsOpen: stats.govtCircularsOpen, hiredToday: stats.hiredToday }}
+        stats={{ liveJobs: stats.liveJobs, govtCircularsOpen: stats.govtCircularsOpen }}
       />
     ),
     stats: () => <StatsStrip stats={stats} />,
@@ -73,7 +100,7 @@ export default async function HomePage() {
     latestJobs: () => (
       <LatestJobs
         cards={cards}
-        totalJobs={latest.total}
+        totalJobs={stats.liveJobs}
         limit={latestLimit}
         ad={adH02View && <AdSlot slotId="H-02" sizeLabel="Native" layout="banner" ad={adH02View} />}
       />
@@ -84,6 +111,7 @@ export default async function HomePage() {
 
   return (
     <div className="flex flex-col bg-page">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_LD) }} />
       {sections.map((s) => (
         <div key={s.key}>{render[s.key]()}</div>
       ))}

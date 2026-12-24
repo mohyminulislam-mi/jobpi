@@ -5,7 +5,7 @@ import { ForgotPasswordForm } from '@/components/auth/ForgotPasswordForm';
 import { getSiteStats } from '@/lib/db';
 import { getSessionUser } from '@/lib/session';
 
-export const metadata: Metadata = { title: 'Forgot password | jobpi', robots: { index: false } };
+export const metadata: Metadata = { title: 'Forgot password', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
 /** Forgot password (Step 24): SMS code to the account's mobile → new password. */

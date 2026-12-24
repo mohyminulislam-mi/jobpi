@@ -37,9 +37,9 @@ export function NotificationSettingsCard({
 
   const rows: { key: Key; label: string; hint: string }[] =
     role === 'employer'
-      ? [{ key: 'applications', label: 'Application updates', hint: 'Notun applicant, internship request, job approval' }]
+      ? [{ key: 'applications', label: 'Application updates', hint: 'নতুন applicant, internship request, job approval' }]
       : [
-          { key: 'jobs', label: 'New jobs in my technology', hint: technology ?? 'Profile-er technology' },
+          { key: 'jobs', label: 'New jobs in my technology', hint: technology ?? 'Profile-এর technology' },
           { key: 'govt', label: 'Govt circular alerts', hint: 'SAE, Work Assistant, Surveyor' },
           { key: 'deadline', label: 'Deadline reminders', hint: '3 days & 1 day before' },
           { key: 'applications', label: 'Application updates', hint: 'Viewed, shortlisted, interview' },
@@ -58,7 +58,7 @@ export function NotificationSettingsCard({
         body: JSON.stringify(patch),
       });
       const json = await res.json().catch(() => null);
-      if (!res.ok || !json?.success) throw new Error(json?.message ?? 'Save hoy ni.');
+      if (!res.ok || !json?.success) throw new Error(json?.message ?? 'Save হয়নি।');
       setS(json.data);
       setSaved(true);
     } catch (e) {
@@ -101,7 +101,7 @@ export function NotificationSettingsCard({
             );
           })}
         </div>
-        <p className="mt-3 text-xs text-ink-muted">SMS alert pete Settings → General-e mobile verify koro (job alert, govt circular, deadline reminder). WhatsApp / Email shighroi.</p>
+        <p className="mt-3 text-xs text-ink-muted">SMS alert পেতে Settings → General-এ mobile verify করো (job alert, govt circular, deadline reminder)। WhatsApp / Email শীঘ্রই।</p>
         <p aria-live="polite" className={cn('mt-2 text-xs', error ? 'text-danger' : 'text-brand-600')}>
           {error || (saved ? 'Saved.' : '')}
         </p>
@@ -113,7 +113,7 @@ export function NotificationSettingsCard({
           <Phone className="h-6 w-6" aria-hidden />
         </span>
         <h2 className="mt-5 text-xl font-extrabold">Jobpi App namao</h2>
-        <p className="mt-2 text-sm">Instant push notification — kono circular miss hobe na.</p>
+        <p className="mt-2 text-sm">Instant push notification — কোনো circular miss হবে না।</p>
         <div className="mt-5 grid grid-cols-2 gap-2">
           {['Google Play', 'App Store'].map((s) => (
             <span key={s} className="flex h-11 items-center justify-center rounded-xl bg-forest text-sm font-bold text-white" aria-disabled>
@@ -121,7 +121,7 @@ export function NotificationSettingsCard({
             </span>
           ))}
         </div>
-        <p className="mt-2 text-center text-xs font-semibold">Shighroi ashche</p>
+        <p className="mt-2 text-center text-xs font-semibold">শীঘ্রই আসছে</p>
       </section>
       )}
     </div>

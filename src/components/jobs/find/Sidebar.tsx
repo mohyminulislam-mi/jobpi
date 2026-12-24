@@ -5,14 +5,16 @@ import { cn } from '@/lib/cn';
 import { DIVISION_LABEL, TECHNOLOGY_BY_KEY } from '@/lib/constants';
 import type { DeadlineEvent, JobFilters } from '@/lib/db';
 import { daysLeft, dayMonth } from '@/lib/format';
+import { filterTitle } from '@/lib/jobQuery';
 import type { Viewer } from '@/lib/session';
+import { SaveAlertButton } from './SaveAlertButton';
 
 /** Dark card top-right (design 02). Logged out → login prompt; employers/admins see nothing. */
 export function ProfileStrengthCard({ viewer, loginHref }: { viewer: Viewer | null; loginHref: string }) {
   if (!viewer) {
     return (
       <Card tone="dark">
-        <p className="text-lg font-bold">Tomar match % dekho</p>
+        <p className="text-lg font-bold">তোমার match % দেখো</p>
         <p className="mt-2 text-sm text-white/70">Login করলে প্রতিটা job-এ তোমার profile match আর eligibility দেখাবে।</p>
         <div className="mt-5 flex gap-2">
           <Button href={loginHref} variant="lime" className="flex-1">
@@ -109,23 +111,24 @@ export function UpcomingDeadlines({ events, now }: { events: DeadlineEvent[]; no
   );
 }
 
-/** Lime "Job Alert চালু করো" card. Alerts themselves arrive with Notifications (Step 4.9). */
+/** Lime "Job Alert চালু করো" card. With a search on, it saves that search. */
 export function JobAlertCard({ filters, loggedIn, loginHref }: { filters: JobFilters; loggedIn: boolean; loginHref: string }) {
-  const parts = [
-    ...(filters.technology ?? []).map((t) => TECHNOLOGY_BY_KEY[t].label),
-    ...(filters.division ?? []).map((d) => DIVISION_LABEL[d]),
-  ];
-  const what = parts.length ? parts.join(' + ') : 'তোমার technology';
+  const what = filterTitle(filters);
   return (
     <Card tone="lime">
       <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-forest text-lime">
         <Bell className="h-5 w-5" aria-hidden />
       </span>
       <p className="mt-4 text-xl font-extrabold">Job Alert চালু করো</p>
-      <p className="mt-2 text-sm text-forest/80">{what} — নতুন job আসলেই SMS ও notification পাবে।</p>
-      <Button href={loggedIn ? '/notifications#settings' : loginHref} variant="dark" fullWidth className="mt-5">
-        Create Alert
-      </Button>
+      <p className="mt-2 text-sm text-forest/80">{what || 'তোমার technology'} — নতুন job আসলে notification পাবে।</p>
+      {loggedIn && what ? (
+        // key: a new search gets a fresh button
+        <SaveAlertButton key={what} filters={filters} label={what} />
+      ) : (
+        <Button href={loggedIn ? '/notifications#settings' : loginHref} variant="dark" fullWidth className="mt-5">
+          Create Alert
+        </Button>
+      )}
     </Card>
   );
 }

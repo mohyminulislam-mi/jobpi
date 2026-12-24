@@ -5,10 +5,11 @@ import { Banknote, CalendarClock, CalendarDays, Check, ExternalLink, FileText, G
 import { RemindButton } from '@/components/jobs/BookmarkButton';
 import { ShareButton } from '@/components/jobs/ShareButton';
 import { CircularCard } from '@/components/circulars/CircularCard';
-import { circularDate, circularDateLong, circularSteps, effectiveStage, hasPdf } from '@/components/circulars/shared';
+import { circularDate, circularDateLong, circularSteps, effectiveStage, hasPdf, orgName, orgPath } from '@/components/circulars/shared';
 import { Countdown } from '@/components/home/Countdown';
 import { Container } from '@/components/site/Container';
 import { PageHero } from '@/components/site/PageHero';
+import { ReportButton } from '@/components/site/ReportButton';
 import { AdSlot, Badge, Button, Card, Stepper } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { TECHNOLOGY_BY_KEY, technologyLabel } from '@/lib/constants';
@@ -22,12 +23,13 @@ type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params;
   const c = await getCircularBySlug(params.slug);
-  if (!c) return { title: 'Circular not found | jobpi' };
-  const title = `${c.title} — ${c.org} Circular | jobpi`;
+  if (!c) return { title: 'Circular not found' };
+  const title = `${c.title} — ${c.org} Circular`;
   const description =
     c.metaDescription ||
     `${c.org} ${c.title}: ${c.posts} posts, ${c.grade}, ${c.salary}. Deadline ${circularDateLong(c.deadline)}. Apply guide, admit card ও exam update।`.slice(0, 160);
-  return { title, description, openGraph: { title, description, type: 'website' } };
+  const url = `/govt-circular/${c.slug}`;
+  return { title, description, alternates: { canonical: url }, openGraph: { title, description, type: 'website', url } };
 }
 
 /** schema.org JobPosting while the circular takes applications. */
@@ -79,7 +81,7 @@ export default async function CircularDetailsPage(props: Props) {
     { icon: Users, label: 'Total posts', value: String(c.posts) },
     { icon: GraduationCap, label: 'Technology', value: `Diploma in ${technologyLabel(c.technology)}` },
     { icon: Banknote, label: 'Salary', value: [c.salary, c.grade].filter(Boolean).join(' · ') },
-    { icon: CalendarDays, label: 'Age limit', value: c.ageMax ? `≤ ${c.ageMax} years` : 'Circular dekho' },
+    { icon: CalendarDays, label: 'Age limit', value: c.ageMax ? `≤ ${c.ageMax} years` : 'Circular দেখো' },
     { icon: Receipt, label: 'Application fee', value: c.fee ? `৳${c.fee}` : 'Free' },
     { icon: CalendarClock, label: 'Apply window', value: `${circularDate(c.applyStart)} – ${circularDateLong(c.deadline)}` },
   ];
@@ -89,14 +91,14 @@ export default async function CircularDetailsPage(props: Props) {
 
   return (
     <div className="bg-page pb-20">
-      {stage === 'open' && (
+      {stage === 'open' && !c.isDemo && (
         <script
           type="application/ld+json" // `<` escaped so admin text can never close the script tag.
           dangerouslySetInnerHTML={{ __html: JSON.stringify(circularPostingLd(c)).replace(/</g, '\\u003c') }}
         />
       )}
       <PageHero
-        breadcrumb={[{ label: 'Home', href: '/' }, { label: 'Govt Circular', href: '/govt-circular' }, { label: c.orgShort || c.org }]}
+        breadcrumb={[{ label: 'Home', href: '/' }, { label: 'Govt Circular', href: '/govt-circular' }, { label: orgName(c), href: orgPath(c) }, { label: c.title }]}
         title={c.title}
         subtitle={`${c.org} · ${c.posts} posts${c.grade ? ` · ${c.grade}` : ''}`}
       >
@@ -156,7 +158,7 @@ export default async function CircularDetailsPage(props: Props) {
                 </li>
                 <li>
                   <span className="text-ink-muted">Exam date</span>
-                  <span className="block font-semibold text-ink">{c.examDate ? circularDateLong(c.examDate) : 'Pore janano hobe'}</span>
+                  <span className="block font-semibold text-ink">{c.examDate ? circularDateLong(c.examDate) : 'পরে জানানো হবে'}</span>
                 </li>
               </ul>
             </Card>
@@ -164,7 +166,7 @@ export default async function CircularDetailsPage(props: Props) {
             {c.applyGuide.length > 0 && (
               <Card padding="lg" id="guide">
                 <h2 className="text-xl font-bold text-ink">Apply Guide</h2>
-                <p className="mt-1 text-sm text-ink-muted">Teletalk-e online apply — dhape dhape.</p>
+                <p className="mt-1 text-sm text-ink-muted">Online-এ apply — ধাপে ধাপে।</p>
                 <ol className="mt-5 space-y-4">
                   {c.applyGuide.map((step, i) => (
                     <li key={i} className="flex gap-4">
@@ -175,7 +177,7 @@ export default async function CircularDetailsPage(props: Props) {
                 </ol>
                 {stage === 'open' && c.applyUrl && (
                   <Button href={c.applyUrl} target="_blank" rel="noopener noreferrer" iconRight={ExternalLink} className="mt-6">
-                    Official site-e apply koro
+                    Official site-এ apply করো
                   </Button>
                 )}
               </Card>
@@ -187,7 +189,7 @@ export default async function CircularDetailsPage(props: Props) {
               </span>
               <div className="flex-1">
                 <p className="font-bold text-ink">Prepare with AI</p>
-                <p className="text-sm text-ink-muted">Ei post-er syllabus, previous year MCQ ar viva prosno Jobpi AI-ke jiggesh koro।</p>
+                <p className="text-sm text-ink-muted">এই post-এর syllabus, previous year MCQ আর viva প্রশ্ন Jobpi AI-কে জিজ্ঞেস করো।</p>
               </div>
               <Button href={`/ai?circular=${encodeURIComponent(c.slug)}`} variant="dark">
                 Start prep
@@ -211,6 +213,7 @@ export default async function CircularDetailsPage(props: Props) {
           <aside className="flex flex-col gap-5">
             <DeadlineCard circular={c} stage={stage} now={now} saved={saved.has(c.id)} loggedIn={loggedIn} />
             <EligibilityCard circular={c} viewer={viewer} loginHref={`/login?next=${encodeURIComponent(path)}`} />
+            <SourceCard circular={c} loggedIn={loggedIn} />
             <AdSlot slotId="G-02" sizeLabel="300×600" layout="tall" ad={toAdView(ad)} />
           </aside>
         </div>
@@ -264,16 +267,45 @@ function DeadlineCard({
           <p className="text-sm text-white/70">{stage === 'result' ? 'Result' : 'Application'}</p>
           <p className="text-2xl font-extrabold">{stage === 'result' ? 'Published' : 'Closed'}</p>
           <p className="mt-2 text-sm text-white/70">
-            {stage === 'result' ? 'Official site-e roll number diye result dekho.' : `Deadline chilo ${circularDateLong(c.deadline)}.`}
+            {stage === 'result' ? 'Official site-এ roll number দিয়ে result দেখো।' : `Deadline ছিল ${circularDateLong(c.deadline)}.`}
           </p>
         </>
       )}
       {trackable && (
         <>
-          <p className="mt-5 text-sm text-white/70">Remind chaple deadline, admit card ar exam-er update My Applications-e track hobe.</p>
+          <p className="mt-5 text-sm text-white/70">Remind চাপলে deadline, admit card আর exam-এর update My Applications-এ track হবে।</p>
           <RemindButton circularId={c.id} initialSaved={saved} loggedIn={loggedIn} className="mt-3 w-full" />
         </>
       )}
+    </Card>
+  );
+}
+
+/** Where the information comes from and when our team last checked it. */
+function SourceCard({ circular: c, loggedIn }: { circular: GovtCircular; loggedIn: boolean }) {
+  const pdf = hasPdf(c);
+  return (
+    <Card>
+      <p className="font-bold text-ink">তথ্যের উৎস</p>
+      <ul className="mt-3 space-y-2 text-sm">
+        {c.sourceUrl && (
+          <li>
+            <a href={c.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-brand-700 hover:underline">
+              <ExternalLink className="h-4 w-4" aria-hidden /> Official notice
+            </a>
+          </li>
+        )}
+        {pdf && (
+          <li>
+            <a href={c.pdfUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 font-semibold text-brand-700 hover:underline">
+              <FileText className="h-4 w-4" aria-hidden /> Circular PDF
+            </a>
+          </li>
+        )}
+        {!c.sourceUrl && !pdf && <li className="text-ink-muted">Official link এখনো যোগ করা হয়নি। Apply-এর আগে {c.orgShort || c.org}-এর website-এ মিলিয়ে নাও।</li>}
+      </ul>
+      {c.lastCheckedAt && <p className="mt-3 text-sm text-ink-muted">শেষ যাচাই: {circularDateLong(c.lastCheckedAt)}</p>}
+      <ReportButton targetType="circular" targetId={c.id} loggedIn={loggedIn} className="mt-4" />
     </Card>
   );
 }
@@ -283,8 +315,8 @@ function EligibilityCard({ circular: c, viewer, loginHref }: { circular: GovtCir
   if (!viewer) {
     return (
       <Card>
-        <p className="font-bold text-ink">Tumi ki eligible?</p>
-        <p className="mt-1 text-sm text-ink-muted">Login korle tomar technology ar boyos circular-er sathe milie dekhabo।</p>
+        <p className="font-bold text-ink">তুমি কি eligible?</p>
+        <p className="mt-1 text-sm text-ink-muted">Login করলে তোমার technology আর বয়স circular-এর সাথে মিলিয়ে দেখাবো।</p>
         <Button href={loginHref} variant="outline" fullWidth className="mt-4">
           Login
         </Button>
@@ -296,8 +328,8 @@ function EligibilityCard({ circular: c, viewer, loginHref }: { circular: GovtCir
   if (!p) {
     return (
       <Card>
-        <p className="font-bold text-ink">Tumi ki eligible?</p>
-        <p className="mt-1 text-sm text-ink-muted">Diploma profile setup korle eligibility dekhabe।</p>
+        <p className="font-bold text-ink">তুমি কি eligible?</p>
+        <p className="mt-1 text-sm text-ink-muted">Diploma profile setup করলে eligibility দেখাবে।</p>
         <Button href="/onboarding?step=diploma" variant="outline" fullWidth className="mt-4">
           Setup Profile
         </Button>
@@ -308,7 +340,7 @@ function EligibilityCard({ circular: c, viewer, loginHref }: { circular: GovtCir
   const rows: { label: string; detail: string; ok: boolean | null }[] = [
     {
       label: 'Technology',
-      detail: `Tomar: ${TECHNOLOGY_BY_KEY[p.technology].label}`,
+      detail: `তোমার: ${TECHNOLOGY_BY_KEY[p.technology].label}`,
       ok: c.technology.length === 0 || c.technology.includes(p.technology),
     },
   ];
@@ -316,12 +348,12 @@ function EligibilityCard({ circular: c, viewer, loginHref }: { circular: GovtCir
     const age = viewer.user.dob ? ageOn(viewer.user.dob, new Date(c.deadline)) : null;
     rows.push({
       label: `Age ≤ ${c.ageMax}`,
-      detail: age !== null ? `Deadline-e tomar boyos ${age}` : 'Profile-e jonmo tarikh nei',
+      detail: age !== null ? `Deadline-এ তোমার বয়স ${age}` : 'Profile-এ জন্ম তারিখ নেই',
       ok: age !== null ? age <= c.ageMax : null,
     });
   }
   if (p.status === 'studying') {
-    rows.push({ label: 'Diploma pass', detail: 'Tumi ekhono porcho — result-er por apply koro', ok: false });
+    rows.push({ label: 'Diploma pass', detail: 'তুমি এখনো পড়ছো — result-এর পর apply করো', ok: false });
   }
 
   return (
@@ -347,7 +379,7 @@ function EligibilityCard({ circular: c, viewer, loginHref }: { circular: GovtCir
       </ul>
       {!viewer.user.dob && c.ageMax ? (
         <Link href="/onboarding?step=basic" className="mt-4 inline-block text-sm font-semibold text-brand-700 hover:underline">
-          Jonmo tarikh add koro →
+          জন্ম তারিখ add করো →
         </Link>
       ) : null}
     </Card>

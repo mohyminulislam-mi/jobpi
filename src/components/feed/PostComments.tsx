@@ -71,7 +71,7 @@ export function PostComments({ postId, loggedIn, canWrite, me, onCount }: Props)
   };
 
   const remove = async (id: string) => {
-    if (!window.confirm('Comment-ti muche felbe?')) return;
+    if (!window.confirm('Comment-টি মুছে ফেলবে?')) return;
     try {
       const r = await feedRequest<{ comments: number }>(`/api/me/comments/${encodeURIComponent(id)}`, { method: 'DELETE' });
       setItems((prev) => prev.filter((c) => c.id !== id));
@@ -103,7 +103,7 @@ export function PostComments({ postId, loggedIn, canWrite, me, onCount }: Props)
                   e.currentTarget.form?.requestSubmit();
                 }
               }}
-              placeholder={loggedIn ? 'Comment likho…' : 'Comment korte login koro'}
+              placeholder={loggedIn ? 'Comment লেখো…' : 'Comment করতে login করো'}
               className="max-h-32 min-h-[40px] flex-1 resize-none bg-transparent py-2.5 text-sm text-ink placeholder:text-ink-muted focus:outline-none"
             />
             <button
@@ -164,7 +164,7 @@ export function PostComments({ postId, loggedIn, canWrite, me, onCount }: Props)
           View older comments
         </button>
       ) : !items.length && !error ? (
-        <p className="mt-3 text-sm text-ink-muted">Ekhono kono comment nei. Prothom comment tumi koro!</p>
+        <p className="mt-3 text-sm text-ink-muted">এখনো কোনো comment নেই। প্রথম comment তুমি করো!</p>
       ) : null}
     </div>
   );

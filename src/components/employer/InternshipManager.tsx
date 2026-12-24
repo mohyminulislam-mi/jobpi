@@ -20,20 +20,20 @@ export function InternshipList({ items, verified, division }: { items: EmployerI
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight text-forest">Internships</h1>
-          <p className="mt-1 text-ink-muted">Industrial attachment seat dao, polytechnic student-der request manage koro.</p>
+          <p className="mt-1 text-ink-muted">Industrial attachment seat দাও, polytechnic student-দের request manage করো।</p>
         </div>
-        <Button icon={Plus} onClick={() => setCreating(true)} disabled={!verified} title={verified ? undefined : 'Company verify hole post kora jabe'}>
+        <Button icon={Plus} onClick={() => setCreating(true)} disabled={!verified} title={verified ? undefined : 'Company verify হলে post করা যাবে'}>
           New internship
         </Button>
       </div>
       {!verified && (
         <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          Company verify hobar por internship post kora jabe (internship sathe sathe public hoy).
+          Company verify হওয়ার পর internship post করা যাবে (internship সাথে সাথে public হয়)।
         </p>
       )}
 
       {items.length === 0 ? (
-        <EmptyState icon={GraduationCap} title="Ekhono kono internship nai" description="Seat dile polytechnic student-ra attachment-er jonno request pathabe." />
+        <EmptyState icon={GraduationCap} title="এখনো কোনো internship নেই" description="Seat দিলে polytechnic student-রা attachment-এর জন্য request পাঠাবে।" />
       ) : (
         <ul className="grid gap-4 md:grid-cols-2">
           {items.map((i) => {
@@ -102,7 +102,7 @@ function NewInternshipModal({ open, onClose, division }: { open: boolean; onClos
 
   const save = () => {
     setError('');
-    if (!technology.length) return setError('Kom-pokkhe ekta technology select koro.');
+    if (!technology.length) return setError('কমপক্ষে একটা technology select করো।');
     start(async () => {
       try {
         await employerFetch('internships', {
@@ -122,7 +122,7 @@ function NewInternshipModal({ open, onClose, division }: { open: boolean; onClos
       open={open}
       onClose={onClose}
       title="New internship"
-      description="Post korle sathe sathe /internship page-e dekhabe."
+      description="Post করলে সাথে সাথে /internship page-এ দেখাবে।"
       size="lg"
       footer={
         <>
@@ -205,7 +205,7 @@ export function InternshipRequests({ requests, seatsLeft }: { requests: Internsh
   };
 
   if (!list.length) {
-    return <EmptyState icon={GraduationCap} title="Ekhono kono request ashe nai" description="Student-ra /internship page theke request pathale ekhane dekhabe." />;
+    return <EmptyState icon={GraduationCap} title="এখনো কোনো request আসেনি" description="Student-রা /internship page থেকে request পাঠালে এখানে দেখাবে।" />;
   }
 
   return (
@@ -263,7 +263,7 @@ export function InternshipRequests({ requests, seatsLeft }: { requests: Internsh
                 <div className="flex flex-wrap gap-2 lg:justify-end">
                   {(r.stage === 'applied' || r.stage === 'viewed') && (
                     <>
-                      <Button size="sm" onClick={() => move(r, 'confirmed')} disabled={busy || seatsLeft <= 0} title={seatsLeft <= 0 ? 'Seat khali nei' : undefined}>
+                      <Button size="sm" onClick={() => move(r, 'confirmed')} disabled={busy || seatsLeft <= 0} title={seatsLeft <= 0 ? 'Seat খালি নেই' : undefined}>
                         Confirm
                       </Button>
                       <Button size="sm" variant="ghost" onClick={() => move(r, 'rejected')} disabled={busy}>

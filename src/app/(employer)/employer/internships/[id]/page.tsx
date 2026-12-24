@@ -7,7 +7,7 @@ import { getSessionToken } from '@/lib/auth';
 import { technologyLabel } from '@/lib/constants';
 import { listInternshipRequests } from '@/lib/db';
 
-export const metadata: Metadata = { title: 'Internship requests | jobpi', robots: { index: false } };
+export const metadata: Metadata = { title: 'Internship requests', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
 export default async function InternshipRequestsPage(props: { params: Promise<{ id: string }> }) {

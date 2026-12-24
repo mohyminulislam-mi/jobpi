@@ -66,19 +66,19 @@ export function ApplyWizard({ ctx, ad }: { ctx: ApplyContext; ad: Ad | null }) {
   /** Checks the current step; returns false (and shows errors) if it can't move on. */
   function validate(): boolean {
     const found: Record<string, string> = {};
-    if (step === 1 && draft.cv === 'upload' && !draft.cvFile) found.cv = 'CV file select koro, ba Auto CV nao.';
+    if (step === 1 && draft.cv === 'upload' && !draft.cvFile) found.cv = 'CV file select করো, বা Auto CV নাও।';
     if (step === 2) {
       job.screeningQuestions.forEach((q) => {
         const v = (draft.answers[q.id] ?? '').trim();
-        if (q.required && !v) found[q.id] = 'Ei prosner uttor dao.';
+        if (q.required && !v) found[q.id] = 'এই প্রশ্নের উত্তর দাও।';
         else if (v && q.type === 'number' && !Number.isFinite(Number(v))) found[q.id] = 'Number dao.';
       });
       const s = draft.expectedSalary.trim();
       if (s && !(Number.isInteger(Number(s)) && Number(s) >= 0 && Number(s) <= 1000000)) {
-        found.expectedSalary = 'Shudhu sonkha dao (taka / mash).';
+        found.expectedSalary = 'শুধু সংখ্যা দাও (টাকা / মাস)।';
       }
     }
-    if (step === 3 && !confirm) found.confirm = 'Confirm koro je tottho sothik.';
+    if (step === 3 && !confirm) found.confirm = 'Confirm করো যে তথ্য সঠিক।';
     setErrors(found);
     return Object.keys(found).length === 0;
   }
@@ -102,11 +102,11 @@ export function ApplyWizard({ ctx, ad }: { ctx: ApplyContext; ad: Ad | null }) {
     try {
       const res = await fetch('/api/me/applications', { method: 'POST', body });
       const json = await res.json().catch(() => null);
-      if (!res.ok || !json?.success) throw new Error(json?.message ?? 'Submit hoyni. Abar try koro.');
+      if (!res.ok || !json?.success) throw new Error(json?.message ?? 'Submit হয়নি। আবার try করো।');
       setSubmitted(json.data as Application);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (e) {
-      setError(e instanceof Error && e.message !== 'Failed to fetch' ? e.message : 'Network problem. Abar try koro.');
+      setError(e instanceof Error && e.message !== 'Failed to fetch' ? e.message : 'Network problem। আবার try করো।');
     } finally {
       setBusy(false);
     }

@@ -26,11 +26,11 @@ async function call(path: string, init: RequestInit): Promise<MyProfileState> {
   try {
     res = await fetch(`/api/me/${path}`, init);
   } catch {
-    throw new SaveError('Network problem. Internet check kore abar try koro.');
+    throw new SaveError('Network problem। Internet check করে আবার try করো।');
   }
   const json = await res.json().catch(() => null);
   if (!res.ok || !json?.success) {
-    throw new SaveError(json?.message ?? 'Save hoyni. Abar try koro.');
+    throw new SaveError(json?.message ?? 'Save হয়নি। আবার try করো।');
   }
   return json.data as MyProfileState;
 }
@@ -80,7 +80,7 @@ export async function runSave(
   try {
     done(await save());
   } catch (e) {
-    setError(e instanceof SaveError ? e.message : 'Save hoyni. Abar try koro.');
+    setError(e instanceof SaveError ? e.message : 'Save হয়নি। আবার try করো।');
   } finally {
     setBusy(false);
   }
@@ -113,9 +113,9 @@ export function NeedsDiploma({ onGo }: { onGo: () => void }) {
   return (
     <div className="rounded-2xl border border-dashed border-line bg-page p-6 text-center">
       <p className="font-semibold text-ink">আগে Diploma Details দাও</p>
-      <p className="mt-1 text-sm text-ink-muted">Technology, institute ar passing year dile ei step save kora jabe.</p>
+      <p className="mt-1 text-sm text-ink-muted">Technology, institute আর passing year দিলে এই step save করা যাবে।</p>
       <Button variant="dark" className="mt-4" onClick={onGo}>
-        Diploma Details-e jao
+        Diploma Details-এ যাও
       </Button>
     </div>
   );
@@ -195,4 +195,5 @@ export const SKILL_SUGGESTIONS: Record<Technology, string[]> = {
   automobile: ['Engine Overhaul', 'Diagnostics', 'Auto Electrical', 'Workshop Management', 'Safety'],
   chemical: ['Lab Testing', 'Water Treatment', 'Quality Control', 'ETP Operation', 'Safety'],
   textile: ['Knitting', 'Dyeing', 'Quality Control', 'Merchandising', 'Garments Production', 'MS Excel'],
+  architecture: ['AutoCAD', 'SketchUp', '3ds Max', 'Lumion', 'Photoshop', 'Interior Design', 'Working Drawing'],
 };

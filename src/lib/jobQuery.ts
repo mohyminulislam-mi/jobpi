@@ -1,6 +1,6 @@
-import { DIVISION_LABEL, DIVISIONS, EXPERIENCE_LEVELS, JOB_KINDS, TECHNOLOGIES, TECHNOLOGY_BY_KEY } from './constants';
+import { DIVISION_LABEL, DIVISIONS, EXPERIENCE_LEVELS, JOB_FACILITIES, JOB_KINDS, JOB_SHIFTS, JOB_WORKPLACES, TECHNOLOGIES, TECHNOLOGY_BY_KEY } from './constants';
 import type { JobFilters, JobSort } from './db';
-import type { Division, Experience, JobKind, Technology } from './types';
+import type { Division, Experience, JobFacility, JobKind, JobShift, JobWorkplace, Technology } from './types';
 
 /**
  * Find Jobs URL state ⇄ JobFilters, e.g.
@@ -27,6 +27,7 @@ type Params = { get(name: string): string | null };
 export function parseJobFilters(sp: Params): JobFilters {
   const exp = sp.get('exp');
   const sort = sp.get('sort');
+  const by = sp.get('by');
   return {
     q: sp.get('q')?.trim() || undefined,
     kind: list<JobKind>(sp.get('kind'), JOB_KINDS.map((k) => k.key)),
@@ -34,6 +35,10 @@ export function parseJobFilters(sp: Params): JobFilters {
     division: list<Division>(sp.get('div'), DIVISIONS.map((d) => d.key)),
     location: sp.get('location')?.trim() || undefined,
     experience: EXPERIENCE_LEVELS.some((e) => e.key === exp) ? (exp as Experience) : undefined,
+    workplace: list<JobWorkplace>(sp.get('place'), JOB_WORKPLACES.map((x) => x.key)),
+    shift: list<JobShift>(sp.get('shift'), JOB_SHIFTS.map((x) => x.key)),
+    facilities: list<JobFacility>(sp.get('fac'), JOB_FACILITIES.map((x) => x.key)),
+    postedBy: by === 'company' || by === 'agency' ? by : undefined,
     salaryMin: num(sp.get('salaryMin')),
     salaryMax: num(sp.get('salaryMax')),
     passingYear: num(sp.get('year')),
@@ -55,6 +60,10 @@ export function jobFiltersToSearch(f: JobFilters): string {
   set('div', f.division?.join(','));
   set('location', f.location);
   set('exp', f.experience);
+  set('place', f.workplace?.join(','));
+  set('shift', f.shift?.join(','));
+  set('fac', f.facilities?.join(','));
+  set('by', f.postedBy);
   set('salaryMin', f.salaryMin);
   set('salaryMax', f.salaryMax);
   set('year', f.passingYear);
@@ -63,6 +72,16 @@ export function jobFiltersToSearch(f: JobFilters): string {
   if (f.page && f.page > 1) set('page', f.page);
   const s = sp.toString();
   return s ? `?${s}` : '';
+}
+
+/** "Civil jobs in Dhaka" — page title and alert name for a set of filters; '' when there are none. */
+export function filterTitle(f: JobFilters): string {
+  const tech = f.technology?.map((t) => TECHNOLOGY_BY_KEY[t].label).join(' / ');
+  const place = f.location || f.division?.map((d) => DIVISION_LABEL[d]).join(' / ');
+  const kind = f.kind?.length === 1 ? { private: '', govt: 'Govt', internship: 'Internship', ngo: 'NGO' }[f.kind[0]] : '';
+  const words = [f.q && `“${f.q}”`, f.experience === 'fresher' && 'Fresher', kind, tech].filter(Boolean).join(' ');
+  if (!words && !place) return '';
+  return `${words || 'Diploma'} jobs${place ? ` in ${place}` : ''}`;
 }
 
 /** "Civil · Dhaka · Fresher" under the result count. */

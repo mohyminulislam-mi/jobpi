@@ -182,13 +182,13 @@ export function ApplicationsBoard({
 }
 
 function Empty({ tab, searching }: { tab: TabKey; searching: boolean }) {
-  if (searching) return <EmptyState icon={Search} title="Kichu pawa jayni" description="Onno nam ba company diye search koro." />;
+  if (searching) return <EmptyState icon={Search} title="কিছু পাওয়া যায়নি" description="অন্য নাম বা company দিয়ে search করো।" />;
   if (tab === 'saved') {
     return (
       <EmptyState
         icon={Bookmark}
-        title="Kono saved job nei"
-        description="Job list-e bookmark icon chaple job ekhane joma hobe."
+        title="কোনো saved job নেই"
+        description="Job list-এ bookmark icon চাপলে job এখানে জমা হবে।"
         action={<Button href="/jobs">Find Jobs</Button>}
       />
     );
@@ -197,8 +197,8 @@ function Empty({ tab, searching }: { tab: TabKey; searching: boolean }) {
     return (
       <EmptyState
         icon={Landmark}
-        title="Kono govt circular track korcho na"
-        description="Circular save korle admit card, exam ar result-er update ekhane dekhbe."
+        title="কোনো govt circular track করছো না"
+        description="Circular save করলে admit card, exam আর result-এর update এখানে দেখবে।"
         action={<Button href="/govt-circular">Govt Circulars</Button>}
       />
     );
@@ -207,11 +207,11 @@ function Empty({ tab, searching }: { tab: TabKey; searching: boolean }) {
     return (
       <EmptyState
         icon={Inbox}
-        title="Ekhono kothao apply koroni"
-        description="Tomar diploma-r sathe mile emon job khuje apply koro, status ekhane dekhbe."
+        title="এখনো কোথাও apply করোনি"
+        description="তোমার diploma-র সাথে মিলে এমন job খুঁজে apply করো, status এখানে দেখবে।"
         action={<Button href="/jobs?sort=match">Find matching jobs</Button>}
       />
     );
   }
-  return <EmptyState icon={Inbox} title="Ei tab-e kichu nei" />;
+  return <EmptyState icon={Inbox} title="এই tab-এ কিছু নেই" />;
 }

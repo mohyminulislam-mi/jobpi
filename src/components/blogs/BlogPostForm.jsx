@@ -145,7 +145,7 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
   const generateSlug = () => {
     const slug = slugify(form.title);
     if (!slug) {
-      toast.error("Title-e English okkhor nei, slug hate likhte hobe.", "Slug");
+      toast.error("Title-এ English অক্ষর নেই, slug হাতে লিখতে হবে।", "Slug");
       return;
     }
     setSlugTouched(false);
@@ -338,7 +338,7 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
             />
             <p className="mt-1.5 text-xs text-slate-400">
               {phase === "live" && cleanSlug !== savedBlog.slug
-                ? "Purono URL theke notun URL-e permanent redirect hobe."
+                ? "পুরোনো URL থেকে নতুন URL-এ permanent redirect হবে।"
                 : "English letters, numbers and hyphens only."}
             </p>
           </div>
@@ -505,7 +505,7 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
                 </option>
               ))}
             </select>
-            <p className="mt-1.5 text-xs text-slate-400">Article-er niche &ldquo;View Circular&rdquo; card.</p>
+            <p className="mt-1.5 text-xs text-slate-400">Article-এর নিচে &ldquo;View Circular&rdquo; card।</p>
           </div>
 
           <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700">
@@ -515,7 +515,7 @@ export default function BlogPostForm({ blogId = null, initialData = null }) {
               onChange={(e) => updateField("featured", e.target.checked)}
               className="h-4 w-4 accent-brand-600"
             />
-            Featured (Blog page-er boro card)
+            Featured (Blog page-এর বড় card)
           </label>
         </section>
       </aside>

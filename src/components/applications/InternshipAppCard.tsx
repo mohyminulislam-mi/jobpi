@@ -23,7 +23,7 @@ export function InternshipAppCard({ app }: { app: InternshipApplicationWithInter
     try {
       const res = await fetch(`/api/me/internship-applications/${encodeURIComponent(app.id)}`, { method: 'DELETE' });
       const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(body?.message || 'Withdraw kora gelo na. Abar chesta koro.');
+      if (!res.ok) throw new Error(body?.message || 'Withdraw করা গেল না। আবার চেষ্টা করো।');
       setConfirm(false);
       router.refresh();
     } catch (e) {
@@ -71,7 +71,7 @@ export function InternshipAppCard({ app }: { app: InternshipApplicationWithInter
         onClose={() => setConfirm(false)}
         size="sm"
         title="Withdraw request?"
-        description={`${i.company.name}-er attachment request ar letter muche jabe. Deadline thakle abar apply korte parbe.`}
+        description={`${i.company.name}-এর attachment request আর letter মুছে যাবে। Deadline থাকলে আবার apply করতে পারবে।`}
         footer={
           <>
             <Button variant="outline" onClick={() => setConfirm(false)} disabled={busy}>

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { DEFAULT_OG_IMAGE } from '@/lib/site';
 import { Fragment } from 'react';
 import { SearchX } from 'lucide-react';
 import { JobListCard } from '@/components/jobs/JobListCard';
@@ -7,18 +8,14 @@ import { FilterNavProvider, PendingArea } from '@/components/jobs/find/FilterNav
 import { ActiveFilters, SortSelect } from '@/components/jobs/find/ResultsBar';
 import { JobAlertCard, ProfileStrengthCard, UpcomingDeadlines } from '@/components/jobs/find/Sidebar';
 import { Container } from '@/components/site/Container';
+import { listCanonical } from '@/components/jobs/landing/shared';
 import { AdSlot, Button, EmptyState, Pagination, SearchBar } from '@/components/ui';
 import { TECHNOLOGIES } from '@/lib/constants';
 import { getActiveAd, jobFacets, listSavedIds, searchListings, upcomingDeadlines } from '@/lib/db';
 import { pageAds } from '@/lib/ads';
 import { formatCount } from '@/lib/format';
-import { filterSummary, jobFiltersToSearch, parseJobFilters } from '@/lib/jobQuery';
+import { filterSummary, filterTitle, jobFiltersToSearch, parseJobFilters } from '@/lib/jobQuery';
 import { getViewer } from '@/lib/session';
-
-export const metadata: Metadata = {
-  title: 'Find Diploma Jobs in Bangladesh | jobpi',
-  description: 'Civil, Electrical, Mechanical, Computer diploma engineer job, govt circular ও industrial attachment — technology, division ও CGPA দিয়ে খোঁজো।',
-};
 
 const PAGE_SIZE = 10;
 /** J-01 in-feed ad after every Nth listing (README §7). */
@@ -26,14 +23,25 @@ const AD_EVERY = 5;
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
+const readFilters = (searchParams: SearchParams) =>
+  parseJobFilters(
+    new URLSearchParams(Object.entries(searchParams).flatMap(([k, v]) => (v == null ? [] : [[k, Array.isArray(v) ? v[0] : v]]))),
+  );
+
+/** The search says what it is in the title; every filter mix points Google at one address. */
+export async function generateMetadata(props: { searchParams: Promise<SearchParams> }): Promise<Metadata> {
+  const filters = readFilters(await props.searchParams);
+  const title = filterTitle(filters) || 'Find Diploma Jobs in Bangladesh';
+  const description = 'Civil, Electrical, Mechanical, Computer diploma engineer job, govt circular ও industrial attachment — technology, division ও CGPA দিয়ে খোঁজো।';
+  const canonical = await listCanonical(filters);
+  return { title, description, alternates: { canonical }, openGraph: { title, description, type: 'website', url: canonical, images: [DEFAULT_OG_IMAGE] } };
+}
+
 /** Find Jobs (design 02). All filter state is in the URL, e.g. /jobs?tech=civil&div=dhaka&exp=fresher&page=2. */
 export default async function FindJobsPage(props: { searchParams: Promise<SearchParams> }) {
   const searchParams = await props.searchParams;
   const now = new Date();
-  const sp = new URLSearchParams(
-    Object.entries(searchParams).flatMap(([k, v]) => (v == null ? [] : [[k, Array.isArray(v) ? v[0] : v]])),
-  );
-  const filters = { ...parseJobFilters(sp), pageSize: PAGE_SIZE };
+  const filters = { ...readFilters(searchParams), pageSize: PAGE_SIZE };
 
   const viewer = await getViewer();
   const profile = viewer?.profile ?? null;
@@ -73,7 +81,11 @@ export default async function FindJobsPage(props: { searchParams: Promise<Search
         <FilterNavProvider basePath="/jobs" filters={filters}>
           <div className="mt-6 grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(0,1fr)_300px]">
             <div className="lg:row-span-2 xl:row-span-1">
-              <Filters facets={facets} total={results.total} />
+              <Filters
+                facets={facets}
+                total={results.total}
+                eligible={profile && { technology: profile.technology, cgpa: profile.cgpa || undefined, passingYear: profile.passingYear || undefined }}
+              />
             </div>
 
             <section aria-label="Results" className="min-w-0">
@@ -93,16 +105,32 @@ export default async function FindJobsPage(props: { searchParams: Promise<Search
 
               <PendingArea className="mt-5">
                 {results.items.length === 0 ? (
-                  <EmptyState
-                    icon={SearchX}
-                    title="Kono job pawa jay nai"
-                    description="Filter kom kore dekho, ba Job Alert chalu koro — notun job ashlei janabo."
-                    action={
-                      <Button href="/jobs" variant="outline">
-                        Sob filter muche felo
-                      </Button>
-                    }
-                  />
+                  <>
+                    <EmptyState
+                      icon={SearchX}
+                      title="কোনো job পাওয়া যায়নি"
+                      description="Filter কমিয়ে দেখো, অথবা Job Alert চালু করো — নতুন job আসলেই জানাবো।"
+                      action={
+                        <Button href="/jobs" variant="outline">
+                          সব filter মুছে ফেলো
+                        </Button>
+                      }
+                    />
+                    {results.nearby.length > 0 && (
+                      <section aria-labelledby="nearby" className="mt-8">
+                        <h2 id="nearby" className="mb-4 text-xl font-bold text-ink">
+                          কাছাকাছি job
+                        </h2>
+                        <ol className="flex flex-col gap-5">
+                          {results.nearby.map((l) => (
+                            <li key={l.id}>
+                              <JobListCard listing={l} saved={saved.has(l.id)} loggedIn={!!viewer} now={now} loginHref={loginHref} />
+                            </li>
+                          ))}
+                        </ol>
+                      </section>
+                    )}
+                  </>
                 ) : (
                   <ol className="flex flex-col gap-5">
                     {results.items.map((l, i) => (

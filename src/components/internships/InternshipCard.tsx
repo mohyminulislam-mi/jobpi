@@ -1,5 +1,6 @@
 import { Check, MapPin } from 'lucide-react';
 import { BookmarkButton } from '@/components/jobs/BookmarkButton';
+import { ReportButton } from '@/components/site/ReportButton';
 import { Badge, Card, CompanyAvatar } from '@/components/ui';
 import { INTERNSHIP_PERK_LABEL, technologyLabel } from '@/lib/constants';
 import type { InternshipWithCompany } from '@/lib/db';
@@ -58,6 +59,7 @@ export function InternshipCard({ internship: i, saved, loggedIn, apply }: Props)
         </ul>
         <InternshipApply internshipId={i.id} company={i.company.name} deadline={i.deadline} state={apply} />
       </div>
+      <ReportButton targetType="internship" targetId={i.id} loggedIn={loggedIn} className="mt-4 self-start" />
     </Card>
   );
 }

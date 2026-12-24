@@ -42,7 +42,7 @@ export function ContactForm({
         }),
       });
       const json = await res.json().catch(() => null);
-      if (!res.ok || !json?.success) throw new Error(json?.message ?? 'Pathano jay ni. Abar chesta koro.');
+      if (!res.ok || !json?.success) throw new Error(json?.message ?? 'পাঠানো যায়নি। আবার চেষ্টা করো।');
       setSent(json.message);
     } catch (err) {
       setError((err as Error).message);
@@ -83,7 +83,7 @@ export function ContactForm({
         ))}
       </div>
       {planName && type === 'employer' && (
-        <p className="rounded-xl bg-brand-50 px-4 py-3 text-sm font-semibold text-brand-700">Plan: {planName} — amader team call kore activate kore debe.</p>
+        <p className="rounded-xl bg-brand-50 px-4 py-3 text-sm font-semibold text-brand-700">Plan: {planName} — আমাদের team call করে activate করে দেবে।</p>
       )}
       <div className="grid gap-5 sm:grid-cols-2">
         <Input name="name" label="Full name" defaultValue={initial.name} required maxLength={100} autoComplete="name" />
@@ -98,7 +98,7 @@ export function ContactForm({
         defaultValue={initial.subject || (type === 'report' ? 'report' : '')}
       />
       {type === 'report' && (
-        <Input name="link" label="Job-er link" defaultValue={initial.link} placeholder="https://jobpi.com.bd/jobs/…" maxLength={500} />
+        <Input name="link" label="Job-এর link" defaultValue={initial.link} placeholder="https://jobpi.com.bd/jobs/…" maxLength={500} />
       )}
       <Textarea name="message" label="Message" rows={5} placeholder="তোমার বার্তা লেখো…" required minLength={10} maxLength={3000} />
       {error && (

@@ -9,7 +9,7 @@ import { getMyProfile } from '@/lib/db';
 import { safeNext } from '@/lib/safeNext';
 import { getSessionUser } from '@/lib/session';
 
-export const metadata: Metadata = { title: 'Set up your Diploma Profile | jobpi', robots: { index: false } };
+export const metadata: Metadata = { title: 'Set up your Diploma Profile', robots: { index: false } };
 export const dynamic = 'force-dynamic';
 
 type Props = { searchParams: Promise<{ step?: string; next?: string }> };

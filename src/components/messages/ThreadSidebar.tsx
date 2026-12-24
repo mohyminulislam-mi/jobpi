@@ -94,7 +94,7 @@ export function ThreadSidebar({
       <div>
         <h3 className="mb-3 font-bold text-ink">Shared Files</h3>
         {files.length === 0 ? (
-          <p className="text-sm text-ink-muted">Kono file share kora hoy ni.</p>
+          <p className="text-sm text-ink-muted">কোনো file share করা হয়নি।</p>
         ) : (
           <ul className="flex flex-col gap-2">
             {files.map((m) => (

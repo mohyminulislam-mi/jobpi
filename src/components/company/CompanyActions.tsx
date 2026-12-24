@@ -63,7 +63,7 @@ export function CompanyActions({ companyId, loggedIn, following: initial, canFol
   async function message() {
     if (!loggedIn) return login();
     if (!canMessage) {
-      setMsgError('Ei company-te apply korle tarpor HR-ke message korte parbe.');
+      setMsgError('এই company-তে apply করলে তারপর HR-কে message করতে পারবে।');
       return;
     }
     setMsgBusy(true);

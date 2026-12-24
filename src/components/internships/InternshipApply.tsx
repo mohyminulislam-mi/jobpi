@@ -90,8 +90,8 @@ function ApplyModal({
   const pick = (file: File | undefined) => {
     setError('');
     if (!file) return;
-    if (!LETTER_TYPES.includes(file.type)) return setError('Letter PDF, JPG ba PNG hote hobe.');
-    if (file.size > MAX_FILE) return setError('Letter 2 MB-er beshi hote parbe na.');
+    if (!LETTER_TYPES.includes(file.type)) return setError('Letter PDF, JPG বা PNG হতে হবে।');
+    if (file.size > MAX_FILE) return setError('Letter 2 MB-এর বেশি হতে পারবে না।');
     setLetter(file);
   };
 
@@ -104,7 +104,7 @@ function ApplyModal({
       if (letter) form.set('letter', letter);
       const res = await fetch('/api/me/internship-applications', { method: 'POST', body: form });
       const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(body?.message || 'Apply kora gelo na. Abar chesta koro.');
+      if (!res.ok) throw new Error(body?.message || 'Apply করা গেল না। আবার চেষ্টা করো।');
       setSent(true);
       router.refresh();
     } catch (e) {
@@ -124,9 +124,9 @@ function ApplyModal({
       <Modal open={open} onClose={close} size="md">
         <div className="py-4 text-center">
           <CheckCircle2 className="mx-auto h-14 w-14 text-brand-600" aria-hidden />
-          <p className="mt-3 text-xl font-extrabold text-forest">Request pathano hoyeche!</p>
+          <p className="mt-3 text-xl font-extrabold text-forest">Request পাঠানো হয়েছে!</p>
           <p className="mt-2 text-sm text-ink-muted">
-            {company} confirm korle joining letter My Applications-e pabe. Seat confirm na howa porjonto onno jaygay-o apply korte paro.
+            {company} confirm করলে joining letter My Applications-এ পাবে। Seat confirm না হওয়া পর্যন্ত অন্য জায়গায়ও apply করতে পারো।
           </p>
           <div className="mt-6 flex justify-center gap-3">
             <Button href="/applications">My Applications</Button>
@@ -161,7 +161,7 @@ function ApplyModal({
         <div className="rounded-xl bg-page p-4 text-sm">
           <p className="text-ink-muted">Applying as</p>
           <p className="font-semibold text-ink">{state.applyingAs}</p>
-          <p className="mt-1 text-xs text-ink-muted">Company tomar profile (technology, institute, CGPA) dekhte pabe.</p>
+          <p className="mt-1 text-xs text-ink-muted">Company তোমার profile (technology, institute, CGPA) দেখতে পাবে।</p>
         </div>
 
         {(state.techMismatch || state.passed) && (
@@ -169,14 +169,14 @@ function ApplyModal({
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
             <div className="space-y-1">
               {state.techMismatch && <p>{state.techMismatch}</p>}
-              {state.passed && <p>Tumi diploma pass korecho — attachment shadharonoto 7th/8th semester-e hoy. Tobuo apply korte paro.</p>}
+              {state.passed && <p>তুমি diploma pass করেছো — attachment সাধারণত 7th/8th semester-এ হয়। তবুও apply করতে পারো।</p>}
             </div>
           </div>
         )}
 
         <div>
           <p className="text-sm font-semibold text-ink">Institute letter</p>
-          <p className="text-xs text-ink-muted">Polytechnic theke attachment-er letter (PDF / JPG / PNG, 2 MB). Ekhon na thakle pore company chaile dibe.</p>
+          <p className="text-xs text-ink-muted">Polytechnic থেকে attachment-এর letter (PDF / JPG / PNG, 2 MB)। এখন না থাকলে পরে company চাইলে দেবে।</p>
           <input
             ref={input}
             type="file"
@@ -211,7 +211,7 @@ function ApplyModal({
           onChange={(e) => setNote(e.target.value)}
           maxLength={1000}
           rows={3}
-          placeholder="Kobe theke join korte parbe, hostel lagbe kina…"
+          placeholder="কবে থেকে join করতে পারবে, hostel লাগবে কিনা…"
           hint={`${note.length}/1000`}
         />
 

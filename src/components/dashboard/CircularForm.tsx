@@ -35,6 +35,7 @@ interface Form {
   deadline: string;
   fee: string;
   applyUrl: string;
+  sourceUrl: string;
   applyGuide: string;
   stage: Stage;
   timeline: TimelineRow[];
@@ -72,6 +73,7 @@ const EMPTY: Form = {
   deadline: '',
   fee: '',
   applyUrl: '',
+  sourceUrl: '',
   applyGuide: '',
   stage: 'open',
   timeline: [
@@ -103,7 +105,8 @@ export default function CircularForm({ id }: { id?: string }) {
   const router = useRouter();
   const [f, setF] = useState<Form>(EMPTY);
   const [loaded, setLoaded] = useState(!id);
-  const [meta, setMeta] = useState<{ slug: string; draft: boolean; pdfUrl: string; notified: boolean } | null>(null);
+  const [meta, setMeta] = useState<{ slug: string; draft: boolean; pdfUrl: string; notified: boolean; lastCheckedAt?: string | null } | null>(null);
+  const [checked, setChecked] = useState(false);
   const [slugTouched, setSlugTouched] = useState(!!id);
   const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState<'draft' | 'publish' | null>(null);
@@ -131,6 +134,7 @@ export default function CircularForm({ id }: { id?: string }) {
           deadline: day(c.deadline),
           fee: c.fee ? String(c.fee) : '',
           applyUrl: c.applyUrl,
+          sourceUrl: c.sourceUrl ?? '',
           applyGuide: (c.applyGuide ?? []).join('\n'),
           stage: c.stage,
           timeline: (c.timeline ?? []).map((t: TimelineRow) => ({ kind: t.kind, date: day(t.date), note: t.note })),
@@ -141,7 +145,7 @@ export default function CircularForm({ id }: { id?: string }) {
           slug: c.slug,
           metaDescription: c.metaDescription ?? '',
         });
-        setMeta({ slug: c.slug, draft: !!c.draft, pdfUrl: c.pdfUrl, notified: !!c.notifiedAt });
+        setMeta({ slug: c.slug, draft: !!c.draft, pdfUrl: c.pdfUrl, notified: !!c.notifiedAt, lastCheckedAt: c.lastCheckedAt });
         setLoaded(true);
       })
       .catch((e: Error) => setNotice({ tone: 'error', text: e.message }));
@@ -179,14 +183,47 @@ export default function CircularForm({ id }: { id?: string }) {
       slug: f.slug || slugify(f.title),
       draft,
       push: !draft && f.push && !meta?.notified,
+      checked,
     };
+    // The API publishes only a circular that already has its PDF, so a new file goes up between a draft save and the publish.
+    const uploadFirst = !draft && !!file && (!meta || meta.draft);
+    if (!draft && (!meta || meta.draft) && !f.sourceUrl.trim()) {
+      setNotice({ tone: 'error', text: 'Publish korte official notice-er link lagbe.' });
+      setBusy(null);
+      return;
+    }
+    if (!draft && (!meta || meta.draft) && !file && !meta?.pdfUrl) {
+      setNotice({ tone: 'error', text: 'Publish korte circular-er PDF lagbe.' });
+      setBusy(null);
+      return;
+    }
     try {
-      const r = id
-        ? await apiRequest(`/admin/circulars/${id}`, { method: 'PUT', body })
-        : await apiRequest('/admin/circulars', { method: 'POST', body });
-      const saved = r.data;
+      const first = uploadFirst ? { ...body, draft: true, push: false } : body;
+      let r = id
+        ? await apiRequest(`/admin/circulars/${id}`, { method: 'PUT', body: first })
+        : await apiRequest('/admin/circulars', { method: 'POST', body: first });
+      let saved = r.data;
       let msg = r.message as string;
-      if (file) {
+      if (uploadFirst) {
+        try {
+          const fd = new FormData();
+          fd.append('file', file!);
+          await apiRequest(`/admin/circulars/${saved.id}/pdf`, { method: 'POST', body: fd });
+          setFile(null);
+          r = await apiRequest(`/admin/circulars/${saved.id}`, { method: 'PUT', body });
+          saved = r.data;
+          msg = r.message as string;
+        } catch (e) {
+          msg = `Draft hishebe save hoyeche, publish hoy ni: ${(e as Error).message}`;
+          if (id) {
+            setMeta({ slug: saved.slug, draft: true, pdfUrl: saved.pdfUrl, notified: !!saved.notifiedAt, lastCheckedAt: saved.lastCheckedAt });
+            setNotice({ tone: 'error', text: msg });
+            return;
+          }
+          router.replace(`/dashboard/circulars/${saved.id}?saved=draft`);
+          return;
+        }
+      } else if (file) {
         const fd = new FormData();
         fd.append('file', file);
         try {
@@ -200,7 +237,8 @@ export default function CircularForm({ id }: { id?: string }) {
         router.replace(`/dashboard/circulars/${saved.id}?saved=1`);
         return;
       }
-      setMeta({ slug: saved.slug, draft: !!saved.draft, pdfUrl: file ? '(uploaded)' : saved.pdfUrl, notified: !!saved.notifiedAt });
+      setMeta({ slug: saved.slug, draft: !!saved.draft, pdfUrl: file ? '(uploaded)' : saved.pdfUrl, notified: !!saved.notifiedAt, lastCheckedAt: saved.lastCheckedAt });
+      setChecked(false);
       setNotice({ tone: 'ok', text: msg });
     } catch (e) {
       setNotice({ tone: 'error', text: (e as Error).message });
@@ -210,9 +248,9 @@ export default function CircularForm({ id }: { id?: string }) {
   }
 
   useEffect(() => {
-    if (id && typeof window !== 'undefined' && new URLSearchParams(window.location.search).has('saved')) {
-      setNotice({ tone: 'ok', text: 'Circular save hoyeche.' });
-    }
+    const saved = id && typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('saved') : null;
+    if (saved === 'draft') setNotice({ tone: 'error', text: 'Draft hishebe save hoyeche, kintu PDF upload ba publish hoy ni. Abar Publish chapo.' });
+    else if (saved) setNotice({ tone: 'ok', text: 'Circular save hoyeche.' });
   }, [id]);
 
   if (!loaded) {
@@ -348,6 +386,20 @@ export default function CircularForm({ id }: { id?: string }) {
                   Application fee (BDT)
                   <input type="number" min={0} value={f.fee} onChange={(e) => set('fee', e.target.value)} placeholder="223" className={input} />
                 </label>
+              </div>
+
+              <div>
+                <label className={label}>
+                  Official notice link <span className="text-danger">*</span>
+                  <input value={f.sourceUrl} onChange={(e) => set('sourceUrl', e.target.value)} maxLength={2048} placeholder="https://pwd.gov.bd/notice/…" className={input} />
+                </label>
+                <Toggle
+                  label="Ajke official site-er sathe milie dekhechi"
+                  description={meta?.lastCheckedAt ? `Shesh jachai: ${day(meta.lastCheckedAt)}` : 'Site-e "শেষ যাচাই" tarikh dekhabe'}
+                  checked={checked}
+                  onChange={setChecked}
+                  className="py-3"
+                />
               </div>
 
               <div className="grid gap-5 sm:grid-cols-2">

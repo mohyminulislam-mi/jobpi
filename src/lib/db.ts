@@ -36,8 +36,13 @@ import type {
   InternshipApplication,
   InternshipPerk,
   Job,
+  JobFacility,
   JobKind,
+  JobPoster,
+  JobShift,
   JobStatus,
+  JobWorkplace,
+  SearchAlert,
   Message,
   MyProfileState,
   Notification,
@@ -176,6 +181,11 @@ export type JobWithCompany = Job & { company: Company };
 export type JobSort = 'match' | 'newest' | 'deadline' | 'salary';
 
 export interface JobFilters {
+  workplace?: JobWorkplace[];
+  shift?: JobShift[];
+  /** Jobs that offer all of these. */
+  facilities?: JobFacility[];
+  postedBy?: JobPoster;
   q?: string;
   kind?: JobKind[];
   technology?: Technology[];
@@ -241,14 +251,14 @@ export type Listing =
 type ListingRow = { type: 'job'; id: ID; job: JobWithCompany } | { type: 'circular'; id: ID; circular: GovtCircular };
 
 /** Find Jobs search over jobs + open circulars. Pass the viewer's profile for `match`. */
-export async function searchListings(filters: JobFilters = {}, profile?: ViewerProfile): Promise<Page<Listing>> {
-  const page = await api<Page<ListingRow>>('/listings/search', {
+export async function searchListings(filters: JobFilters = {}, profile?: ViewerProfile): Promise<Page<Listing> & { nearby: Listing[] }> {
+  const page = await api<Page<ListingRow> & { nearby?: ListingRow[] }>('/listings/search', {
     method: 'POST',
     body: { filters: publicFilters(filters) },
     token: await viewerToken(profile),
   });
   // The server sorts by the same score; the full Eligibility rows are built here.
-  const items = page.items.map((l): Listing => {
+  const withMatch = (l: ListingRow): Listing => {
     if (l.type === 'job') {
       const match = profile ? matchProfile(profile, l.job) : undefined;
       return { ...l, job: match ? { ...l.job, match } : l.job, match };
@@ -257,8 +267,9 @@ export async function searchListings(filters: JobFilters = {}, profile?: ViewerP
       ? matchProfile(profile, { technology: l.circular.technology, skills: [], ageMax: l.circular.ageMax })
       : undefined;
     return { ...l, match };
-  });
-  return { ...page, items };
+  };
+  // `nearby`: the closest live jobs when nothing matched.
+  return { ...page, items: page.items.map(withMatch), nearby: (page.nearby ?? []).map(withMatch) };
 }
 
 export interface JobFacets {
@@ -348,6 +359,11 @@ export async function listCirculars(
   return api<GovtCircular[]>('/circulars', { query: filter });
 }
 
+/** The logged-in user's saved searches, newest first. */
+export async function listSearchAlerts(token: string): Promise<SearchAlert[]> {
+  return api<SearchAlert[]>('/me/search-alerts', { token });
+}
+
 /** Tab counts (same stage rules as listCirculars). */
 export async function circularCounts(technology?: Technology): Promise<Record<CircularStage, number>> {
   return api<Record<CircularStage, number>>('/circulars/counts', { query: { technology } });
@@ -379,6 +395,9 @@ export interface InternshipFilters {
   division?: Division;
   paid?: boolean;
   perk?: InternshipPerk;
+  /** Monthly BDT at least this much (unpaid ones drop out). */
+  minStipend?: number;
+  maxMonths?: number;
   page?: number;
   limit?: number;
 }
@@ -556,7 +575,6 @@ export interface SiteStats {
   companies: number;
   diplomaEngineers: number;
   polytechnics: number;
-  hiredToday: number;
   hired: number;
   internships: number;
 }

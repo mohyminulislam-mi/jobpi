@@ -1,10 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowRight, Banknote, BadgeCheck, Building2, Clock, MapPin, MessageCircle, Heart, Star, Users } from 'lucide-react';
+import { ArrowRight, Banknote, Building2, Clock, MapPin, MessageCircle, Heart, Star, Users } from 'lucide-react';
 import { CompanyActions, JobAlertCard } from '@/components/company/CompanyActions';
 import { ReviewForm } from '@/components/company/ReviewForm';
 import { Container } from '@/components/site/Container';
+import { SafetyNote } from '@/components/site/SafetyNote';
+import { VerifiedBadge } from '@/components/site/VerifiedBadge';
 import { AdSlot, CompanyAvatar, EmptyState, UserAvatar, avatarColors } from '@/components/ui';
 import { getSessionToken } from '@/lib/auth';
 import { cn } from '@/lib/cn';
@@ -95,7 +97,7 @@ function ReviewItem({ r }: { r: CompanyReview }) {
         <p className="flex flex-wrap items-center gap-2">
           <span className="font-bold text-forest">{r.author.name}</span>
           <Stars value={r.rating} />
-          {r.mine && <span className="rounded-md bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-700">Tomar review</span>}
+          {r.mine && <span className="rounded-md bg-brand-50 px-2 py-0.5 text-xs font-semibold text-brand-700">তোমার review</span>}
         </p>
         <p className="mt-1 text-ink">{r.text}</p>
         <p className="mt-1 text-xs text-ink-muted">{timeAgo(r.createdAt)}</p>
@@ -177,7 +179,7 @@ export default async function CompanyProfilePage(props: Props) {
           ))}
         </ul>
       ) : (
-        <p className="mt-4 text-ink-muted">Ekhono kono review nei.{viewer.canReview ? ' Prothom review tumi likho!' : ''}</p>
+        <p className="mt-4 text-ink-muted">এখনো কোনো review নেই।{viewer.canReview ? ' প্রথম review তুমি লেখো!' : ''}</p>
       )}
     </section>
   );
@@ -190,7 +192,7 @@ export default async function CompanyProfilePage(props: Props) {
         ))}
       </ul>
     ) : (
-      <EmptyState title="Ekhon kono open position nei" description="“Get job alerts” chalu rakho — notun job ashlei janabo." />
+      <EmptyState title="এখন কোনো open position নেই" description="“Get job alerts” চালু রাখো — নতুন job আসলেই জানাবো।" />
     );
 
   const jsonLd = {
@@ -207,7 +209,7 @@ export default async function CompanyProfilePage(props: Props) {
 
   return (
     <div className="flex-1 bg-page">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
+      {!company.isDemo && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />}
       <Container className="pb-24">
         {/* Cover */}
         <div
@@ -230,9 +232,7 @@ export default async function CompanyProfilePage(props: Props) {
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-3xl font-extrabold tracking-tight text-forest md:text-4xl">{company.name}</h1>
               {company.status === 'verified' && (
-                <span className="inline-flex items-center gap-1 rounded-md bg-brand-50 px-2.5 py-1 text-sm font-semibold text-brand-700">
-                  <BadgeCheck className="h-4 w-4" aria-hidden /> Verified
-                </span>
+                <VerifiedBadge label="Verified" />
               )}
               {company.plan !== 'free' && (
                 <span className="rounded-md bg-lime px-2.5 py-1 text-sm font-bold capitalize text-forest">{company.plan}</span>
@@ -295,7 +295,7 @@ export default async function CompanyProfilePage(props: Props) {
                   <h2 id="about" className="text-xl font-bold text-forest">
                     About the company
                   </h2>
-                  <p className="mt-3 whitespace-pre-line text-lg leading-relaxed text-ink">{company.about || 'Company ekhono details deyni.'}</p>
+                  <p className="mt-3 whitespace-pre-line text-lg leading-relaxed text-ink">{company.about || 'Company এখনো details দেয়নি।'}</p>
                   <div className="mt-6 grid grid-cols-3 gap-3">
                     {company.photos.length
                       ? company.photos.slice(0, 3).map((src) => (
@@ -355,7 +355,7 @@ export default async function CompanyProfilePage(props: Props) {
                     </article>
                   ))
                 ) : (
-                  <EmptyState title="Ekhono kono post nei" description="Company Social Feed-e post korle ekhane dekhabe." />
+                  <EmptyState title="এখনো কোনো post নেই" description="Company Social Feed-এ post করলে এখানে দেখাবে।" />
                 )}
               </section>
             )}

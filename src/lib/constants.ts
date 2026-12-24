@@ -1,4 +1,5 @@
 import {
+  Building2,
   Car,
   Cog,
   Cpu,
@@ -19,7 +20,11 @@ import type {
   EmploymentType,
   Experience,
   InternshipPerk,
+  JobFacility,
   JobKind,
+  JobPoster,
+  JobShift,
+  JobWorkplace,
   Technology,
 } from './types';
 
@@ -46,13 +51,41 @@ export const TECHNOLOGIES: TechnologyMeta[] = [
   { key: 'automobile', label: 'Automobile', labelBn: 'অটোমোবাইল', icon: Car, tile: 'bg-indigo-50 text-indigo-500' },
   { key: 'chemical', label: 'Chemical', labelBn: 'কেমিক্যাল', icon: FlaskConical, tile: 'bg-emerald-50 text-emerald-600' },
   { key: 'textile', label: 'Textile', labelBn: 'টেক্সটাইল', icon: Shirt, tile: 'bg-orange-50 text-orange-500' },
+  { key: 'architecture', label: 'Architecture', labelBn: 'আর্কিটেকচার', icon: Building2, tile: 'bg-stone-100 text-stone-600' },
 ];
 
-/** Technologies an article can be about: the site's list + architecture (jobs and profiles don't have it). */
-export const ARTICLE_TECHNOLOGIES: { key: ArticleTechnology; label: string }[] = [
-  ...TECHNOLOGIES.map(({ key, label }) => ({ key, label })),
-  { key: 'architecture', label: 'Architecture' },
+/** Technologies an article can be about. */
+export const ARTICLE_TECHNOLOGIES: { key: ArticleTechnology; label: string }[] = TECHNOLOGIES.map(({ key, label }) => ({ key, label }));
+
+/* ---------------------------------------------------- Job work details */
+
+export const JOB_WORKPLACES: { key: JobWorkplace; label: string }[] = [
+  { key: 'site', label: 'Site' },
+  { key: 'office', label: 'Office' },
+  { key: 'factory', label: 'Factory' },
 ];
+export const JOB_SHIFTS: { key: JobShift; label: string }[] = [
+  { key: 'day', label: 'Day shift' },
+  { key: 'night', label: 'Night shift' },
+  { key: 'rotating', label: 'Rotating shift' },
+];
+export const JOB_FACILITIES: { key: JobFacility; label: string }[] = [
+  { key: 'housing', label: 'থাকা' },
+  { key: 'food', label: 'খাওয়া' },
+  { key: 'transport', label: 'যাতায়াত' },
+  { key: 'overtime', label: 'Overtime' },
+];
+
+/** Tags on job cards and the job page: "Site", "Day shift", "থাকা", "Agency". */
+export function workTags(j: { workplace?: JobWorkplace | ''; shift?: JobShift | ''; facilities?: JobFacility[]; postedBy?: JobPoster }): string[] {
+  const label = <K extends string>(list: { key: K; label: string }[], key: K | '' | undefined) => list.find((x) => x.key === key)?.label;
+  return [
+    label(JOB_WORKPLACES, j.workplace),
+    label(JOB_SHIFTS, j.shift),
+    ...(j.facilities ?? []).map((f) => label(JOB_FACILITIES, f)),
+    j.postedBy === 'agency' ? 'Agency' : undefined,
+  ].filter((x): x is string => !!x);
+}
 
 export const TECHNOLOGY_BY_KEY = Object.fromEntries(TECHNOLOGIES.map((t) => [t.key, t])) as Record<
   Technology,

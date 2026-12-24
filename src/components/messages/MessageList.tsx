@@ -63,7 +63,7 @@ export function MessageList({
           </button>
         </div>
       )}
-      {messages.length === 0 && <p className="py-10 text-center text-sm text-ink-muted">Ekhono kono message nai. Hello bolo 👋</p>}
+      {messages.length === 0 && <p className="py-10 text-center text-sm text-ink-muted">এখনো কোনো message নেই। Hello বলো 👋</p>}
       <ol className="flex flex-col gap-4">
         {messages.map((m, i) => {
           const mine = m.senderId === me;
@@ -138,7 +138,7 @@ export function MessageList({
                           </div>
                         ) : (
                           <p className="mt-4 rounded-lg bg-white/10 px-3 py-2 text-center text-sm font-semibold">
-                            {m.invite.status === 'accepted' ? '✅ Accepted' : m.invite.status === 'reschedule' ? '🔁 Reschedule chawa hoyeche' : 'Candidate-er uttorer opekkhay'}
+                            {m.invite.status === 'accepted' ? '✅ Accepted' : m.invite.status === 'reschedule' ? '🔁 Reschedule চাওয়া হয়েছে' : 'Candidate-এর উত্তরের অপেক্ষায়'}
                           </p>
                         )}
                       </div>
