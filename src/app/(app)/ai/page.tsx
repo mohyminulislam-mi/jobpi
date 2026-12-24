@@ -60,7 +60,7 @@ export default async function AskAiPage(props: { searchParams: Promise<Search> }
   }
 
   return (
-    <div className="flex-1 bg-page py-6">
+    <div className="flex-1 bg-page py-6 lg:py-[30px]">
       <Container>
         <AskAiApp
           firstName={user.name.split(' ')[0] || user.name}

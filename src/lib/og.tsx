@@ -21,14 +21,14 @@ export function ogImage({ eyebrow, title, subtitle, facts = [] }: { eyebrow: str
           justifyContent: 'space-between',
           padding: 64,
           color: '#ffffff',
-          background: 'linear-gradient(135deg, #062E22 0%, #0E4A37 100%)',
+          background: 'linear-gradient(135deg, #052E22 0%, #0E4A37 100%)',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', fontSize: 40, fontWeight: 700 }}>
-            jobpi<span style={{ color: '#D7FF3A' }}>.com.bd</span>
+            jobpi<span style={{ color: '#D4FF3A' }}>.com.bd</span>
           </div>
-          <div style={{ display: 'flex', fontSize: 26, padding: '10px 24px', borderRadius: 12, background: '#D7FF3A', color: '#062E22' }}>{latin(eyebrow)}</div>
+          <div style={{ display: 'flex', fontSize: 26, padding: '10px 24px', borderRadius: 12, background: '#D4FF3A', color: '#052E22' }}>{latin(eyebrow)}</div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           <div style={{ display: 'flex', fontSize: heading.length > 45 ? 58 : 72, fontWeight: 700, lineHeight: 1.1 }}>{heading}</div>

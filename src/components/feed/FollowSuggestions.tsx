@@ -49,17 +49,17 @@ export function FollowSuggestions({ items }: { items: FeedSuggestion[] }) {
                 {s.targetType === 'user' ? (
                   <UserAvatar name={s.name} src={s.avatar} size="md" />
                 ) : (
-                  <CompanyAvatar name={s.name} initials={s.initials} color={s.color} size="md" className="rounded-full" />
+                  <CompanyAvatar name={s.name} initials={s.initials} color={s.color} size="md" />
                 )}
                 <div className="min-w-0 flex-1">
                   {href ? (
-                    <Link href={href} className="block truncate font-semibold text-ink hover:text-brand-700">
+                    <Link href={href} className="block truncate text-[15px] font-semibold leading-5 text-ink hover:text-brand-700">
                       {s.name}
                     </Link>
                   ) : (
                     <p className="truncate font-semibold text-ink">{s.name}</p>
                   )}
-                  <p className="truncate text-sm text-ink-muted">{s.subtitle}</p>
+                  <p className="truncate text-[13px] text-ink-muted">{s.subtitle}</p>
                 </div>
                 <button
                   type="button"
@@ -68,7 +68,7 @@ export function FollowSuggestions({ items }: { items: FeedSuggestion[] }) {
                   aria-pressed={on}
                   aria-label={`${on ? 'Unfollow' : 'Follow'} ${s.name}`}
                   className={cn(
-                    'inline-flex h-10 shrink-0 items-center gap-1 rounded-xl border px-3.5 text-sm font-semibold transition-colors disabled:opacity-60',
+                    'inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-[10px] border px-3 text-sm font-semibold transition-colors disabled:opacity-60',
                     on ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-brand-600 text-brand-700 hover:bg-brand-50',
                   )}
                 >

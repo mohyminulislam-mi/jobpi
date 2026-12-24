@@ -103,7 +103,7 @@ export function MyJobsList({ jobs }: { jobs: EmployerJob[] }) {
               <Card padding="md" className="flex flex-col gap-4 lg:flex-row lg:items-center">
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="truncate text-base font-bold text-ink">{j.title}</h2>
+                    <h2 className="text-base font-bold leading-snug text-ink">{j.title}</h2>
                     {j.tags.includes('featured') && <Badge variant="featured">Featured</Badge>}
                     {j.tags.includes('urgent') && <Badge variant="urgent">Urgent</Badge>}
                     {j.boostRequest && !j.boostRequest.paid && j.boostRequest.total > 0 && (
@@ -125,7 +125,7 @@ export function MyJobsList({ jobs }: { jobs: EmployerJob[] }) {
                   )}
                 </div>
 
-                <dl className="grid grid-cols-4 gap-4 text-center text-sm lg:w-80">
+                <dl className="grid grid-cols-4 gap-4 text-center text-sm lg:w-64 lg:gap-2">
                   {(
                     [
                       ['Applied', j.counts.applied],

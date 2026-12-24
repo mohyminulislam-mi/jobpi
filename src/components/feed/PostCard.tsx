@@ -41,8 +41,8 @@ const TYPE_CHIP: Partial<Record<FeedPost['type'], { label: string; className: st
 
 const REPORT_REASONS: { key: ReportReason; label: string; hint: string }[] = [
   { key: 'fakeJob', label: 'Fake job / টাকা চাইছে', hint: '"Deposit দিলে চাকরি" ধরনের post' },
-  { key: 'spam', label: 'Spam / advertisement', hint: 'Baar baar same post, link, phone number' },
-  { key: 'harassment', label: 'Harassment / kharap bhasha', hint: 'Karo proti oshomman ba humki' },
+  { key: 'spam', label: 'Spam / advertisement', hint: 'বারবার একই post, link, phone number' },
+  { key: 'harassment', label: 'Harassment / খারাপ ভাষা', hint: 'কারো প্রতি অসম্মান বা হুমকি' },
 ];
 
 const CLAMP = 420;
@@ -266,7 +266,7 @@ export function PostCard({ post: initial, viewer, focused, onRemove }: PostCardP
   return (
     <article
       id={`post-${post.id}`}
-      className={cn('rounded-2xl border bg-white p-5 shadow-card sm:p-7', focused ? 'border-brand-400 ring-2 ring-brand-100' : 'border-line')}
+      className={cn('rounded-2xl border bg-white p-5 shadow-card sm:p-6', focused ? 'border-brand-400 ring-2 ring-brand-100' : 'border-line')}
     >
       <header className="flex items-start gap-3">
         {company ? (

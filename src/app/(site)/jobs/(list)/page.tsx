@@ -79,7 +79,7 @@ export default async function FindJobsPage(props: { searchParams: Promise<Search
         />
 
         <FilterNavProvider basePath="/jobs" filters={filters}>
-          <div className="mt-6 grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[280px_minmax(0,1fr)_300px]">
+          <div className="mt-6 grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[300px_minmax(0,1fr)_300px]">
             <div className="lg:row-span-2 xl:row-span-1">
               <Filters
                 facets={facets}
@@ -91,19 +91,19 @@ export default async function FindJobsPage(props: { searchParams: Promise<Search
             <section aria-label="Results" className="min-w-0">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">
+                  <h1 className="text-2xl font-extrabold leading-[30px] tracking-[-0.025em] text-ink">
                     Showing {formatCount(results.total)} Diploma {results.total === 1 ? 'Job' : 'Jobs'}
                   </h1>
-                  {summary && <p className="mt-1 text-sm text-ink-muted">{summary}</p>}
+                  {summary && <p className="text-[15px] text-ink-muted">{summary}</p>}
                 </div>
                 <SortSelect canMatch={!!profile} current={sort} />
               </div>
 
-              <div className="mt-4">
+              <div className="mt-3 empty:hidden">
                 <ActiveFilters />
               </div>
 
-              <PendingArea className="mt-5">
+              <PendingArea className="mt-4">
                 {results.items.length === 0 ? (
                   <>
                     <EmptyState

@@ -1,133 +1,106 @@
 "use client";
 
-import Link from "next/link";
-import { CalendarClock, Loader2, Save, Send } from "lucide-react";
+import { Calendar } from "lucide-react";
 import { formatDhakaDateTime, toDhakaInput } from "@/lib/articleStatus";
-import { cardClass, inputClass, labelClass } from "./formStyles";
+import { Checkbox } from "@/components/ui/Choice";
+import { Input } from "@/components/ui/Input";
+import { cardClass, cardTitleClass, inputClass, labelClass, selectClass } from "./formStyles";
 
-const outlineButton =
-  "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60";
-const primaryButton =
-  "inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-200 disabled:cursor-not-allowed disabled:opacity-60";
-
-function SaveIcon({ busy, icon: Icon }) {
-  return busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Icon className="h-4 w-4" />;
-}
+const STATUSES = [
+  { value: "published", label: "Published" },
+  { value: "scheduled", label: "Scheduled" },
+  { value: "draft", label: "Draft" },
+];
 
 /**
- * Publish card. phase: "new" | "draft" | "scheduled" | "live".
- * The submit button keeps a scheduled article scheduled, so pressing Enter in
- * a field never publishes it early.
+ * Publish card: what the header's main button will do (status), when, and the author.
+ * phase = where the saved article is now: "new" | "draft" | "scheduled" | "live".
  */
 export default function PublishPanel({
   phase,
   publishedAt,
-  saving,
   dirty,
+  status,
+  onStatusChange,
   scheduleAt,
   onScheduleAtChange,
+  authorName,
+  onAuthorChange,
   majorUpdate,
   onMajorUpdateChange,
-  onSave,
-  onLeave,
 }) {
-  const busy = Boolean(saving);
   const live = phase === "live";
-  const scheduled = phase === "scheduled";
-  const suggested = phase === "draft" && publishedAt;
 
   return (
     <section className={cardClass}>
-      <h2 className="text-base font-semibold text-slate-900">Publish</h2>
-      {phase !== "new" && (
-        <p className="mt-1 text-sm text-slate-500">
-          Current status:{" "}
-          <span className={`font-medium ${live ? "text-emerald-600" : scheduled ? "text-sky-600" : "text-amber-600"}`}>
-            {live ? "Published" : scheduled ? "Scheduled" : "Draft"}
-          </span>
-        </p>
-      )}
-      {scheduled && <p className="mt-1 text-sm text-slate-500">{formatDhakaDateTime(publishedAt)} (Dhaka)</p>}
-      {suggested && new Date(publishedAt) <= new Date() && (
-        <p className="mt-1 text-xs text-slate-500">Publish করলে date থাকবে: {formatDhakaDateTime(publishedAt)}</p>
-      )}
+      <h2 className={cardTitleClass}>Publish</h2>
 
-      {!live && (
-        <div className="mt-4">
-          <label htmlFor="scheduleAt" className={labelClass}>
-            Schedule (Dhaka time)
+      <div className="mt-2.5 space-y-3.5">
+        <div>
+          <label htmlFor="status" className={labelClass}>
+            Status
           </label>
-          <input
-            id="scheduleAt"
-            type="datetime-local"
-            value={scheduleAt}
-            min={toDhakaInput(new Date().toISOString())}
-            onChange={(e) => onScheduleAtChange(e.target.value)}
-            className={inputClass}
-          />
+          <select id="status" value={status} onChange={(e) => onStatusChange(e.target.value)} className={selectClass}>
+            {STATUSES.filter((s) => !(live && s.value === "scheduled")).map((s) => (
+              <option key={s.value} value={s.value}>
+                {s.label}
+              </option>
+            ))}
+          </select>
         </div>
-      )}
 
-      {live && (
-        <label className="mt-4 flex cursor-pointer items-start gap-2 text-sm text-slate-700">
-          <input
-            type="checkbox"
-            checked={majorUpdate}
-            onChange={(e) => onMajorUpdateChange(e.target.checked)}
-            className="mt-0.5 h-4 w-4 accent-brand-600"
-          />
-          <span>
-            <span className="font-semibold">Major content update</span>
-            <span className="block text-xs text-slate-400">Public page-এর &ldquo;Updated&rdquo; date বদলাবে।</span>
-          </span>
-        </label>
-      )}
-
-      <div className="mt-4 flex flex-col gap-2.5">
-        <button type="submit" disabled={busy} className={primaryButton}>
-          {scheduled ? (
-            <SaveIcon busy={saving === "scheduled"} icon={CalendarClock} />
-          ) : (
-            <SaveIcon busy={saving === "published"} icon={Send} />
-          )}
-          {live ? "Update" : scheduled ? "Save schedule" : "Publish"}
-        </button>
-
-        {!live && (
-          <button type="button" onClick={() => onSave(scheduled ? "published" : "scheduled")} disabled={busy} className={outlineButton}>
-            {scheduled ? (
-              <SaveIcon busy={saving === "published"} icon={Send} />
-            ) : (
-              <SaveIcon busy={saving === "scheduled"} icon={CalendarClock} />
+        {live ? (
+          <div>
+            <p className={labelClass}>Schedule</p>
+            <p className={`${inputClass} flex items-center gap-2.5 !bg-page`}>
+              <Calendar className="h-4 w-4 text-ink-subtle" aria-hidden />
+              {formatDhakaDateTime(publishedAt)}
+            </p>
+          </div>
+        ) : (
+          <div>
+            <Input
+              label="Schedule"
+              icon={Calendar}
+              type="datetime-local"
+              value={scheduleAt}
+              // "now" can move on a minute between the server render and hydration
+              suppressHydrationWarning
+              min={toDhakaInput(new Date().toISOString())}
+              onChange={(e) => onScheduleAtChange(e.target.value)}
+              hint="Dhaka time। সময় দিলে তখন নিজে থেকেই publish হবে।"
+            />
+            {phase === "draft" && publishedAt && new Date(publishedAt) <= new Date() && (
+              <p className="mt-1 text-xs text-ink-muted">Publish করলে date থাকবে: {formatDhakaDateTime(publishedAt)}</p>
             )}
-            {scheduled ? "Publish now" : "Schedule"}
-          </button>
+          </div>
         )}
 
-        <button type="button" onClick={() => onSave("draft")} disabled={busy} className={outlineButton}>
-          <SaveIcon busy={saving === "draft"} icon={Save} />
-          {saving === "draft"
-            ? "Saving..."
-            : live
-              ? "Unpublish (save as draft)"
-              : scheduled
-                ? "Cancel schedule (save as draft)"
-                : "Save as draft"}
-        </button>
+        <div>
+          <label htmlFor="authorName" className={labelClass}>
+            Author
+          </label>
+          <input id="authorName" type="text" maxLength={80} value={authorName} onChange={(e) => onAuthorChange(e.target.value)} className={inputClass} />
+        </div>
 
-        <Link
-          href="/dashboard/blogs"
-          onClick={onLeave}
-          className="rounded-xl px-4 py-2 text-center text-sm font-medium text-slate-500 transition hover:bg-slate-50 hover:text-slate-700"
-        >
-          Cancel
-        </Link>
+        {live && (
+          <Checkbox
+            checked={majorUpdate}
+            onChange={(e) => onMajorUpdateChange(e.target.checked)}
+            className="!items-start !text-sm"
+            label={
+              <>
+                Major content update
+                <span className="block text-xs text-ink-muted">Public page-এর &ldquo;Updated&rdquo; date বদলাবে।</span>
+              </>
+            }
+          />
+        )}
       </div>
 
-      <p className="mt-3 text-center text-xs text-slate-400">
-        {dirty ? <span className="text-amber-600">Unsaved changes · </span> : null}
-        Press <kbd className="rounded border border-slate-200 bg-slate-50 px-1 font-mono">Ctrl</kbd> +{" "}
-        <kbd className="rounded border border-slate-200 bg-slate-50 px-1 font-mono">S</kbd> to quick save
+      <p className="mt-3.5 text-xs text-ink-muted">
+        {dirty && <span className="font-semibold text-amber-600">Unsaved changes · </span>}
+        <kbd className="rounded border border-line bg-page px-1 font-mono">Ctrl</kbd> + <kbd className="rounded border border-line bg-page px-1 font-mono">S</kbd> দিয়ে save
       </p>
     </section>
   );

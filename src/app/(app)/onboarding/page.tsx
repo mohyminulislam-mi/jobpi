@@ -34,14 +34,14 @@ export default async function OnboardingPage(props: Props) {
     : (STEPS.find((s) => !state.steps[s.key])?.key ?? 'basic');
 
   return (
-    <div className="flex-1 bg-page py-10 sm:py-14">
+    <div className="flex-1 bg-page pb-14 pt-10">
       <Container>
-        <header className="mx-auto mb-10 max-w-3xl text-center">
-          <span className="inline-flex items-center gap-2 rounded-full bg-brand-50 px-4 py-1.5 text-sm font-semibold text-forest">
-            <Zap className="h-4 w-4" aria-hidden /> Job-apply ready in 5 minutes
+        <header className="mx-auto mb-8 max-w-3xl text-center">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-chip px-3.5 py-1.5 text-[13px] font-semibold leading-5 text-ink-soft">
+            <Zap className="h-3.5 w-3.5" aria-hidden /> Job-apply ready in 5 minutes
           </span>
-          <h1 className="mt-5 text-3xl font-extrabold tracking-tight text-forest sm:text-5xl">Set up your Diploma Profile</h1>
-          <p className="mt-3 text-base text-ink-muted sm:text-lg">
+          <h1 className="mt-4 text-3xl font-bold tracking-[-0.03em] text-ink sm:text-[40px] sm:leading-[48px]">Set up your Diploma Profile</h1>
+          <p className="mt-2 text-base text-ink-muted">
             Profile সম্পূর্ণ হলে এক click-এ যেকোনো job-এ apply করতে পারবে — CV auto তৈরি হবে।
           </p>
         </header>

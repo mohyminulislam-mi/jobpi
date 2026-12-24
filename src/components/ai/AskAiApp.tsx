@@ -147,7 +147,7 @@ export function AskAiApp({ firstName, technology, initialChats, initialChat, usa
     const msg = (raw ?? text).trim();
     if (!msg || busy) return;
     if (left <= 0) {
-      setError(`Ajker ${usage.limit}টা message শেষ। কাল আবার পাবে।`);
+      setError(`আজকের ${usage.limit}টা message শেষ। কাল আবার পাবে।`);
       return;
     }
     const target = fresh ? null : chat;
@@ -186,17 +186,17 @@ export function AskAiApp({ firstName, technology, initialChats, initialChat, usa
           newChat();
           setHistoryOpen(false);
         }}
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand-600 text-[15px] font-bold text-white hover:bg-brand-700"
+        className="flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-600 text-[15px] font-semibold text-white hover:bg-brand-700"
       >
-        <Plus className="h-5 w-5" aria-hidden /> New Chat
+        <Plus className="h-[18px] w-[18px]" aria-hidden /> New Chat
       </button>
       {chats.length === 0 ? (
         <p className="mt-5 px-2 text-sm text-ink-muted">এখনো কোনো chat নেই। নিচে একটা প্রশ্ন করো!</p>
       ) : (
         groupChats(chats).map((g) => (
-          <div key={g.label} className="mt-5">
-            <p className="px-3 text-xs font-bold uppercase tracking-[0.12em] text-ink-muted">{g.label}</p>
-            <ul className="mt-2 space-y-1">
+          <div key={g.label} className="mt-4">
+            <p className="px-3 text-xs font-bold uppercase tracking-[0.08em] text-ink-subtle">{g.label}</p>
+            <ul className="mt-1.5">
               {g.items.map((c) => (
                 <li key={c.id}>
                   <button
@@ -204,8 +204,8 @@ export function AskAiApp({ firstName, technology, initialChats, initialChat, usa
                     onClick={() => openChat(c.id)}
                     aria-current={chat?.id === c.id ? 'page' : undefined}
                     className={cn(
-                      'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[15px]',
-                      chat?.id === c.id ? 'bg-brand-100 font-semibold text-brand-700' : 'text-ink hover:bg-page',
+                      'flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-3 py-[11px] text-left text-sm',
+                      chat?.id === c.id ? 'bg-brand-100 font-semibold text-brand-700' : 'text-ink-soft hover:bg-page',
                     )}
                   >
                     <MessageSquare className="h-4 w-4 shrink-0" aria-hidden />
@@ -221,9 +221,9 @@ export function AskAiApp({ firstName, technology, initialChats, initialChat, usa
   );
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[280px_minmax(0,1fr)_340px]">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_300px] xl:grid-cols-[280px_minmax(0,1fr)_300px]">
       {/* History */}
-      <aside aria-label="Chat history" className="hidden self-start rounded-2xl border border-line bg-white p-5 shadow-card xl:block">
+      <aside aria-label="Chat history" className="hidden self-start rounded-2xl border border-line bg-white p-[18px] shadow-card xl:block">
         {history}
       </aside>
 
@@ -238,8 +238,8 @@ export function AskAiApp({ firstName, technology, initialChats, initialChat, usa
             <span className="absolute -bottom-0.5 -right-0.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-brand-500" aria-hidden />
           </span>
           <div className="min-w-0 flex-1">
-            <h1 className="truncate text-lg font-bold text-ink">Jobpi AI Assistant</h1>
-            <p className="truncate text-sm text-brand-600">Diploma career-এর জন্য trained · বাংলা ও English</p>
+            <h1 className="truncate text-[17px] font-bold leading-6 text-ink">Jobpi AI Assistant</h1>
+            <p className="truncate text-[13px] text-brand-600">Diploma career-এর জন্য trained · বাংলা ও English</p>
           </div>
           <button type="button" onClick={() => setHistoryOpen(true)} aria-label="Chat history" className="flex h-9 w-9 items-center justify-center rounded-lg text-ink hover:bg-page xl:hidden">
             <History className="h-5 w-5" aria-hidden />
@@ -264,7 +264,7 @@ export function AskAiApp({ firstName, technology, initialChats, initialChat, usa
           </div>
         </header>
 
-        <div className="flex-1 space-y-6 overflow-y-auto px-4 py-6 sm:px-8" aria-live="polite" aria-busy={busy || loadingChat}>
+        <div className="flex-1 space-y-[22px] overflow-y-auto bg-gradient-to-b from-white to-page/70 px-4 py-6 sm:px-7" aria-live="polite" aria-busy={busy || loadingChat}>
           {loadingChat ? (
             <p className="flex items-center gap-2 text-sm text-ink-muted">
               <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Loading chat…
@@ -276,7 +276,7 @@ export function AskAiApp({ firstName, technology, initialChats, initialChat, usa
               </AiBubble>
               {ctx?.label && !chat && (
                 <p className="text-center text-sm text-ink-muted">
-                  Ei chat <span className="font-semibold text-ink">{ctx.label}</span> নিয়ে — প্রথম message-এর সাথে AI details পাবে।
+                  এই chat <span className="font-semibold text-ink">{ctx.label}</span> নিয়ে — প্রথম message-এর সাথে AI details পাবে।
                 </p>
               )}
               {messages.map((m) =>
@@ -299,17 +299,17 @@ export function AskAiApp({ firstName, technology, initialChats, initialChat, usa
           <div ref={endRef} />
         </div>
 
-        <div className="border-t border-line bg-white px-4 pb-4 pt-4 sm:px-8">
-          <div className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-3 sm:overflow-visible sm:px-0">
+        <div className="bg-white px-4 pb-4 pt-1 sm:px-7">
+          <div className="-mx-4 mb-3 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-2.5 sm:overflow-visible sm:px-0">
             {QUICK(tech).map((qp) => (
               <button
                 key={qp.text}
                 type="button"
                 disabled={busy}
                 onClick={() => send(qp.text)}
-                className="inline-flex h-12 shrink-0 items-center gap-3 rounded-xl border border-line bg-white px-4 text-left text-[15px] text-ink hover:border-brand-400 hover:bg-brand-50 disabled:opacity-50"
+                className="inline-flex h-[50px] shrink-0 cursor-pointer items-center gap-2.5 rounded-xl border border-line bg-white px-4 text-left text-sm font-medium text-ink hover:border-brand-400 hover:bg-brand-50 disabled:opacity-50"
               >
-                <qp.icon className="h-5 w-5 shrink-0 text-brand-600" aria-hidden />
+                <qp.icon className="h-[18px] w-[18px] shrink-0 text-brand-600" aria-hidden />
                 <span className="truncate">{qp.text}</span>
               </button>
             ))}
@@ -357,7 +357,7 @@ export function AskAiApp({ firstName, technology, initialChats, initialChat, usa
               type="submit"
               disabled={busy || !text.trim()}
               aria-label="Send"
-              className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-600 text-white hover:bg-brand-700 disabled:opacity-50"
+              className="flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl bg-brand-600 text-white hover:bg-brand-700 disabled:cursor-default disabled:opacity-50"
             >
               {busy ? <Loader2 className="h-5 w-5 animate-spin" aria-hidden /> : <Send className="h-5 w-5" aria-hidden />}
             </button>
@@ -368,23 +368,23 @@ export function AskAiApp({ firstName, technology, initialChats, initialChat, usa
 
       {/* Tools + limit */}
       <aside className="space-y-6" aria-label="AI career tools">
-        <section className="rounded-2xl border border-line bg-white p-6 shadow-card">
-          <h2 className="text-lg font-bold text-ink">AI Career Tools</h2>
-          <ul className="mt-4 space-y-3">
+        <section className="rounded-2xl border border-line bg-white p-[22px] shadow-card">
+          <h2 className="text-[17px] font-bold text-ink">AI Career Tools</h2>
+          <ul className="mt-3 space-y-2.5">
             {TOOLS(tech).map((t) => (
               <li key={t.title}>
                 <button
                   type="button"
                   disabled={busy}
                   onClick={() => send(t.prompt, true)}
-                  className="flex w-full items-center gap-4 rounded-2xl border border-line p-4 text-left hover:border-brand-400 hover:bg-brand-50 disabled:opacity-50"
+                  className="flex w-full cursor-pointer items-center gap-3.5 rounded-[14px] border border-line px-3.5 py-3 text-left hover:border-brand-400 hover:bg-brand-50 disabled:opacity-50"
                 >
-                  <span className={cn('flex h-12 w-12 shrink-0 items-center justify-center rounded-xl', t.tone)}>
-                    <t.icon className="h-6 w-6" aria-hidden />
+                  <span className={cn('flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl', t.tone)}>
+                    <t.icon className="h-5 w-5" aria-hidden />
                   </span>
                   <span className="min-w-0">
-                    <span className="block font-bold text-ink">{t.title}</span>
-                    <span className="block text-sm text-ink-muted">{t.desc}</span>
+                    <span className="block text-[15px] font-semibold leading-5 text-ink">{t.title}</span>
+                    <span className="mt-0.5 block text-[13px] leading-[17px] text-ink-muted">{t.desc}</span>
                   </span>
                 </button>
               </li>
@@ -392,17 +392,17 @@ export function AskAiApp({ firstName, technology, initialChats, initialChat, usa
           </ul>
         </section>
 
-        <section className="rounded-2xl bg-forest p-6 text-white" aria-label="Daily limit">
+        <section className="rounded-2xl bg-forest p-[22px] text-white" aria-label="Daily limit">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold">Daily limit</h2>
-            <p className="text-lg font-bold text-lime">
+            <h2 className="text-base font-bold">Daily limit</h2>
+            <p className="text-base font-bold text-lime">
               {usage.used} / {usage.limit}
             </p>
           </div>
-          <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-valuemin={0} aria-valuemax={usage.limit} aria-valuenow={usage.used} aria-label="AI messages used today">
+          <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/15" role="progressbar" aria-valuemin={0} aria-valuemax={usage.limit} aria-valuenow={usage.used} aria-label="AI messages used today">
             <span className="block h-full rounded-full bg-lime" style={{ width: `${Math.min(100, (usage.used / usage.limit) * 100)}%` }} />
           </div>
-          <p className="mt-4 text-sm text-white/75">
+          <p className="mt-3.5 text-[13px] leading-5 text-white/70">
             Students-দের জন্য free। প্রতিদিন রাত ১২টায় নতুন করে শুরু।{' '}
             <Link href="/pricing" className="font-semibold text-lime hover:underline">
               Unlimited-এর জন্য Pro নাও।
@@ -421,11 +421,11 @@ export function AskAiApp({ firstName, technology, initialChats, initialChat, usa
 
 function AiBubble({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex items-start gap-3 sm:gap-4">
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-100 text-brand-600" aria-hidden>
-        <Sparkles className="h-5 w-5" />
+    <div className="flex items-start gap-3">
+      <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] bg-brand-100 text-brand-600" aria-hidden>
+        <Sparkles className="h-4 w-4" />
       </span>
-      <div className="min-w-0 max-w-[85%] rounded-2xl rounded-tl-md border border-line bg-white px-5 py-4 text-[15px] leading-7 text-ink shadow-card">{children}</div>
+      <div className="min-w-0 max-w-[85%] rounded-2xl rounded-tl-[6px] border border-line bg-white px-[18px] py-3.5 text-[15px] leading-[25px] text-ink shadow-card sm:max-w-[78%]">{children}</div>
     </div>
   );
 }
@@ -433,7 +433,7 @@ function AiBubble({ children }: { children: React.ReactNode }) {
 function UserBubble({ text }: { text: string }) {
   return (
     <div className="flex justify-end">
-      <p className="max-w-[85%] whitespace-pre-line break-words rounded-2xl rounded-tr-md bg-brand-600 px-5 py-3.5 text-[15px] leading-7 text-white">{text}</p>
+      <p className="max-w-[85%] whitespace-pre-line break-words rounded-2xl rounded-tr-[6px] bg-brand-600 px-[18px] py-3.5 text-[15px] leading-[25px] text-white sm:max-w-[78%]">{text}</p>
     </div>
   );
 }
@@ -443,23 +443,23 @@ function AssistantMessage({ m }: { m: AiMessage }) {
     <AiBubble>
       {m.text && <AiText text={m.text} />}
       {m.cards.length > 0 && (
-        <ul className="mt-4 space-y-3">
+        <ul className="mt-3 space-y-2.5">
           {m.cards.map((c) => (
             <li key={`${c.type}-${c.id}`}>
-              <Link href={c.href} className="flex items-center gap-4 rounded-2xl border border-line bg-page p-4 hover:border-brand-400">
-                <CompanyAvatar name={c.title} initials={c.initials} color={c.color} size="md" className={c.type === 'circular' ? 'text-xs' : undefined} />
+              <Link href={c.href} className="flex items-center gap-3 rounded-[14px] border border-line bg-page px-3.5 py-3 hover:border-brand-400">
+                <CompanyAvatar name={c.title} initials={c.initials} color={c.color} size="md" className={c.type === 'circular' ? '!h-10 !w-10 !text-xs' : '!h-10 !w-10'} />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-bold text-ink">{c.title}</span>
-                  <span className="block truncate text-sm text-ink-muted">{c.subtitle}</span>
+                  <span className="block truncate text-[15px] font-semibold leading-5 text-ink">{c.title}</span>
+                  <span className="block truncate text-[13px] leading-5 text-ink-muted">{c.subtitle}</span>
                 </span>
-                {c.score != null && <span className="text-lg font-bold text-brand-600">{c.score}%</span>}
+                {c.score != null && <span className="text-[15px] font-bold text-brand-600">{c.score}%</span>}
               </Link>
             </li>
           ))}
         </ul>
       )}
       {m.tip && (
-        <p className="mt-4 rounded-2xl bg-lime px-5 py-3.5 text-forest">
+        <p className="mt-2.5 rounded-xl bg-lime px-3.5 py-2.5 text-sm leading-6 text-forest">
           💡 <strong>Tip:</strong> {m.tip}
         </p>
       )}

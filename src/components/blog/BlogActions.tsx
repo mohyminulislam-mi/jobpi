@@ -73,7 +73,7 @@ export function BlogActions({ postId, slug, title, loggedIn, ...initial }: Props
   const btn =
     'flex h-11 w-11 items-center justify-center rounded-xl border border-line bg-white text-ink-muted shadow-card transition-colors hover:border-brand-300 hover:text-brand-700';
   return (
-    <div role="toolbar" aria-label="Article actions" className="flex gap-3 lg:sticky lg:top-24 lg:flex-col">
+    <div role="toolbar" aria-label="Article actions" className="flex gap-3 lg:sticky lg:top-24 lg:flex-col lg:items-start lg:gap-2.5">
       <button type="button" onClick={share} className={btn} aria-label={copied ? 'Link copied' : 'Share'}>
         {copied ? <Check className="h-5 w-5 text-brand-600" aria-hidden /> : <Share2 className="h-5 w-5" aria-hidden />}
       </button>

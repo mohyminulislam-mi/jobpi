@@ -7,11 +7,11 @@ const tones: Record<CardTone, string> = {
   white: 'bg-white border border-line shadow-card text-ink',
   dark: 'bg-forest text-white',
   lime: 'bg-lime text-forest',
-  mint: 'bg-brand-50 border border-brand-200 text-ink',
+  mint: 'bg-brand-100 text-ink',
   ad: 'bg-ad-card border border-dashed border-ad-border text-ink',
 };
 
-const paddings = { none: '', sm: 'p-4', md: 'p-6', lg: 'p-8' };
+const paddings = { none: '', sm: 'p-4', md: 'p-6', lg: 'p-5 sm:p-[30px]' };
 
 interface CardProps extends ComponentPropsWithoutRef<'div'> {
   tone?: CardTone;
@@ -61,9 +61,9 @@ export function SectionHeading({
     <div className={cn('mb-8 flex flex-wrap items-end justify-between gap-4', className)}>
       <div>
         {eyebrow && (
-          <p className="mb-2 text-xs font-bold uppercase tracking-[0.15em] text-brand-600">{eyebrow}</p>
+          <p className="mb-2 text-[13px] font-bold uppercase tracking-[0.1em] text-brand-600">{eyebrow}</p>
         )}
-        <h2 className="text-3xl font-extrabold tracking-tight text-ink md:text-4xl">{title}</h2>
+        <h2 className="text-3xl font-extrabold leading-[1.2] tracking-[-0.03em] text-ink md:text-[40px]">{title}</h2>
       </div>
       {action}
     </div>

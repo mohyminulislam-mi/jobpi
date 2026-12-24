@@ -32,7 +32,7 @@ export default async function MessagesPage(props: { searchParams: Promise<{ c?: 
   const thread = wanted ? await getConversationThread(token, wanted).catch(() => null) : null;
 
   return (
-    <div className="flex-1 bg-page py-6">
+    <div className="flex-1 bg-page py-6 lg:py-[30px]">
       <Container>
         <ChatApp me={user.id} role={user.role} initialConversations={conversations} initialThread={thread} />
       </Container>

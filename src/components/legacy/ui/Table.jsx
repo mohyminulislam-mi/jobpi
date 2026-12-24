@@ -4,7 +4,7 @@ import { Button } from './Button';
 
 export function Table({ children, className = '' }) {
   return (
-    <div className="w-full overflow-x-auto rounded-xl border border-slate-200 bg-white shadow-2xs">
+    <div className="w-full overflow-x-auto rounded-xl border border-line bg-white shadow-2xs">
       <table className={`w-full text-left text-xs sm:text-sm border-collapse ${className}`}>
         {children}
       </table>
@@ -14,7 +14,7 @@ export function Table({ children, className = '' }) {
 
 export function TableHead({ children, className = '' }) {
   return (
-    <thead className={`bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase text-[11px] tracking-wider ${className}`}>
+    <thead className={`bg-page border-b border-line text-ink-soft font-semibold uppercase text-[11px] tracking-wider ${className}`}>
       {children}
     </thead>
   );
@@ -22,7 +22,7 @@ export function TableHead({ children, className = '' }) {
 
 export function TableBody({ children, className = '' }) {
   return (
-    <tbody className={`divide-y divide-slate-100 ${className}`}>
+    <tbody className={`divide-y divide-line ${className}`}>
       {children}
     </tbody>
   );
@@ -32,7 +32,7 @@ export function TableRow({ children, className = '', hover = true, onClick }) {
   return (
     <tr
       onClick={onClick}
-      className={`${hover ? 'hover:bg-slate-50/80 transition-colors' : ''} ${
+      className={`${hover ? 'hover:bg-page transition-colors' : ''} ${
         onClick ? 'cursor-pointer' : ''
       } ${className}`}
     >
@@ -43,7 +43,7 @@ export function TableRow({ children, className = '', hover = true, onClick }) {
 
 export function TableHeaderCell({ children, className = '' }) {
   return (
-    <th scope="col" className={`px-4 py-3 font-semibold text-slate-700 whitespace-nowrap ${className}`}>
+    <th scope="col" className={`px-4 py-3 font-semibold text-ink-soft whitespace-nowrap ${className}`}>
       {children}
     </th>
   );
@@ -51,7 +51,7 @@ export function TableHeaderCell({ children, className = '' }) {
 
 export function TableCell({ children, className = '' }) {
   return (
-    <td className={`px-4 py-3 text-slate-700 align-middle ${className}`}>
+    <td className={`px-4 py-3 text-ink-soft align-middle ${className}`}>
       {children}
     </td>
   );
@@ -70,11 +70,11 @@ export function Pagination({
   if (totalItems <= pageSize) return null;
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 py-3 bg-white border-t border-slate-100 text-xs text-slate-500">
+    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 px-4 py-3 bg-white border-t border-line text-xs text-ink-muted">
       <div>
-        Showing <span className="font-semibold text-slate-900 font-mono tabular-nums">{startItem}</span> to{' '}
-        <span className="font-semibold text-slate-900 font-mono tabular-nums">{endItem}</span> of{' '}
-        <span className="font-semibold text-slate-900 font-mono tabular-nums">{totalItems}</span> results
+        Showing <span className="font-semibold text-ink font-mono tabular-nums">{startItem}</span> to{' '}
+        <span className="font-semibold text-ink font-mono tabular-nums">{endItem}</span> of{' '}
+        <span className="font-semibold text-ink font-mono tabular-nums">{totalItems}</span> results
       </div>
       <div className="flex items-center gap-1.5 self-end sm:self-auto">
         <Button
@@ -86,7 +86,7 @@ export function Pagination({
         >
           Previous
         </Button>
-        <span className="px-3 py-1 font-medium text-slate-700 font-mono tabular-nums">
+        <span className="px-3 py-1 font-medium text-ink-soft font-mono tabular-nums">
           {currentPage} / {totalPages}
         </span>
         <Button

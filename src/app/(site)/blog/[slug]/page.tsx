@@ -10,12 +10,12 @@ import { AuthorBadge, BlogCard, BlogCover, categoryOf } from '@/components/blog/
 import { Container } from '@/components/site/Container';
 import { AdSlot, Breadcrumb } from '@/components/ui';
 import { getSessionToken } from '@/lib/auth';
-import { getActiveAd, getBlogArticle, recordBlogView } from '@/lib/db';
+import { getActiveAd, getBlogArticle, listBlogPosts, recordBlogView } from '@/lib/db';
 import { pageAds } from '@/lib/ads';
 import { compactNumber, formatDate, formatDhakaDate } from '@/lib/format';
 import { getSessionUser } from '@/lib/session';
 import { NOINDEX, SITE_URL } from '@/lib/site';
-import type { BlogArticle } from '@/lib/types';
+import type { BlogArticle, BlogPost } from '@/lib/types';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -85,6 +85,17 @@ function splitForAd(html: string, headings: number): [string, string] {
   return [html, ''];
 }
 
+const RELATED = 3;
+
+/** Always three Related Articles (design 10): the server's picks first, then the newest other posts. */
+async function fillRelated(picked: BlogPost[], currentSlug: string): Promise<BlogPost[]> {
+  if (picked.length >= RELATED) return picked;
+  const list = await listBlogPosts().catch(() => null);
+  const others = list ? [...(list.featured ? [list.featured] : []), ...list.posts] : [];
+  const seen = new Set([currentSlug, ...picked.map((p) => p.slug)]);
+  return [...picked, ...others.filter((p) => !seen.has(p.slug))].slice(0, RELATED);
+}
+
 const DAY = 86_400_000;
 
 /** Blog Details (README 3.8, design 10). */
@@ -93,11 +104,12 @@ export default async function BlogArticlePage(props: Props) {
   const article = await getBlogArticle(decodeSlug(params.slug), await getSessionToken());
   if (!article) notFound();
   if ('redirectTo' in article) permanentRedirect(`/blog/${article.redirectTo}`);
-  const { post, toc, related, jobs, circular, viewer } = article;
+  const { post, toc, jobs, circular, viewer } = article;
   const cat = categoryOf(post.category);
 
-  const [user, adB03, adB04] = await Promise.all([
+  const [user, related, adB03, adB04] = await Promise.all([
     viewer.loggedIn ? getSessionUser() : null,
+    fillRelated(article.related, post.slug),
     getActiveAd('B-03'),
     getActiveAd('B-04'),
     recordBlogView(post.slug),
@@ -144,11 +156,11 @@ export default async function BlogArticlePage(props: Props) {
   return (
     <div className="flex-1 bg-page">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
-      <Container className="pb-24 pt-8">
+      <Container className="pb-20 pt-6">
         <Breadcrumb items={breadcrumb} />
-        <span className={`mt-4 inline-block rounded-md bg-white px-2.5 py-1 text-xs font-bold shadow-card ${cat.chip}`}>{cat.label}</span>
-        <h1 className="mt-3 text-3xl font-extrabold leading-tight tracking-tight text-forest md:text-5xl">{post.title}</h1>
-        <div className="mt-5">
+        <span className={`mt-3 inline-block rounded-lg px-[9px] py-1 text-xs font-bold ${cat.tint} ${cat.chip}`}>{cat.label}</span>
+        <h1 className="mt-2.5 text-[28px] font-extrabold leading-[1.25] tracking-[-0.025em] text-forest md:text-[44px]">{post.title}</h1>
+        <div className="mt-3.5">
           <AuthorBadge
             name={post.author}
             sub={[
@@ -167,9 +179,9 @@ export default async function BlogArticlePage(props: Props) {
             </p>
           )}
         </div>
-        <BlogCover post={post} size="lg" className="mt-6 aspect-[2/1] md:aspect-[3/1]" />
+        <BlogCover post={post} size="lg" className="mt-6 aspect-[2/1] md:aspect-auto md:h-[420px]" />
 
-        <div className="mt-8 grid items-start gap-8 lg:grid-cols-[48px_1fr_320px]">
+        <div className="mt-[30px] grid items-start gap-8 lg:grid-cols-[70px_minmax(0,1fr)_320px] lg:gap-9">
           <BlogActions
             postId={post.id}
             slug={post.slug}
@@ -197,7 +209,7 @@ export default async function BlogArticlePage(props: Props) {
                   <li key={t}>
                     <Link
                       href={`/blog?q=${encodeURIComponent(t)}`}
-                      className="rounded-lg bg-brand-50 px-3 py-1.5 text-sm font-semibold text-forest hover:bg-brand-100"
+                      className="rounded-lg bg-chip px-3 py-1 text-[13px] font-semibold leading-5 text-ink-soft hover:bg-brand-100"
                     >
                       #{t}
                     </Link>
@@ -207,8 +219,8 @@ export default async function BlogArticlePage(props: Props) {
             )}
 
             {circular && (
-              <div className="mt-10 flex flex-col gap-4 rounded-3xl bg-forest p-6 text-white sm:flex-row sm:items-center">
-                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-lime text-forest">
+              <div className="mt-7 flex flex-col gap-4 rounded-2xl bg-forest p-[22px] text-white sm:flex-row sm:items-center">
+                <span className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-[14px] bg-lime text-forest">
                   <Landmark className="h-6 w-6" aria-hidden />
                 </span>
                 <div className="flex-1">
@@ -225,7 +237,7 @@ export default async function BlogArticlePage(props: Props) {
                 </div>
                 <Link
                   href={`/govt-circular/${circular.slug}`}
-                  className="inline-flex h-12 items-center justify-center rounded-xl bg-lime px-5 font-bold text-forest hover:bg-lime-dark"
+                  className="inline-flex h-11 items-center justify-center rounded-xl bg-lime px-5 text-[15px] font-bold text-forest hover:bg-lime-dark"
                 >
                   View Circular
                 </Link>
@@ -247,11 +259,11 @@ export default async function BlogArticlePage(props: Props) {
         </div>
 
         {related.length > 0 && (
-          <section aria-labelledby="related" className="mt-20">
-            <h2 id="related" className="text-2xl font-extrabold text-forest">
+          <section aria-labelledby="related" className="mt-16">
+            <h2 id="related" className="text-2xl font-bold tracking-[-0.02em] text-forest">
               Related Articles
             </h2>
-            <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-5 grid gap-[22px] sm:grid-cols-2 lg:grid-cols-3">
               {related.map((p) => (
                 <BlogCard key={p.id} post={p} compact />
               ))}

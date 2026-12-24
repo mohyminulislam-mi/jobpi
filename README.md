@@ -33,17 +33,19 @@ Design theke ber kora token. Exact hex Figma/eyedropper diye ekbar mile nio.
 | Token | Value (approx) | Kothay use |
 |---|---|---|
 | `brand` | `#00A86B` | Primary button, link, active tab, check icon |
-| `brand-50` | `#E6F7EF` | Active nav pill, soft chip, AI suggestion box |
-| `forest` | `#062E22` | Dark card (Eligibility, Exam Calendar, Daily limit), footer, hero banner, admin sidebar |
-| `lime` | `#D7FF3A` | Highlight CTA (Verify Diploma, Choose Premium), "NEW" badge, stat highlight card |
-| `page` | `#F3F8F5` | Page background |
+| `brand-50` / `brand-100` | `#E8F8F0` / `#D1FAE5` | Soft background / active nav pill, mint card, soft chip |
+| `forest` | `#052E22` | Dark card (Eligibility, Exam Calendar, Daily limit), footer, hero banner, admin sidebar |
+| `lime` | `#D4FF3A` | Highlight CTA (Verify Diploma, Choose Premium), "NEW" badge, stat highlight card |
+| `page` | `#F5FAF7` | Page background, input fill (admin content area: `#F3F7F5`) |
+| `ink` / `ink-soft` / `ink-muted` / `ink-subtle` | `#052E22` / `#2C4A3F` / `#5B7268` / `#8A9893` | Heading / body / secondary text / placeholder |
+| `line` / `chip` | `#E3EEE8` / `#EEF7F2` | Card border, divider / skill chip |
 | `ad` | `#FFF4E0` + dashed `#F5B94A` border | Sponsored / ad slot |
-| `danger` | `#E5484D` | "5 days left", Urgent, Rejected |
+| `danger` | `#DC2626` | "5 days left", Urgent, Rejected |
 | Tag colors | blue (Govt), purple (Internship/Poll), amber (Featured) | Badge |
 
 - **Font:** Inter (English) + **Hind Siliguri** ba Noto Sans Bengali (Bangla) — `next/font/google` diye dui tai load koro.
-- **Radius:** card `rounded-2xl` (16px), button/input `rounded-xl`, chip `rounded-full`.
-- **Card:** white, `border border-slate-100`, khub halka shadow.
+- **Radius:** card `rounded-2xl` (20px), button/input `rounded-xl`, chip `rounded-full`.
+- **Card:** white, `border border-line`, khub halka shadow.
 - **Company logo:** image na thakle initials-er rongin square (AB, PWD, NE...) — `<CompanyAvatar name color />`.
 
 ### Step 1.1 — Tailwind theme
@@ -220,7 +222,7 @@ Backend alada repo: `../jobfy-server` (Express 5 + Mongoose 9 + MongoDB, Cloudin
 
 **Step 14 ✅ Done (Govt Circular).**
 - Server ([catalogController.js](../jobfy-server/controllers/catalogController.js)): `GET /api/circulars?stage=&technology=&limit=` — protita tab-er nijer order (open: deadline, admit/exam: exam date, result/expired: notun age). **Open circular-er deadline par hole expired dhora hoy** (admin stage na bodlaleo) — list, count, Find Jobs search sob jaygay. Notun `GET /api/circulars/counts?technology=` (tab count) ar `GET /api/circulars/tracker?limit=` (Exam Tracker: samner admit/exam date, tarpor latest result).
-- Page: [/govt-circular](src/app/(site)/govt-circular/page.tsx) design 12 — PageHero, G-01 banner, tabs Open / Admit Card / Exam Date / Result / Expired + count, Technology select (URL: `?stage=admit&tech=civil`, list dim hoy load-er somoy). [CircularCard](src/components/circulars/CircularCard.tsx): Govt + technology chip, Circular PDF (seed-er `#` link lukano), Remind, Prep with AI (`/ai?circular=`), right-e "5 days left" + deadline + apply window-er progress bar (lal ≤5 din, amber ≤14), Apply Guide; onno stage-e exam date / result / expired. Sidebar: Exam Tracker, Circular Alert (lime, `/notifications#settings` — Step 17), G-02.
+- Page: [/govt-circular](src/app/(site)/govt-circular/page.tsx) design 12 — PageHero, G-01 banner, tabs Open / Admit Card / Exam Date / Result / Expired + count, Technology select (URL: `?stage=admit&tech=civil`, list dim hoy load-er somoy). [CircularCard](src/components/circulars/CircularCard.tsx): Govt + technology chip, Circular PDF (seed-er `#` link lukano), Remind, Prep with AI (`/ai?circular=`), right-e "5 days left" + deadline + apply window-er progress bar (lal ≤5 din, amber <14), Apply Guide; onno stage-e exam date / result / expired. Sidebar: Exam Tracker, Circular Alert (lime, `/notifications#settings` — Step 17), G-02.
 - **Remind = circular save** ([RemindButton](src/components/jobs/BookmarkButton.tsx), BookmarkButton-er sathe ek hook). Save kora circular My Applications-er Govt tab-e track hoy; reminder notification/SMS Step 17/24-e oi saved list theke jabe.
 - Detail [/govt-circular/[slug]](src/app/(site)/govt-circular/[slug]/page.tsx) (design nei, design 03-er moto): hero-te stage badge + Apply Online (official link, shudhu open) + PDF + Share; overview 6 tile, timeline tracker (Circular → Admit → Exam → Result) + date, Bangla Apply Guide (`#guide`), Prepare with AI band, same technology-r aro circular; right: countdown (deadline ba exam) + Remind (`#remind`, Home-er "Remind me" ekhane ashe), Eligibility (technology, deadline-er din boyos ≤ ageMax, studying hole ✕), G-02. Open thakle JobPosting JSON-LD; na-thaka slug → 404.
 - Ad seed (mock): G-01, G-02.
@@ -442,7 +444,7 @@ Design layout: dark forest sidebar (MAIN: Overview, Analytics · CONTENT: Jobs, 
 
 ## 7. Ad system
 
-[design/40 Ad Slot Map.png](design/40%20Ad%20Slot%20Map.png) holo internal reference (public page na).
+[design/40 Ad Slot Map.png](design/40%20Ad%20Slot%20Map.png) holo internal reference (public page na) — admin-er jonno: `/dashboard/ads/slot-map` ([AdSlotMap](src/components/dashboard/AdSlotMap.tsx), Ads page-er "Slot map" button).
 
 - [x] `getActiveAd` → server `/api/ads/slot/J-02?technology=civil&division=dhaka` (Step 22); na thakle kichu render kore na, sidebar slot-e house ad (Step 23)
 - [x] Rules: protita ad-e "Sponsored" label, ek page-e max 3ta ad (`pageAds`, Step 23)

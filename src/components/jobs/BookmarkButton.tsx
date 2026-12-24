@@ -58,7 +58,7 @@ export function BookmarkButton({ className, ...target }: SaveTarget & { classNam
       aria-pressed={saved}
       aria-label={saved ? 'Remove from saved' : 'Save'}
       className={cn(
-        'relative z-10 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors',
+        'relative z-10 flex cursor-pointer h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition-colors',
         saved ? 'border-brand-600 bg-brand-50 text-brand-600' : 'border-line bg-white text-ink-muted hover:text-ink',
         className,
       )}
@@ -94,7 +94,7 @@ export function RemindButton({
       aria-pressed={saved}
       title={saved ? 'My Applications-এ track হচ্ছে। আবার চাপলে বন্ধ হবে।' : 'Deadline, admit card আর exam-এর reminder'}
       className={cn(
-        'inline-flex h-10 items-center justify-center gap-2 rounded-xl border px-4 text-sm font-semibold transition-colors',
+        'inline-flex h-9 cursor-pointer items-center justify-center gap-2 rounded-[10px] border px-3.5 text-sm font-semibold transition-colors',
         saved ? 'border-brand-600 bg-brand-50 text-brand-700' : 'border-line bg-white text-ink hover:bg-page',
         className,
       )}

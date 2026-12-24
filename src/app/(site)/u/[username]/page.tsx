@@ -7,6 +7,7 @@ import type { ReactNode } from 'react';
 import { Building2, FileText, GraduationCap, Lock, MapPin, MessageCircle, Pencil, Settings, ShieldCheck, Star, Users } from 'lucide-react';
 import { CopyProfileLink, ProfileActions } from '@/components/profile/ProfileActions';
 import { Container } from '@/components/site/Container';
+import { PiMark } from '@/components/site/PiMark';
 import { Button, EmptyState, initialsOf } from '@/components/ui';
 import { getSessionToken } from '@/lib/auth';
 import { DIVISION_LABEL, TECHNOLOGY_BY_KEY } from '@/lib/constants';
@@ -79,16 +80,16 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 function Section({ title, children, className }: { title: string; children: ReactNode; className?: string }) {
   return (
-    <section className={cn('rounded-3xl border border-line bg-white p-6 shadow-card sm:p-8', className)}>
-      <h2 className="text-xl font-bold text-forest">{title}</h2>
-      <div className="mt-4">{children}</div>
+    <section className={cn('rounded-2xl border border-line bg-white p-6 shadow-card sm:p-[26px]', className)}>
+      <h2 className="text-lg font-bold leading-6 text-ink">{title}</h2>
+      <div className="mt-3">{children}</div>
     </section>
   );
 }
 
 function Tile({ text, className }: { text: string; className: string }) {
   return (
-    <span className={cn('flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-base font-extrabold text-white', className)} aria-hidden>
+    <span className={cn('flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-[14px] text-base font-bold text-white', className)} aria-hidden>
       {text}
     </span>
   );
@@ -122,36 +123,34 @@ export default async function PublicProfilePage(props: Props) {
     <div className="flex-1 bg-page pb-16">
       <Container className="pt-0">
         {/* Cover + avatar (design 15) */}
-        <div className="relative h-44 overflow-hidden rounded-b-3xl bg-gradient-to-r from-forest via-forest-700 to-brand-600 sm:h-64 lg:h-72">
-          <span className="pointer-events-none absolute -bottom-10 right-10 select-none font-serif text-[14rem] font-bold leading-none text-brand-500/30 sm:text-[18rem]" aria-hidden>
-            π
-          </span>
+        <div className="relative h-40 overflow-hidden rounded-b-3xl bg-[linear-gradient(120deg,#052E22,#00A86B)] sm:h-[230px]">
+          <PiMark bold className="pointer-events-none absolute bottom-1 right-6 h-24 text-lime opacity-[0.17] sm:right-[84px] sm:h-[146px]" />
         </div>
 
-        <div className="relative px-2 sm:px-6">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:gap-8">
-            <div className="-mt-16 h-32 w-32 shrink-0 overflow-hidden rounded-full border-[6px] border-white bg-gradient-to-br from-brand-500 to-teal-600 shadow-lg sm:-mt-24 sm:h-48 sm:w-48">
+        <div className="relative px-2 sm:px-[30px]">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:gap-7">
+            <div className="-mt-14 h-28 w-28 shrink-0 overflow-hidden rounded-full border-[6px] border-white bg-gradient-to-br from-brand-500 to-teal-600 sm:-mt-[70px] sm:h-[158px] sm:w-[158px]">
               {person.avatar ? (
                 <Image src={person.avatar} alt={person.name} width={192} height={192} className="h-full w-full object-cover" priority />
               ) : (
-                <span className="flex h-full w-full items-center justify-center text-4xl font-extrabold text-white sm:text-6xl" aria-hidden>
+                <span className="flex h-full w-full items-center justify-center text-4xl font-bold text-white sm:text-[52px]" aria-hidden>
                   {initialsOf(person.name)}
                 </span>
               )}
             </div>
 
-            <div className="min-w-0 flex-1 lg:pb-2">
+            <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-                <h1 className="text-3xl font-extrabold tracking-tight text-forest sm:text-4xl">{person.name}</h1>
+                <h1 className="text-[28px] font-bold leading-10 tracking-[-0.02em] text-ink sm:text-[32px]">{person.name}</h1>
                 {p?.btebVerified && (
-                  <span className="inline-flex items-center gap-1 rounded-lg bg-brand-100 px-2.5 py-1 text-sm font-bold text-brand-700">
-                    <ShieldCheck className="h-4 w-4" aria-hidden /> BTEB Verified
+                  <span className="inline-flex items-center gap-1 rounded-lg bg-brand-100 px-2.5 py-1 text-xs font-semibold text-brand-700">
+                    <ShieldCheck className="h-3.5 w-3.5" aria-hidden /> BTEB Verified
                   </span>
                 )}
-                {p?.openToWork && <span className="rounded-lg bg-lime px-2.5 py-1 text-sm font-bold text-forest">Open to work</span>}
+                {p?.openToWork && <span className="rounded-lg bg-lime px-2.5 py-1 text-xs font-semibold text-forest">Open to work</span>}
               </div>
-              {subtitle && <p className="mt-1 text-lg text-ink-muted">{subtitle}</p>}
-              <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-muted">
+              {subtitle && <p className="text-base text-ink-muted">{subtitle}</p>}
+              <ul className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1 text-sm text-ink-muted">
                 {location && (
                   <li className="inline-flex items-center gap-1.5">
                     <MapPin className="h-4 w-4 text-brand-600" aria-hidden /> {location}
@@ -176,14 +175,14 @@ export default async function PublicProfilePage(props: Props) {
             </div>
 
             {!page.locked && (
-              <div className="flex flex-wrap items-center gap-3 lg:justify-end lg:pb-3">
+              <div className="flex flex-wrap items-center gap-2.5 lg:justify-end lg:pb-1.5">
                 {self ? (
                   <>
-                    <Button href="/settings" variant="outline" size="lg" icon={Settings}>
+                    <Button href="/settings" variant="outline" icon={Settings}>
                       Settings
                     </Button>
                     {person.role === 'student' && (
-                      <Button href="/profile/edit" size="lg" icon={Pencil}>
+                      <Button href="/profile/edit" icon={Pencil}>
                         Edit profile
                       </Button>
                     )}
@@ -199,7 +198,7 @@ export default async function PublicProfilePage(props: Props) {
                   />
                 )}
                 {p?.cvUrl && (
-                  <Button href={p.cvUrl} target="_blank" rel="noreferrer" variant="dark" size="lg" icon={FileText}>
+                  <Button href={p.cvUrl} target="_blank" rel="noreferrer" variant="dark" icon={FileText}>
                     Download CV
                   </Button>
                 )}
@@ -209,7 +208,7 @@ export default async function PublicProfilePage(props: Props) {
         </div>
 
         {page.locked ? (
-          <div className="mx-auto mt-12 max-w-lg rounded-3xl border border-line bg-white p-8 text-center shadow-card">
+          <div className="mx-auto mt-12 max-w-lg rounded-2xl border border-line bg-white p-8 text-center shadow-card">
             <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand-600">
               <Lock className="h-6 w-6" aria-hidden />
             </span>
@@ -220,8 +219,8 @@ export default async function PublicProfilePage(props: Props) {
             </Button>
           </div>
         ) : (
-          <div className="mt-10 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
-            <div className="flex min-w-0 flex-col gap-6">
+          <div className="mt-9 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+            <div className="flex min-w-0 flex-col gap-5">
               {person.role === 'student' && !p && (
                 <EmptyState
                   title={self ? 'Profile এখনো setup করা হয়নি' : 'এই user এখনো profile setup করেনি'}
@@ -232,17 +231,17 @@ export default async function PublicProfilePage(props: Props) {
 
               {p?.about && (
                 <Section title="About">
-                  <p className="whitespace-pre-line text-base leading-relaxed text-ink">{p.about}</p>
+                  <p className="whitespace-pre-line text-[15px] leading-[27px] text-ink-soft">{p.about}</p>
                 </Section>
               )}
 
               {p && (
                 <Section title="Education">
                   <ul className="divide-y divide-line">
-                    <li className="flex gap-4 pb-5">
+                    <li className="flex gap-4 pb-4 last:pb-0">
                       <Tile text={initialsOf(p.institute, 3)} className="bg-brand-600" />
                       <div className="min-w-0">
-                        <p className="font-bold text-forest">Diploma in {tech?.label} Engineering</p>
+                        <p className="font-semibold leading-6 text-ink">Diploma in {tech?.label} Engineering</p>
                         <p className="text-sm text-ink-muted">
                           {p.institute}
                           {p.session ? ` · ${p.session.slice(0, 4)} – ${p.passingYear}` : ` · ${p.passingYear}`}
@@ -250,18 +249,18 @@ export default async function PublicProfilePage(props: Props) {
                         </p>
                         <div className="mt-2 flex flex-wrap gap-2">
                           {p.cgpa > 0 && (
-                            <span className="rounded-lg bg-brand-100 px-2.5 py-1 text-xs font-bold text-brand-700">CGPA {p.cgpa.toFixed(2)} / 4.00</span>
+                            <span className="rounded-lg bg-brand-100 px-[9px] py-1 text-xs font-semibold text-brand-700">CGPA {p.cgpa.toFixed(2)} / 4.00</span>
                           )}
-                          {p.btebVerified && <span className="rounded-lg bg-sky-100 px-2.5 py-1 text-xs font-bold text-sky-700">BTEB Roll verified</span>}
-                          {p.bscOngoing && <span className="rounded-lg bg-violet-100 px-2.5 py-1 text-xs font-bold text-violet-700">BSc ongoing</span>}
+                          {p.btebVerified && <span className="rounded-lg bg-sky-100 px-[9px] py-1 text-xs font-semibold text-sky-700">BTEB Roll verified</span>}
+                          {p.bscOngoing && <span className="rounded-lg bg-violet-100 px-[9px] py-1 text-xs font-semibold text-violet-700">BSc ongoing</span>}
                         </div>
                       </div>
                     </li>
                     {otherEducation.map((e, i) => (
-                      <li key={`${e.level}-${i}`} className="flex gap-4 py-5 last:pb-0">
+                      <li key={`${e.level}-${i}`} className="flex gap-4 py-4 last:pb-0">
                         <Tile text={LEVEL_LABEL[e.level]} className="bg-slate-500 text-sm" />
                         <div className="min-w-0">
-                          <p className="font-bold text-forest">
+                          <p className="font-semibold leading-6 text-ink">
                             {LEVEL_LABEL[e.level]}
                             {e.subject ? ` — ${e.subject}` : ''}
                           </p>
@@ -277,10 +276,10 @@ export default async function PublicProfilePage(props: Props) {
                 <Section title="Experience & Attachment">
                   <ul className="divide-y divide-line">
                     {p.experience.map((e, i) => (
-                      <li key={`${e.company}-${i}`} className="flex gap-4 py-5 first:pt-0 last:pb-0">
+                      <li key={`${e.company}-${i}`} className="flex gap-4 py-4 first:pt-0 last:pb-0">
                         <Tile text={initialsOf(e.company)} className={TILE[i % TILE.length]} />
                         <div className="min-w-0">
-                          <p className="font-bold text-forest">{e.title}</p>
+                          <p className="font-semibold leading-6 text-ink">{e.title}</p>
                           <p className="text-sm text-ink-muted">
                             {e.company} · {KIND_LABEL[e.kind]} · {period(e)}
                           </p>
@@ -296,7 +295,7 @@ export default async function PublicProfilePage(props: Props) {
                 <Section title="Skills">
                   <ul className="flex flex-wrap gap-2.5">
                     {p.skills.map((s) => (
-                      <li key={s} className="rounded-xl bg-page px-4 py-2 text-sm font-semibold text-ink">
+                      <li key={s} className="rounded-[10px] bg-chip px-3.5 py-2 text-sm font-medium text-ink">
                         {s}
                       </li>
                     ))}
@@ -342,9 +341,9 @@ export default async function PublicProfilePage(props: Props) {
                 <Section title="Quick Info">
                   <dl className="divide-y divide-dashed divide-line">
                     {quick.map(([k, v]) => (
-                      <div key={k} className="flex items-baseline justify-between gap-4 py-3 first:pt-0 last:pb-0">
+                      <div key={k} className="flex items-baseline justify-between gap-4 py-[9px] first:pt-0 last:pb-0">
                         <dt className="text-sm text-ink-muted">{k}</dt>
-                        <dd className="text-right text-sm font-bold text-forest">{v}</dd>
+                        <dd className="text-right text-sm font-semibold text-ink">{v}</dd>
                       </div>
                     ))}
                   </dl>
@@ -374,8 +373,8 @@ export default async function PublicProfilePage(props: Props) {
               </Section>
 
               {person.username && (
-                <section className="rounded-3xl border border-brand-200 bg-brand-50 p-6 sm:p-8">
-                  <h2 className="text-xl font-bold text-forest">Profile link</h2>
+                <section className="rounded-2xl border border-brand-200 bg-brand-100 p-6 sm:p-[26px]">
+                  <h2 className="text-lg font-bold leading-6 text-ink">Profile link</h2>
                   <CopyProfileLink path={`/u/${person.username}`} label={`jobpi.com.bd/u/${person.username}`} />
                 </section>
               )}

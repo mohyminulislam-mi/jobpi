@@ -35,12 +35,12 @@ export default async function NotificationsPage() {
   const technology = user.role === 'student' ? nav?.subtitle?.split('·')[1]?.trim() : undefined;
 
   return (
-    <div className="flex-1 bg-page py-8">
-      <Container className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+    <div className="flex-1 bg-page py-6 lg:py-[30px]">
+      <Container className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start">
         <NotificationsBoard initial={page} />
         <div className="flex flex-col gap-6">
-          {user.role === 'student' && <SearchAlertsCard initial={alerts} />}
           <NotificationSettingsCard initial={settings} role={user.role} technology={technology} />
+          {user.role === 'student' && <SearchAlertsCard initial={alerts} />}
         </div>
       </Container>
     </div>

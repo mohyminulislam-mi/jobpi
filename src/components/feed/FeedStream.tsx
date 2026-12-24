@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Loader2, MessageSquareDashed } from 'lucide-react';
 import { AdSlot, Button, EmptyState, type Ad } from '@/components/ui';
 import type { FeedPage, FeedPost } from '@/lib/types';
@@ -19,13 +19,15 @@ interface Props {
   /** F-01 sponsored post after the first post. */
   ad: Ad | null;
   /** Shown when the tab has no posts. */
-  empty: { title: string; description?: string; action?: React.ReactNode };
+  empty: { title: string; description?: string; action?: ReactNode };
+  /** Tabs and filter notes, between the composer and the posts. */
+  header?: ReactNode;
   /** The composer only on tabs where a new post would show up. */
   showComposer: boolean;
 }
 
-/** Composer + posts + "Load more". New posts go on top at once. */
-export function FeedStream({ initial, query, viewer, focusPost, jobs, ad, empty, showComposer }: Props) {
+/** Composer + tabs + posts + "Load more". New posts go on top at once. */
+export function FeedStream({ initial, query, viewer, focusPost, jobs, ad, empty, header, showComposer }: Props) {
   const [posts, setPosts] = useState<FeedPost[]>(() =>
     focusPost ? [focusPost, ...initial.items.filter((p) => p.id !== focusPost.id)] : initial.items,
   );
@@ -62,6 +64,7 @@ export function FeedStream({ initial, query, viewer, focusPost, jobs, ad, empty,
           onPosted={(post) => setPosts((prev) => [post, ...prev])}
         />
       )}
+      {header}
 
       {posts.length === 0 ? (
         <EmptyState icon={MessageSquareDashed} title={empty.title} description={empty.description} action={empty.action} />

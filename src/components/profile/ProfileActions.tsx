@@ -61,7 +61,7 @@ export function ProfileActions({
   return (
     <>
       {canMessage && (
-        <Button variant="outline" size="lg" icon={busy === 'message' ? undefined : MessageSquare} disabled={busy !== null} onClick={message}>
+        <Button variant="outline" icon={busy === 'message' ? undefined : MessageSquare} disabled={busy !== null} onClick={message}>
           {busy === 'message' && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
           Message
         </Button>
@@ -69,7 +69,6 @@ export function ProfileActions({
       {canFollow && (
         <Button
           variant={following ? 'mint' : 'primary'}
-          size="lg"
           icon={busy === 'follow' ? undefined : following ? UserCheck : Plus}
           disabled={busy !== null}
           onClick={follow}

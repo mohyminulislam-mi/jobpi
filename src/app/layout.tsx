@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     'Bangladesh-এর diploma ও polytechnic engineer-দের জন্য job platform — private job, govt circular, industrial attachment আর Ask AI।',
 };
 
-export const viewport: Viewport = { themeColor: '#062E22' };
+export const viewport: Viewport = { themeColor: '#052E22' };
 
 /**
  * Only <html>/<body> and fonts here. Page chrome lives in the route groups:

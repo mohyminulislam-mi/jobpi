@@ -70,8 +70,8 @@ export function ExperienceStep({ state, onSaved, onBack, onSkip, goTo, last }: S
     const found: typeof errors = {};
     for (const r of filled) {
       const err: Partial<Record<keyof Row, string>> = {};
-      if (!r.title.trim()) err.title = 'Title / position dao.';
-      if (!r.company.trim()) err.company = 'Company / organization dao.';
+      if (!r.title.trim()) err.title = 'Title / position দাও।';
+      if (!r.company.trim()) err.company = 'Company / organization দাও।';
       if (!r.from) err.from = 'শুরুর মাস দাও।';
       if (!r.current && !r.to) err.to = 'শেষের মাস দাও, বা "এখনো এখানে" tick দাও।';
       else if (!r.current && r.to < r.from) err.to = 'শুরুর আগে শেষ হতে পারে না।';

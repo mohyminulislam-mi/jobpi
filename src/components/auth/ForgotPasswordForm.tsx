@@ -45,7 +45,7 @@ export function ForgotPasswordForm() {
     e.preventDefault();
     const form = new FormData(e.currentTarget);
     const password = String(form.get('password') ?? '');
-    if (password !== String(form.get('confirm') ?? '')) return setError('Duita password mileni.');
+    if (password !== String(form.get('confirm') ?? '')) return setError('Password দুটো মেলেনি।');
     setBusy(true);
     setError(null);
     try {
@@ -61,8 +61,8 @@ export function ForgotPasswordForm() {
 
   return (
     <>
-      <h1 className="text-4xl font-extrabold tracking-tight text-forest">Password bhule gecho?</h1>
-      <p className="mt-2 text-lg text-ink-muted">Account-এর mobile-এ 6 digit code পাঠাবো — তারপর নতুন password দাও।</p>
+      <h1 className="text-[32px] font-bold leading-10 tracking-[-0.02em] text-ink">Password ভুলে গেছো?</h1>
+      <p className="mt-1 text-base text-ink-muted">Account-এর mobile-এ 6 digit code পাঠাবো — তারপর নতুন password দাও।</p>
 
       {step === 'ask' && (
         <form onSubmit={ask} className="mt-8 flex flex-col gap-5" noValidate>
@@ -75,10 +75,9 @@ export function ForgotPasswordForm() {
             value={login}
             onChange={(e) => setLogin(e.target.value)}
             required
-            className="h-14 text-base"
           />
           {error && <FormMessage tone="error">{error}</FormMessage>}
-          <Button type="submit" size="lg" fullWidth disabled={busy} className="h-14 text-lg">
+          <Button type="submit" size="lg" fullWidth disabled={busy}>
             {busy ? 'Pathacchi…' : 'Code পাঠাও'}
           </Button>
         </form>
@@ -97,22 +96,21 @@ export function ForgotPasswordForm() {
             placeholder="6 digit"
             autoComplete="one-time-code"
             required
-            className="h-14 text-base tracking-[0.3em]"
+            className="tracking-[0.3em]"
           />
           <Input
             name="password"
             type="password"
             label="New password"
             icon={ShieldCheck}
-            placeholder="8+ character, 1ta number"
+            placeholder="8+ character, ১টা number"
             autoComplete="new-password"
             required
-            className="h-14 text-base"
           />
-          <Input name="confirm" type="password" label="Confirm password" icon={ShieldCheck} autoComplete="new-password" required className="h-14 text-base" />
+          <Input name="confirm" type="password" label="Confirm password" icon={ShieldCheck} autoComplete="new-password" required />
           {error && <FormMessage tone="error">{error}</FormMessage>}
-          <Button type="submit" size="lg" fullWidth disabled={busy} className="h-14 text-lg">
-            {busy ? 'Save hocche…' : 'Password বদলাও'}
+          <Button type="submit" size="lg" fullWidth disabled={busy}>
+            {busy ? 'Save হচ্ছে…' : 'Password বদলাও'}
           </Button>
           <button type="button" onClick={() => void ask()} disabled={busy} className="text-sm font-semibold text-brand-600 hover:text-brand-700 disabled:opacity-50">
             Code পাওনি? আবার পাঠাও
@@ -123,7 +121,7 @@ export function ForgotPasswordForm() {
       {step === 'done' && (
         <div className="mt-8 flex flex-col gap-5">
           {info && <FormMessage tone="info">{info}</FormMessage>}
-          <Button href="/login" size="lg" fullWidth className="h-14 text-lg">
+          <Button href="/login" size="lg" fullWidth>
             Login করো
           </Button>
         </div>

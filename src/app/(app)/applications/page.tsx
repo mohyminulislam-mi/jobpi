@@ -55,10 +55,10 @@ export default async function ApplicationsPage(props: Props) {
   }
 
   return (
-    <div className="flex-1 bg-page pb-16 pt-6 sm:pt-8">
+    <div className="flex-1 bg-page pb-14 pt-6 lg:pt-11">
       <Container>
         <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'My Applications' }]} />
-        <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-forest sm:text-5xl">My Applications</h1>
+        <h1 className="mt-2 text-3xl font-extrabold tracking-[-0.03em] text-ink sm:text-[44px] sm:leading-[52px]">My Applications</h1>
         {body}
       </Container>
     </div>

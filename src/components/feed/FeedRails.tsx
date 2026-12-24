@@ -12,6 +12,7 @@ import {
   Users,
   type LucideIcon,
 } from 'lucide-react';
+import { PiMark } from '@/components/site/PiMark';
 import { Button, CompanyAvatar, UserAvatar } from '@/components/ui';
 import type { ExamTrackerItem } from '@/lib/db';
 import { TECHNOLOGY_BY_KEY } from '@/lib/constants';
@@ -45,16 +46,16 @@ export const feedHref = (view: FeedView) => (view === 'all' ? '/feed' : `/feed?v
 
 export function FeedNav({ items, active }: { items: FeedNavItem[]; active: FeedView | null }) {
   return (
-    <nav aria-label="Feed" className="rounded-2xl border border-line bg-white p-3 shadow-card">
-      <ul className="space-y-1">
+    <nav aria-label="Feed" className="rounded-2xl border border-line bg-white p-2.5 shadow-card">
+      <ul>
         {items.map((it) => (
           <li key={it.view}>
             <Link
               href={feedHref(it.view)}
               aria-current={active === it.view ? 'page' : undefined}
               className={cn(
-                'flex items-center gap-3 rounded-xl px-4 py-3 text-[15px] font-semibold transition-colors',
-                active === it.view ? 'bg-brand-100 text-brand-700' : 'text-ink hover:bg-page',
+                'flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-[15px] font-medium leading-[21px] transition-colors',
+                active === it.view ? 'bg-brand-100 font-semibold text-brand-700' : 'text-ink-soft hover:bg-page',
               )}
             >
               <it.icon className="h-5 w-5 text-brand-600" aria-hidden />
@@ -69,20 +70,18 @@ export function FeedNav({ items, active }: { items: FeedNavItem[]; active: FeedV
 
 function Cover() {
   return (
-    <div className="relative h-24 bg-gradient-to-br from-forest to-brand-700">
-      <span className="absolute right-5 top-1 select-none font-serif text-7xl font-bold text-brand-500/40" aria-hidden>
-        π
-      </span>
+    <div className="relative h-[86px] bg-gradient-to-br from-forest to-brand-700">
+      <PiMark bold className="absolute right-[18px] top-7 h-[46px] text-brand-500 opacity-50" />
     </div>
   );
 }
 
 function StatRows({ rows }: { rows: [string, number | undefined][] }) {
   return (
-    <dl className="space-y-3 border-t border-line px-6 py-5">
+    <dl className="space-y-3 border-t border-line px-[22px] py-[18px]">
       {rows.map(([label, n]) => (
-        <div key={label} className="flex items-center justify-between text-[15px]">
-          <dt className="text-ink">{label}</dt>
+        <div key={label} className="flex items-center justify-between text-sm">
+          <dt className="text-ink-soft">{label}</dt>
           <dd className="font-bold text-brand-600">{n ?? '—'}</dd>
         </div>
       ))}
@@ -127,11 +126,11 @@ export function FeedProfileCard({
   return (
     <section className="overflow-hidden rounded-2xl border border-line bg-white text-center shadow-card">
       <Cover />
-      <div className="-mt-12 flex justify-center">
-        <UserAvatar name={user.name} src={user.avatar} size="xl" className="rounded-full border-4 border-white" />
+      <div className="-mt-11 flex justify-center">
+        <UserAvatar name={user.name} src={user.avatar} color="teal" size="xl" className="rounded-full border-4 border-white [&>span]:!h-[76px] [&>span]:!w-[76px] [&>span]:!text-2xl" />
       </div>
       <div className="px-6 pb-5 pt-3">
-        <p className="text-xl font-bold text-ink">{user.name}</p>
+        <p className="text-lg font-bold text-ink">{user.name}</p>
         {profile ? (
           <>
             <p className="mt-1 text-sm text-ink-muted">
@@ -156,7 +155,7 @@ export function FeedProfileCard({
         <StatRows rows={[['Followers', stats?.followers], ['Recruiter views', stats?.recruiterViews], ['Applications', stats?.applications]]} />
       )}
       <div className="px-6 pb-6">
-        <Button href={profile ? '/profile' : '/onboarding?next=/feed'} variant="outline" fullWidth>
+        <Button href={profile ? '/profile' : '/onboarding?next=/feed'} variant="outline" size="sm" fullWidth>
           {profile ? 'My Profile' : 'Complete profile'}
         </Button>
       </div>
@@ -201,10 +200,10 @@ export function TrendingCard({ tags, active }: { tags: TrendingTag[]; active?: s
               <Link
                 href={`/feed?tag=${encodeURIComponent(t.tag)}`}
                 aria-current={active?.toLowerCase() === t.tag.toLowerCase() ? 'page' : undefined}
-                className="block py-3 hover:text-brand-700"
+                className="block py-[9px] hover:text-brand-700"
               >
-                <span className="block font-bold text-ink">#{t.tag}</span>
-                <span className="text-sm text-ink-muted">
+                <span className="block text-[15px] font-bold leading-[21px] text-ink">#{t.tag}</span>
+                <span className="block text-[13px] leading-[18px] text-ink-muted">
                   {t.posts.toLocaleString('en-US')} post{t.posts === 1 ? '' : 's'}
                 </span>
               </Link>
@@ -234,9 +233,9 @@ export function ExamCalendarCard({ items }: { items: ExamTrackerItem[] }) {
         <ul className="divide-y divide-white/10">
           {items.map((e) => (
             <li key={`${e.href}-${e.stage}`}>
-              <Link href={e.href} className="block py-3 hover:text-lime">
-                <span className="block font-bold">{e.title}</span>
-                <span className="text-sm text-white/70">
+              <Link href={e.href} className="block py-[9px] hover:text-lime">
+                <span className="block text-[15px] font-bold leading-[21px]">{e.title}</span>
+                <span className="block text-[13px] leading-[18px] text-white/65">
                   {e.date
                     ? new Date(e.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Dhaka' })
                     : 'Date TBA'}{' '}
@@ -247,7 +246,7 @@ export function ExamCalendarCard({ items }: { items: ExamTrackerItem[] }) {
           ))}
         </ul>
       )}
-      <Button href="/ai" variant="lime" fullWidth className="mt-3">
+      <Button href="/ai" variant="lime" size="sm" fullWidth className="mt-3">
         Practice MCQ with AI
       </Button>
     </section>

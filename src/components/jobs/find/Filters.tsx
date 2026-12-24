@@ -24,9 +24,9 @@ function toggle<T>(list: T[] | undefined, v: T): T[] | undefined {
 
 function Section({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <section className="border-t border-line py-5 first:border-t-0 first:pt-0">
-      <div className="mb-3 flex items-center justify-between">
-        <h3 className="font-bold text-ink">{title}</h3>
+    <section className="border-t border-line py-[18px] first:border-t-0 first:pt-0 last:pb-0">
+      <div className="mb-2 flex items-center justify-between">
+        <h3 className="text-[15px] font-bold text-ink">{title}</h3>
         {action}
       </div>
       {children}
@@ -35,7 +35,7 @@ function Section({ title, action, children }: { title: string; action?: React.Re
 }
 
 const selectCls =
-  'h-11 w-full appearance-none rounded-xl border border-line bg-white px-4 pr-10 text-sm font-medium text-ink focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100';
+  'h-11 w-full appearance-none rounded-xl border border-line cursor-pointer bg-white px-4 pr-10 text-sm font-semibold text-ink focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100';
 
 /** What the "only my eligible jobs" switch fills in, from the student's profile. */
 export interface EligibleProfile {
@@ -70,7 +70,7 @@ function FilterBody({ facets, eligible }: { facets: JobFacets; eligible: Eligibl
   const techs = allTech ? TECHNOLOGIES : TECHNOLOGIES.slice(0, SHORT_LIST);
   const divs = allDiv ? DIVISIONS : DIVISIONS.slice(0, SHORT_DIV);
   const seeAll = (open: boolean, set: (v: boolean) => void) => (
-    <button type="button" onClick={() => set(!open)} className="text-sm font-semibold text-brand-600 hover:text-brand-700">
+    <button type="button" onClick={() => set(!open)} className="cursor-pointer text-sm font-semibold text-brand-600 hover:text-brand-700">
       {open ? 'Show less' : 'See all'}
     </button>
   );
@@ -237,7 +237,7 @@ export function Filters({ facets, total, eligible = null }: { facets: JobFacets;
         type="button"
         onClick={reset}
         disabled={n === 0}
-        className="text-sm font-semibold text-brand-600 hover:text-brand-700 disabled:text-ink-subtle"
+        className="cursor-pointer text-sm font-semibold text-brand-600 hover:text-brand-700 disabled:cursor-default disabled:text-ink-subtle"
       >
         Reset
       </button>

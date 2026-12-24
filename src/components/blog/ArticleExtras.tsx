@@ -12,7 +12,7 @@ import type { BlogArticle, BlogCta } from '@/lib/types';
 export function ArticleSources({ sources, factCheckedAt }: { sources: BlogArticle['post']['sources']; factCheckedAt: string | null }) {
   if (!sources.length && !factCheckedAt) return null;
   return (
-    <section aria-label="তথ্যসূত্র" className="mt-10 rounded-3xl border border-line bg-white p-6">
+    <section aria-label="তথ্যসূত্র" className="mt-10 rounded-2xl border border-line bg-white p-6">
       {sources.length > 0 && (
         <>
           <h2 className="text-lg font-bold text-forest">তথ্যসূত্র</h2>

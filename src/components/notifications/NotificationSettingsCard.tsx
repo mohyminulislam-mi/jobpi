@@ -69,19 +69,19 @@ export function NotificationSettingsCard({
 
   return (
     <div className="flex flex-col gap-6">
-      <section id={sectionId} aria-labelledby="ns-title" className="scroll-mt-24 rounded-3xl border border-line bg-white p-6 shadow-card">
-        <h2 id="ns-title" className="flex items-center gap-2 text-lg font-bold text-ink">
+      <section id={sectionId} aria-labelledby="ns-title" className="scroll-mt-24 rounded-2xl border border-line bg-white p-6 shadow-card">
+        <h2 id="ns-title" className="flex items-center gap-2 text-[17px] font-bold text-ink">
           <Settings className="h-5 w-5" aria-hidden /> Notification Settings
         </h2>
-        <ul className="mt-4 divide-y divide-line">
+        <ul className="mt-2.5 divide-y divide-line">
           {rows.map((r) => (
-            <li key={r.key} className="py-4">
+            <li key={r.key} className="py-[11px]">
               <Toggle label={r.label} description={r.hint} checked={s[r.key]} onChange={(v) => save({ [r.key]: v })} />
             </li>
           ))}
         </ul>
         <h3 className="mt-4 text-sm font-bold text-ink">Get alerts via</h3>
-        <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Alert channels">
+        <div className="mt-2.5 flex flex-wrap gap-2" role="group" aria-label="Alert channels">
           {CHANNELS.map((c) => {
             const on = s.channels.includes(c.key);
             return (
@@ -92,8 +92,8 @@ export function NotificationSettingsCard({
                 disabled={c.key === 'inapp'}
                 onClick={() => save({ channels: on ? s.channels.filter((x) => x !== c.key) : [...s.channels, c.key] })}
                 className={cn(
-                  'rounded-xl border px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-default',
-                  on ? 'border-brand-300 bg-brand-50 text-brand-700' : 'border-line bg-white text-ink hover:border-brand-300',
+                  'cursor-pointer rounded-[10px] border px-3 py-1.5 text-[13px] font-semibold leading-[18px] transition-colors disabled:cursor-default',
+                  on ? 'border-brand-600 bg-brand-100 text-brand-700' : 'border-line bg-white text-ink hover:border-brand-300',
                 )}
               >
                 {c.label}
@@ -109,14 +109,14 @@ export function NotificationSettingsCard({
 
       {showApp && (
       <section className="rounded-3xl bg-lime p-6 text-forest">
-        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-forest text-lime">
-          <Phone className="h-6 w-6" aria-hidden />
+        <span className="flex h-[46px] w-[46px] items-center justify-center rounded-xl bg-forest text-lime">
+          <Phone className="h-5 w-5" aria-hidden />
         </span>
-        <h2 className="mt-5 text-xl font-extrabold">Jobpi App namao</h2>
-        <p className="mt-2 text-sm">Instant push notification — কোনো circular miss হবে না।</p>
-        <div className="mt-5 grid grid-cols-2 gap-2">
+        <h2 className="mt-4 text-lg font-bold">Jobpi App নামাও</h2>
+        <p className="mt-1.5 text-sm leading-[22px]">Instant push notification — কোনো circular miss হবে না।</p>
+        <div className="mt-3.5 grid grid-cols-2 gap-2">
           {['Google Play', 'App Store'].map((s) => (
-            <span key={s} className="flex h-11 items-center justify-center rounded-xl bg-forest text-sm font-bold text-white" aria-disabled>
+            <span key={s} className="flex h-9 items-center justify-center rounded-[10px] bg-forest text-sm font-semibold text-white" aria-disabled>
               {s}
             </span>
           ))}

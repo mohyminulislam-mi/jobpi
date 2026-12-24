@@ -38,17 +38,17 @@ export function InternshipApply({ internshipId, company, deadline, state }: Prop
   const [done, setDone] = useState(false);
 
   if (state.kind === 'hidden') return null;
-  if (state.kind === 'login' || state.kind === 'onboarding') return <Button href={state.href}>Apply</Button>;
+  if (state.kind === 'login' || state.kind === 'onboarding') return <Button size="sm" href={state.href}>Apply</Button>;
   if (state.kind === 'applied' || done) {
     return (
-      <Button href="/applications?tab=active" variant="mint">
+      <Button size="sm" href="/applications?tab=active" variant="mint">
         Applied
       </Button>
     );
   }
   if (state.kind === 'full') {
     return (
-      <Button disabled variant="outline">
+      <Button size="sm" disabled variant="outline">
         Seat full
       </Button>
     );
@@ -56,7 +56,7 @@ export function InternshipApply({ internshipId, company, deadline, state }: Prop
 
   return (
     <>
-      <Button onClick={() => setOpen(true)}>Apply</Button>
+      <Button size="sm" onClick={() => setOpen(true)}>Apply</Button>
       <ApplyModal
         open={open}
         onClose={() => setOpen(false)}

@@ -85,7 +85,7 @@ function ProfileFields({ company }: { company?: OwnCompany | null }) {
         <input name="website" maxLength={300} placeholder="www.company.com" defaultValue={company?.website} className={input} />
       </label>
       <label className={label}>
-        Company somporke
+        Company সম্পর্কে
         <textarea
           name="about"
           rows={5}
@@ -136,7 +136,7 @@ export function CompanySetup() {
           </p>
         )}
         <Button type="submit" disabled={busy} fullWidth>
-          {busy ? 'Toiri hocche…' : 'Company তৈরি করো'}
+          {busy ? 'তৈরি হচ্ছে…' : 'Company তৈরি করো'}
         </Button>
       </form>
     </div>
@@ -173,9 +173,9 @@ function StatusBanner({ company }: { company: OwnCompany }) {
         <p className="font-bold">{company.documents.length ? 'Verification-এর অপেক্ষায়' : 'Verification-এর কাগজ upload করো'}</p>
         <p className="mt-0.5">
           {company.requestNote
-            ? `Admin bolechen: ${company.requestNote}`
+            ? `Admin বলেছেন: ${company.requestNote}`
             : company.documents.length
-              ? 'Admin sadharonoto 1–2 kormodiboshe review koren.'
+              ? 'Admin সাধারণত ১–২ কর্মদিবসে review করেন।'
               : 'Trade License বা TIN certificate (PDF/JPG/PNG, 5 MB পর্যন্ত) দিন।'}
         </p>
       </div>
@@ -262,7 +262,7 @@ export function CompanyProfileEditor({ initial, justCreated }: { initial: OwnCom
             <ProfileFields company={company} />
           </fieldset>
           <Button type="submit" disabled={locked || busy === 'save'}>
-            {busy === 'save' ? 'Save hocche…' : 'Save changes'}
+            {busy === 'save' ? 'Save হচ্ছে…' : 'Save changes'}
           </Button>
         </form>
 

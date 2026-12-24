@@ -45,14 +45,14 @@ export default function RelatedPostsPicker({ value, onChange, selfId }) {
       {value.length > 0 && (
         <ul className="mb-2 space-y-2">
           {value.map((post) => (
-            <li key={post._id} className="flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-700">
+            <li key={post._id} className="flex items-center gap-2 rounded-xl border border-line px-3 py-2 text-sm text-ink">
               <span className="min-w-0 flex-1 truncate">{post.title}</span>
               {!isArticleLive(post) && <span className="text-xs font-medium text-amber-600">Not public</span>}
               <button
                 type="button"
                 onClick={() => onChange(value.filter((p) => p._id !== post._id))}
                 aria-label={`Remove ${post.title}`}
-                className="cursor-pointer rounded-lg p-1 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                className="cursor-pointer rounded-lg p-1 text-ink-muted transition hover:bg-rose-50 hover:text-rose-600"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -62,7 +62,7 @@ export default function RelatedPostsPicker({ value, onChange, selfId }) {
       )}
 
       <div className="relative">
-        <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" aria-hidden />
+        <Search className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-ink-muted" aria-hidden />
         <input
           id="relatedSearch"
           type="search"
@@ -77,22 +77,22 @@ export default function RelatedPostsPicker({ value, onChange, selfId }) {
       </div>
 
       {query.trim() && !full && (
-        <div className="mt-2 rounded-xl border border-slate-200 p-1" aria-live="polite">
+        <div className="mt-2 rounded-xl border border-line p-1" aria-live="polite">
           {found.search !== query.trim() ? (
-            <p className="flex items-center gap-2 px-3 py-2 text-sm text-slate-400">
-              <Loader2 className="h-4 w-4 animate-spin" /> Khujchi...
+            <p className="flex items-center gap-2 px-3 py-2 text-sm text-ink-muted">
+              <Loader2 className="h-4 w-4 animate-spin" /> খুঁজছি…
             </p>
           ) : found.error ? (
             <p className="px-3 py-2 text-sm text-rose-600">{found.error}</p>
           ) : options.length === 0 ? (
-            <p className="px-3 py-2 text-sm text-slate-400">কোনো article পাওয়া যায়নি।</p>
+            <p className="px-3 py-2 text-sm text-ink-muted">কোনো article পাওয়া যায়নি।</p>
           ) : (
             options.map((post) => (
               <button
                 key={post._id}
                 type="button"
                 onClick={() => add(post)}
-                className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-slate-700 transition hover:bg-brand-50"
+                className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-ink transition hover:bg-brand-50"
               >
                 <Plus className="h-4 w-4 shrink-0 text-brand-600" aria-hidden />
                 <span className="min-w-0 flex-1 truncate">{post.title}</span>
@@ -102,7 +102,7 @@ export default function RelatedPostsPicker({ value, onChange, selfId }) {
           )}
         </div>
       )}
-      <p className="mt-1.5 text-xs text-slate-400">খালি থাকলে same category-র article দেখাবে। Public না হওয়া পর্যন্ত draft দেখাবে না।</p>
+      <p className="mt-1.5 text-xs text-ink-muted">খালি থাকলে same category-র article দেখাবে। Public না হওয়া পর্যন্ত draft দেখাবে না।</p>
     </div>
   );
 }

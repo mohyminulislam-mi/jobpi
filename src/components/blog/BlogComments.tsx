@@ -82,7 +82,7 @@ export function BlogComments({ slug, count: initialCount, me }: Props) {
         Comments ({count})
       </h2>
       <form onSubmit={send} className="mt-5 flex items-center gap-3">
-        <UserAvatar name={me?.name ?? 'Guest'} src={me?.avatar} size="md" />
+        <UserAvatar name={me?.name ?? 'Guest'} src={me?.avatar} color="teal" size="md" />
         <label htmlFor="blog-comment" className="sr-only">
           মন্তব্য লেখো
         </label>

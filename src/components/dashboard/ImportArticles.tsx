@@ -65,7 +65,7 @@ export default function ImportArticles() {
     event.target.value = ''; // the same file can be picked again after fixing it
     if (!next) return;
     if (!/\.xlsx$/i.test(next.name) || next.size > MAX_SIZE) {
-      setNotice({ tone: 'error', text: 'Sudhu .xlsx file, 10 MB porjonto.' });
+      setNotice({ tone: 'error', text: 'শুধু .xlsx file, 10 MB পর্যন্ত।' });
       return;
     }
     setFile(next);
@@ -99,7 +99,7 @@ export default function ImportArticles() {
     <div className="space-y-6">
       <Panel title="Excel file">
         <p className="text-sm text-ink-muted">
-          .xlsx, max 10 MB, sheet name &ldquo;Blog Posts&rdquo;. Status &ldquo;Ready&rdquo; row gulo-i import hobe, shob draft hisebe.
+          .xlsx, max 10 MB, sheet name &ldquo;Blog Posts&rdquo;. Status &ldquo;Ready&rdquo; লেখা row-গুলোই import হবে, সব draft হিসেবে।
         </p>
         <input ref={inputRef} type="file" accept=".xlsx" onChange={pick} className="hidden" aria-label="Excel file" />
         <div className="mt-4 flex flex-wrap items-center gap-4">
@@ -119,14 +119,14 @@ export default function ImportArticles() {
           disabled={!!busy}
           onChange={(e) => toggleUpdate(e.target.checked)}
         />
-        <p className="text-xs text-ink-muted">Published ba scheduled article kokhono bodlay na.</p>
+        <p className="text-xs text-ink-muted">Published বা scheduled article কখনো বদলায় না।</p>
       </Panel>
 
       <Notice notice={notice} />
 
       {busy === 'preview' && (
         <p className="flex items-center gap-2 text-sm text-ink-muted">
-          <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> File porchi…
+          <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> File পড়ছি…
         </p>
       )}
 

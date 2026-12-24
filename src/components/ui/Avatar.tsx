@@ -8,10 +8,10 @@ export const avatarColors = {
   purple: 'bg-violet-500',
   indigo: 'bg-indigo-500',
   blue: 'bg-sky-500',
-  navy: 'bg-sky-800',
+  navy: 'bg-sky-700',
   pink: 'bg-pink-500',
   red: 'bg-red-500',
-  brown: 'bg-orange-700',
+  brown: 'bg-amber-700',
   slate: 'bg-slate-400',
 } as const;
 

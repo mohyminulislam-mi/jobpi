@@ -16,7 +16,7 @@ export function ApplicationsChart({ counts, current, year }: { counts: number[];
 
   return (
     <div>
-      <div className="relative flex h-56 items-end gap-2 border-b border-line sm:gap-3" onMouseLeave={() => setHover(null)}>
+      <div className="relative flex h-[190px] items-end gap-1.5 sm:gap-[13px]" onMouseLeave={() => setHover(null)}>
         {counts.map((n, i) => {
           const future = i > current;
           const recent = i >= current - 1 && i <= current;
@@ -33,7 +33,7 @@ export function ApplicationsChart({ counts, current, year }: { counts: number[];
             >
               <span
                 className={cn(
-                  'w-full rounded-t',
+                  'w-full rounded-t-lg',
                   future ? 'bg-transparent' : recent ? 'bg-brand-600' : 'bg-brand-100',
                   hover === i && !future && 'opacity-80',
                 )}
@@ -48,10 +48,11 @@ export function ApplicationsChart({ counts, current, year }: { counts: number[];
           );
         })}
       </div>
-      <div className="mt-2 flex gap-2 sm:gap-3" aria-hidden>
+      <div className="mt-2 flex gap-1.5 sm:gap-[13px]" aria-hidden>
         {MONTHS.map((m) => (
-          <span key={m} className="flex-1 text-center text-xs text-ink-muted">
-            {m}
+          <span key={m} className="min-w-0 flex-1 text-center text-[11px] text-ink-muted sm:text-xs">
+            {m[0]}
+            <span className="hidden min-[360px]:inline">{m.slice(1)}</span>
           </span>
         ))}
       </div>

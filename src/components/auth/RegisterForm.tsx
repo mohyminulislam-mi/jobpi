@@ -14,11 +14,11 @@ type Errors = Partial<Record<'name' | 'phone' | 'email' | 'password' | 'confirm'
 function validate(form: FormData): Errors {
   const v = (k: string) => String(form.get(k) ?? '').trim();
   const errors: Errors = {};
-  if (v('name').length < 2) errors.name = 'Full name dao (at least 2 letters).';
-  if (!BD_MOBILE.test(v('phone').replace(/[\s-]/g, ''))) errors.phone = 'Valid mobile number dao: 01XXXXXXXXX';
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) errors.email = 'Valid email address dao.';
+  if (v('name').length < 2) errors.name = 'পুরো নাম দাও (কমপক্ষে ২ অক্ষর)।';
+  if (!BD_MOBILE.test(v('phone').replace(/[\s-]/g, ''))) errors.phone = 'সঠিক mobile number দাও: 01XXXXXXXXX';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('email'))) errors.email = 'সঠিক email address দাও।';
   if (String(form.get('password') ?? '').length < 8) errors.password = 'Password at least 8 characters.';
-  else if (form.get('password') !== form.get('confirm')) errors.confirm = 'Password duto mileni.';
+  else if (form.get('password') !== form.get('confirm')) errors.confirm = 'Password দুটো মেলেনি।';
   if (form.get('terms') !== 'on') errors.terms = 'Terms accept করতে হবে।';
   return errors;
 }
@@ -68,12 +68,12 @@ export function RegisterForm({ next, initialRole }: { next: string | null; initi
 
   return (
     <>
-      <h1 className="text-4xl font-extrabold tracking-tight text-forest">Create free account</h1>
-      <p className="mt-2 text-lg text-ink-muted">
+      <h1 className="text-[32px] font-bold leading-10 tracking-[-0.02em] text-ink">Create free account</h1>
+      <p className="mt-1 text-base text-ink-muted">
         {role === 'student' ? 'Diploma job, govt circular — সব এক জায়গায়' : 'Verified diploma engineer hire করো'}
       </p>
 
-      <div className="mt-8">
+      <div className="mt-7">
         <RoleToggle value={role} onChange={setRole} />
       </div>
 
@@ -135,16 +135,16 @@ export function RegisterForm({ next, initialRole }: { next: string | null; initi
 
         {error && <FormMessage tone="error">{error}</FormMessage>}
 
-        <Button type="submit" size="lg" fullWidth disabled={busy} className="h-14 text-lg">
+        <Button type="submit" size="lg" fullWidth disabled={busy}>
           {busy ? 'Creating account…' : role === 'student' ? 'Create account' : 'Create employer account'}
         </Button>
       </form>
 
-      <p className="mt-8 text-center text-ink-muted">
+      <p className="mt-6 text-center text-[15px] text-ink-muted">
         Already have an account?{' '}
         <Link
           href={`/login?role=${role}${next ? `&next=${encodeURIComponent(next)}` : ''}`}
-          className="font-bold text-brand-600 hover:text-brand-700"
+          className="font-semibold text-brand-600 hover:text-brand-700"
         >
           Login
         </Link>

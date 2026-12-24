@@ -4,7 +4,7 @@ const clamp = (n: number) => Math.max(0, Math.min(100, n));
 
 interface ProgressBarProps {
   value: number; // 0–100
-  tone?: 'brand' | 'lime' | 'gradient' | 'danger' | 'warning' | 'teal' | 'slate';
+  tone?: 'brand' | 'lime' | 'gradient' | 'danger' | 'warning' | 'teal' | 'amber' | 'slate';
   size?: 'sm' | 'md';
   /** Track colour; use "dark" on forest cards. */
   track?: 'light' | 'dark';
@@ -19,6 +19,7 @@ const fills = {
   danger: 'bg-danger',
   warning: 'bg-amber-600',
   teal: 'bg-teal-600',
+  amber: 'bg-amber-500',
   slate: 'bg-slate-400',
 };
 
@@ -38,7 +39,7 @@ export function ProgressBar({ value, tone = 'brand', size = 'sm', track = 'light
 }
 
 /** "94%" profile-match circle. */
-export function MatchRing({ value, size = 44, className }: { value: number; size?: number; className?: string }) {
+export function MatchRing({ value, size = 38, className }: { value: number; size?: number; className?: string }) {
   const stroke = 4;
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
@@ -59,7 +60,7 @@ export function MatchRing({ value, size = 44, className }: { value: number; size
           className="stroke-brand-600"
         />
       </svg>
-      <span className="absolute text-[11px] font-bold text-brand-700">{Math.round(v)}%</span>
+      <span className="absolute text-[10px] font-extrabold text-brand-600">{Math.round(v)}%</span>
     </span>
   );
 }

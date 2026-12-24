@@ -18,6 +18,7 @@ import {
   // Text
   Paragraph,
   Heading,
+  HeadingButtonsUI,
   Bold,
   Italic,
   Underline,
@@ -112,6 +113,7 @@ const PLUGINS = [
   PasteFromOffice,
   Paragraph,
   Heading,
+  HeadingButtonsUI,
   Bold,
   Italic,
   Underline,
@@ -166,28 +168,30 @@ const BASE_CONFIG = {
 
   toolbar: {
     items: [
+      // Design 35 order first, the rest goes behind the "⋮" button
+      "heading2",
+      "heading3",
+      "bold",
+      "italic",
+      "underline",
+      "bulletedList",
+      "numberedList",
+      "blockQuote",
+      "link",
+      "insertTable",
+      "insertImage",
+      "|",
       "undo",
       "redo",
       "|",
       "heading",
-      "|",
-      "bold",
-      "italic",
-      "underline",
       "strikethrough",
-      "link",
-      "|",
-      "bulletedList",
-      "numberedList",
       "todoList",
       "outdent",
       "indent",
       "alignment",
       "|",
-      "insertImage",
       "mediaEmbed",
-      "insertTable",
-      "blockQuote",
       "codeBlock",
       "horizontalLine",
       "|",
@@ -210,8 +214,8 @@ const BASE_CONFIG = {
     shouldNotGroupWhenFull: false,
   },
 
-  // Keep the toolbar visible below the sticky 64px dashboard top bar
-  ui: { viewportOffset: { top: 64 } },
+  // Keep the toolbar visible below the sticky 69px dashboard top bar
+  ui: { viewportOffset: { top: 69 } },
 
   heading: {
     options: [
@@ -306,15 +310,19 @@ export default function BlogEditor({ initialData = "", onChange }) {
   const readingTime = Math.max(1, Math.ceil(stats.words / WORDS_PER_MINUTE));
 
   return (
-    <div className="blog-editor rounded-xl border border-slate-200">
+    <div className="blog-editor">
       <CKEditor
         editor={ClassicEditor}
         config={config}
         data={initialData}
+        // Same text styles as the public article (.blog-content in globals.css)
+        onReady={(editor) =>
+          editor.editing.view.change((writer) => writer.addClass("blog-content", editor.editing.view.document.getRoot()))
+        }
         onChange={(_event, editor) => onChange(editor.getData())}
       />
 
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-slate-200 bg-slate-50 px-4 py-2 text-xs text-slate-500">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 px-5 pb-4 text-xs text-ink-muted sm:px-[26px]">
         <span>{stats.words.toLocaleString()} words</span>
         <span>{stats.characters.toLocaleString()} characters</span>
         <span>~{readingTime} min read</span>

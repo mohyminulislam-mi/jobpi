@@ -118,7 +118,7 @@ export function ApplicationsBoard({
 
   return (
     <>
-      <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
+      <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
         <StatCard label="Total Applied" value={applications.length + internshipApps.length} />
         <StatCard
           label="Viewed"
@@ -129,7 +129,7 @@ export function ApplicationsBoard({
         <StatCard label="Saved Jobs" value={groups.saved} />
       </div>
 
-      <div className="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="mt-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div role="tablist" aria-label="Filter applications" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:mx-0 lg:px-0 lg:pb-0">
           {TABS.map((t) => (
             <button
@@ -142,7 +142,7 @@ export function ApplicationsBoard({
                 syncUrl({ tab: t.key });
               }}
               className={cn(
-                'shrink-0 rounded-xl border px-4 py-2.5 text-sm font-semibold transition-colors',
+                'shrink-0 cursor-pointer rounded-[10px] border px-3.5 py-2 text-sm font-semibold transition-colors',
                 tab === t.key ? 'border-forest bg-forest text-white' : 'border-line bg-white text-ink-muted hover:text-ink',
               )}
             >
@@ -160,11 +160,12 @@ export function ApplicationsBoard({
           }}
           placeholder="Search applications"
           aria-label="Search applications"
-          wrapperClassName="lg:w-80"
+          className="!h-10"
+          wrapperClassName="lg:w-60"
         />
       </div>
 
-      <div className="mt-5 space-y-4" role="tabpanel">
+      <div className="mt-4 space-y-4" role="tabpanel">
         {cards.map((c) => c.el)}
         {list.circulars.map((s) => (
           <CircularTrackCard key={s.targetId} entry={s} />

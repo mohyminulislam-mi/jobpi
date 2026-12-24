@@ -7,7 +7,7 @@ export type ButtonVariant = 'primary' | 'dark' | 'lime' | 'mint' | 'outline' | '
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'icon';
 
 const base =
-  'inline-flex items-center justify-center gap-2 font-semibold whitespace-nowrap transition-colors select-none ' +
+  'inline-flex cursor-pointer items-center justify-center gap-2 font-semibold whitespace-nowrap transition-colors select-none ' +
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 ' +
   'disabled:opacity-50 disabled:pointer-events-none';
 
@@ -22,10 +22,10 @@ const variants: Record<ButtonVariant, string> = {
 };
 
 const sizes: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 text-xs rounded-lg',
-  md: 'h-10 px-4 text-sm rounded-xl',
-  lg: 'h-12 px-6 text-base rounded-xl',
-  icon: 'h-10 w-10 rounded-xl',
+  sm: 'h-9 px-3.5 text-sm rounded-[10px]',
+  md: 'h-11 px-5 text-[15px] rounded-xl',
+  lg: 'h-[52px] px-7 text-[15px] rounded-[14px]',
+  icon: 'h-11 w-11 rounded-xl',
 };
 
 interface CommonProps {
@@ -57,7 +57,7 @@ export function Button(props: ButtonProps) {
   } = props;
 
   const classes = cn(base, variants[variant], sizes[size], fullWidth && 'w-full', className);
-  const iconSize = size === 'sm' ? 'h-3.5 w-3.5' : 'h-4 w-4';
+  const iconSize = size === 'lg' ? 'h-[18px] w-[18px]' : 'h-4 w-4';
   const content = (
     <>
       {Icon && <Icon className={cn(iconSize, 'shrink-0')} aria-hidden />}

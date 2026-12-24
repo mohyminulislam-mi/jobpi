@@ -26,15 +26,15 @@ export function StatsStrip({ stats }: { stats: Stats }) {
   return (
     <section className="bg-forest text-white">
       <Container>
-        <dl className="grid grid-cols-2 gap-x-6 gap-y-8 py-10 sm:grid-cols-3 lg:grid-cols-5">
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-8 py-9 sm:grid-cols-3 lg:flex lg:justify-around">
           {items.map(({ icon: Icon, value, label }) => (
             <div key={label} className="flex items-center gap-3 sm:gap-4">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-lime sm:h-12 sm:w-12">
-                <Icon className="h-5 w-5" aria-hidden />
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-lime/[0.12] text-lime sm:h-[52px] sm:w-[52px]">
+                <Icon className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden />
               </span>
               <div>
-                <dd className="text-xl font-extrabold leading-none sm:text-3xl">{value}</dd>
-                <dt className="mt-1 text-xs text-white/60">{label}</dt>
+                <dd className="text-xl font-extrabold leading-none tracking-[-0.02em] sm:text-[30px]">{value}</dd>
+                <dt className="mt-1.5 text-xs text-white/60 sm:text-sm">{label}</dt>
               </div>
             </div>
           ))}

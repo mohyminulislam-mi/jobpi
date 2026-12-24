@@ -9,8 +9,8 @@ export function StatCard({
   helper,
   onClick,
   badge,
-  iconColor = 'text-slate-600',
-  iconBg = 'bg-slate-100',
+  iconColor = 'text-ink-soft',
+  iconBg = 'bg-chip',
   className = ''
 }) {
   const isClickable = Boolean(onClick);
@@ -18,12 +18,12 @@ export function StatCard({
   return (
     <div
       onClick={onClick}
-      className={`bg-white rounded-xl border border-slate-200 p-4 sm:p-5 shadow-2xs transition-all duration-150 ${
-        isClickable ? 'cursor-pointer hover:border-slate-300 hover:shadow-xs hover:-translate-y-0.5' : ''
+      className={`bg-white rounded-xl border border-line p-4 sm:p-5 shadow-2xs transition-all duration-150 ${
+        isClickable ? 'cursor-pointer hover:border-line hover:shadow-xs hover:-translate-y-0.5' : ''
       } ${className}`}
     >
       <div className="flex items-center justify-between gap-3 mb-2">
-        <span className="text-xs font-medium text-slate-500 truncate">{label}</span>
+        <span className="text-xs font-medium text-ink-muted truncate">{label}</span>
         {Icon && (
           <div className={`p-2 rounded-lg ${iconBg} ${iconColor} shrink-0`}>
             <Icon className="w-4 h-4" />
@@ -32,11 +32,11 @@ export function StatCard({
       </div>
 
       <div className="flex items-baseline justify-between gap-2">
-        <span className="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight font-mono tabular-nums">
+        <span className="text-2xl sm:text-3xl font-bold text-ink tracking-tight font-mono tabular-nums">
           {value}
         </span>
         {badge && (
-          <span className="text-xs px-2 py-0.5 rounded-full font-medium bg-slate-100 text-slate-700">
+          <span className="text-xs px-2 py-0.5 rounded-full font-medium bg-chip text-ink-soft">
             {badge}
           </span>
         )}
@@ -53,7 +53,7 @@ export function StatCard({
               {trend}
             </span>
           )}
-          {helper && <span className="text-slate-500 truncate">{helper}</span>}
+          {helper && <span className="text-ink-muted truncate">{helper}</span>}
         </div>
       )}
     </div>

@@ -54,28 +54,27 @@ export default async function BlogPage(props: Props) {
         title="Career Blog"
         subtitle="Exam prep, CV tips, salary guide আর industrial attachment — diploma engineer-দের জন্য দরকারি সব লেখা।"
         breadcrumb={[{ label: 'Home', href: '/' }, { label: 'Blog' }]}
-        overlap={Boolean(featured)}
       />
-      <Container className={cn('pb-24', featured ? 'relative -mt-14' : 'pt-10')}>
+      <Container className={cn('pb-24', featured ? 'relative -mt-[30px]' : 'pt-8')}>
         {featured && (
-          <article className="group relative grid gap-8 rounded-3xl border border-line bg-white p-5 shadow-card md:grid-cols-[1.3fr_1fr] md:items-center md:p-8">
-            <BlogCover post={featured} size="lg" className="aspect-[2/1] md:aspect-auto md:h-[340px]" />
+          <article className="group relative grid gap-6 rounded-2xl border border-line bg-white p-4 shadow-card md:grid-cols-[1.3fr_1fr] md:items-center md:gap-[30px] md:p-[30px]">
+            <BlogCover post={featured} size="lg" className="aspect-[2/1] md:aspect-auto md:h-[330px]" />
             <div>
-              <span className="rounded-md bg-lime px-2.5 py-1 text-xs font-bold text-forest">Featured</span>
-              <h2 className="mt-4 text-2xl font-extrabold leading-tight text-forest md:text-4xl">
+              <span className="rounded-lg bg-lime px-[9px] py-1 text-xs font-bold text-forest">Featured</span>
+              <h2 className="mt-3.5 text-2xl font-extrabold leading-[1.25] tracking-[-0.02em] text-forest md:text-[32px]">
                 <Link href={`/blog/${featured.slug}`} className="after:absolute after:inset-0 group-hover:text-brand-700">
                   {featured.title}
                 </Link>
               </h2>
-              <p className="mt-4 text-ink-muted">{featured.excerpt}</p>
-              <div className="mt-6">
+              <p className="mt-3.5 text-base leading-[26px] text-ink-muted">{featured.excerpt}</p>
+              <div className="mt-5">
                 <AuthorBadge name={featured.author} sub={`${formatDhakaDate(featured.publishedAt)} · ${featured.readMinutes} min read`} />
               </div>
             </div>
           </article>
         )}
 
-        <nav aria-label="Blog categories" className={cn('flex flex-wrap gap-3', featured && 'mt-10')}>
+        <nav aria-label="Blog categories" className={cn('flex flex-wrap gap-2', featured && 'mt-10')}>
           {[{ key: '' as const, label: 'All' }, ...BLOG_CATEGORIES].map((c) => {
             const active = c.key === category;
             return (
@@ -84,8 +83,8 @@ export default async function BlogPage(props: Props) {
                 href={href({ category: c.key, q })}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'rounded-full border px-5 py-2 text-sm font-semibold transition-colors',
-                  active ? 'border-forest bg-forest text-white' : 'border-line bg-white text-ink hover:border-brand-300',
+                  'inline-flex h-[38px] items-center rounded-full border px-[17px] text-sm font-semibold transition-colors',
+                  active ? 'border-forest bg-forest text-white' : 'border-line bg-white text-ink-soft hover:border-brand-300',
                 )}
               >
                 {c.label}
@@ -94,7 +93,7 @@ export default async function BlogPage(props: Props) {
           })}
         </nav>
 
-        <div className="mt-8 grid items-start gap-8 lg:grid-cols-[1fr_340px]">
+        <div className="mt-[26px] grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div>
             {q && (
               <p className="mb-5 text-ink-muted">
@@ -105,7 +104,7 @@ export default async function BlogPage(props: Props) {
               </p>
             )}
             {posts.length ? (
-              <div className="grid gap-6 sm:grid-cols-2">
+              <div className="grid gap-[22px] sm:grid-cols-2">
                 {posts.map((p) => (
                   <BlogCard key={p.id} post={p} />
                 ))}
@@ -122,8 +121,8 @@ export default async function BlogPage(props: Props) {
             />
           </div>
 
-          <aside className="flex flex-col gap-6">
-            <form action="/blog" role="search" className="rounded-3xl border border-line bg-white p-5 shadow-card">
+          <aside className="flex flex-col gap-5">
+            <form action="/blog" role="search" className="rounded-2xl border border-line bg-white p-5 shadow-card">
               {category && <input type="hidden" name="category" value={category} />}
               <label htmlFor="blog-q" className="sr-only">
                 Search articles
@@ -142,18 +141,18 @@ export default async function BlogPage(props: Props) {
             </form>
 
             {popular.length > 0 && (
-              <section aria-labelledby="popular" className="rounded-3xl border border-line bg-white p-6 shadow-card">
-                <h2 id="popular" className="text-lg font-bold text-forest">
+              <section aria-labelledby="popular" className="rounded-2xl border border-line bg-white p-6 shadow-card">
+                <h2 id="popular" className="text-[17px] font-bold text-forest">
                   Popular Posts
                 </h2>
-                <ol className="mt-4 divide-y divide-line">
+                <ol className="mt-3 divide-y divide-line">
                   {popular.map((p, i) => (
-                    <li key={p.slug} className="flex gap-3 py-4 first:pt-0 last:pb-0">
-                      <span aria-hidden className="text-2xl font-light text-brand-600">
+                    <li key={p.slug} className="flex gap-3 py-3.5 first:pt-0 last:pb-0">
+                      <span aria-hidden className="text-2xl font-extrabold leading-7 text-transparent [-webkit-text-stroke:1px_theme(colors.brand.600)]">
                         {String(i + 1).padStart(2, '0')}
                       </span>
                       <div>
-                        <Link href={`/blog/${p.slug}`} className="font-semibold leading-snug text-forest hover:text-brand-700">
+                        <Link href={`/blog/${p.slug}`} className="text-[15px] font-semibold leading-[22px] text-forest hover:text-brand-700">
                           {p.title}
                         </Link>
                         <p className="mt-1 text-xs text-ink-muted">{formatDhakaDate(p.publishedAt)}</p>

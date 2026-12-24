@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Logo } from '@/components/site/Logo';
+import { PiMark } from '@/components/site/PiMark';
 import type { SiteStats } from '@/lib/db';
 import { toBanglaDigits } from '@/lib/format';
 import { statText } from '@/lib/stats';
@@ -19,40 +20,35 @@ export function AuthShell({ stats, children }: { stats: SiteStats | null; childr
 
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
-      <aside className="relative hidden flex-col overflow-hidden bg-hero-forest px-14 py-12 text-white lg:flex xl:px-20">
+      <aside className="relative hidden flex-col overflow-hidden bg-hero-forest px-12 py-[60px] text-white lg:flex xl:px-[70px]">
         <Logo tone="dark" />
 
-        <div className="mt-24">
-          <h1 className="text-5xl font-extrabold leading-[1.05] tracking-tight xl:text-6xl">
+        <div className="mt-[88px]">
+          <h1 className="text-[42px] font-bold leading-[1.15] tracking-[-0.03em] xl:text-5xl xl:leading-[1.15]">
             Your diploma.
             <br />
             <span className="text-lime">Your career.</span>
           </h1>
-          <p className="mt-6 max-w-md text-lg leading-relaxed text-white/70">
+          <p className="mt-5 max-w-[470px] text-[17px] leading-[27px] text-white/65">
             {jobs ? `${toBanglaDigits(jobs)}টি diploma job, govt circular` : 'Diploma job, govt circular'} আর industrial attachment — সব এক জায়গায়।
           </p>
           {numbers.length > 0 && (
-            <dl className="mt-10 flex gap-10">
+            <dl className="mt-9 flex gap-8">
               {numbers.map((s) => (
                 <div key={s.label} className="flex flex-col-reverse">
-                  <dt className="text-sm text-white/60">{s.label}</dt>
-                  <dd className="text-3xl font-extrabold text-lime">{s.value}</dd>
+                  <dt className="text-[13px] text-white/60">{s.label}</dt>
+                  <dd className="text-[28px] font-bold leading-9 text-lime">{s.value}</dd>
                 </div>
               ))}
             </dl>
           )}
         </div>
 
-        <span
-          className="pointer-events-none absolute -bottom-24 right-0 select-none font-serif text-[22rem] font-bold leading-none text-white/[0.04]"
-          aria-hidden
-        >
-          π
-        </span>
+        <PiMark className="pointer-events-none absolute -bottom-10 -right-9 h-[286px] text-lime/[0.1]" />
       </aside>
 
       <section className="flex flex-col justify-center bg-white px-5 py-10 sm:px-10">
-        <div className="mx-auto w-full max-w-md">
+        <div className="mx-auto w-full max-w-[480px]">
           <Logo className="mb-10 lg:hidden" />
           {children}
         </div>

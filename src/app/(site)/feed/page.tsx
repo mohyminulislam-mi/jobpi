@@ -106,12 +106,61 @@ export default async function FeedPage(props: { searchParams: Promise<Search> })
   ];
   const activeTab = tag || postId ? null : view;
 
+  // Under the composer (design 04): tabs, then what the list is filtered by.
+  const listHeader = (
+    <>
+      <nav aria-label="Feed tabs" className="-mx-4 overflow-x-auto px-4 scrollbar-hide sm:mx-0 sm:px-0">
+        <ul className="flex gap-2">
+          {tabs.map((t) => (
+            <li key={t.view} className={cn(t.wide && 'xl:hidden')}>
+              <Link
+                href={feedHref(t.view)}
+                aria-current={activeTab === t.view ? 'page' : undefined}
+                className={cn(
+                  'inline-flex h-[38px] items-center whitespace-nowrap rounded-full border px-4 text-sm font-semibold transition-colors',
+                  activeTab === t.view ? 'border-forest bg-forest text-white' : 'border-line bg-white text-ink-soft hover:bg-brand-50',
+                )}
+              >
+                {t.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      {(tag || tech) && (
+        <div className="flex items-center justify-between rounded-2xl bg-brand-100 px-5 py-3">
+          <p className="font-semibold text-ink">
+            {tag ? (
+              <>
+                Posts with <span className="text-brand-700">#{tag}</span>
+              </>
+            ) : (
+              <>{TECHNOLOGY_BY_KEY[tech!].label} posts</>
+            )}
+          </p>
+          <Link href="/feed" className="inline-flex items-center gap-1 text-sm font-semibold text-ink-muted hover:text-ink">
+            <X className="h-4 w-4" aria-hidden /> Clear
+          </Link>
+        </div>
+      )}
+      {view === 'poly' && institute && !tag && (
+        <p className="text-sm text-ink-muted">{shortInstitute(institute)}-এর student ও alumni-দের post।</p>
+      )}
+      {postId && !focusPost && (
+        <p role="status" className="rounded-2xl border border-line bg-white px-5 py-3 text-sm text-ink-muted">
+          এই post-টি আর নেই — হয়তো মুছে ফেলা হয়েছে।
+        </p>
+      )}
+    </>
+  );
+
   const empty = emptyFor(view, { loggedIn: Boolean(user), hasProfile: Boolean(profile), tag });
   const shareable = (employerJobs ?? []).filter((j) => j.status === 'active').map((j) => ({ id: j.id, title: j.title }));
 
   return (
     <div className="flex-1 bg-page py-6 lg:py-8">
-      <Container className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[300px_minmax(0,1fr)_340px]">
+      <Container className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[290px_minmax(0,1fr)_320px]">
         {/* Left rail */}
         <aside className="hidden space-y-5 xl:block" aria-label="Your profile">
           {user ? (
@@ -124,50 +173,6 @@ export default async function FeedPage(props: { searchParams: Promise<Search> })
 
         {/* Feed */}
         <section aria-label="Posts" className="min-w-0 space-y-5">
-          <nav aria-label="Feed tabs" className="-mx-4 overflow-x-auto px-4 sm:mx-0 sm:px-0">
-            <ul className="flex gap-2 pb-1">
-              {tabs.map((t) => (
-                <li key={t.view} className={cn(t.wide && 'xl:hidden')}>
-                  <Link
-                    href={feedHref(t.view)}
-                    aria-current={activeTab === t.view ? 'page' : undefined}
-                    className={cn(
-                      'inline-flex h-11 items-center whitespace-nowrap rounded-full border px-5 text-[15px] font-semibold transition-colors',
-                      activeTab === t.view ? 'border-forest bg-forest text-white' : 'border-line bg-white text-ink hover:bg-brand-50',
-                    )}
-                  >
-                    {t.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-
-          {(tag || tech) && (
-            <div className="flex items-center justify-between rounded-2xl border border-brand-200 bg-brand-50 px-5 py-3">
-              <p className="font-semibold text-ink">
-                {tag ? (
-                  <>
-                    Posts with <span className="text-brand-700">#{tag}</span>
-                  </>
-                ) : (
-                  <>{TECHNOLOGY_BY_KEY[tech!].label} posts</>
-                )}
-              </p>
-              <Link href="/feed" className="inline-flex items-center gap-1 text-sm font-semibold text-ink-muted hover:text-ink">
-                <X className="h-4 w-4" aria-hidden /> Clear
-              </Link>
-            </div>
-          )}
-          {view === 'poly' && institute && !tag && (
-            <p className="text-sm text-ink-muted">{shortInstitute(institute)}-এর student ও alumni-দের post।</p>
-          )}
-          {postId && !focusPost && (
-            <p role="status" className="rounded-2xl border border-line bg-white px-5 py-3 text-sm text-ink-muted">
-              এই post-টি আর নেই — হয়তো মুছে ফেলা হয়েছে।
-            </p>
-          )}
-
           {page ? (
             <FeedStream
               key={`${view}|${tag ?? ''}|${tech ?? ''}|${postId ?? ''}`}
@@ -178,10 +183,14 @@ export default async function FeedPage(props: { searchParams: Promise<Search> })
               jobs={shareable}
               ad={adF01View}
               empty={empty}
+              header={listHeader}
               showComposer={!tag && ['all', 'network', 'mine', 'exam', 'tips', 'qa', 'site', 'tech', 'poly'].includes(view)}
             />
           ) : (
-            <EmptyState title="Feed load করা গেল না" description="Server-এ সমস্যা। একটু পরে আবার চেষ্টা করো।" />
+            <>
+              {listHeader}
+              <EmptyState title="Feed load করা গেল না" description="Server-এ সমস্যা। একটু পরে আবার চেষ্টা করো।" />
+            </>
           )}
         </section>
 
@@ -214,7 +223,7 @@ function emptyFor(view: FeedView, ctx: { loggedIn: boolean; hasProfile: boolean;
       return ctx.hasProfile || !ctx.loggedIn
         ? { title: 'এখানে এখনো কোনো post নেই', description: 'প্রথম post-টা তুমি করো।' }
         : {
-            title: 'Diploma details dao',
+            title: 'Diploma details দাও',
             description: 'Technology আর polytechnic দিলে তোমার group-এর post দেখাবো।',
             action: (
               <Button href="/onboarding?step=diploma&next=/feed" size="md">

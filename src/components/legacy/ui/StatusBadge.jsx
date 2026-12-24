@@ -16,7 +16,7 @@ export function StatusBadge({ status, className = '' }) {
 
   const normalized = status.toLowerCase();
 
-  let styles = 'bg-slate-100 text-slate-700 border-slate-200';
+  let styles = 'bg-chip text-ink-soft border-line';
   let Icon = HelpCircle;
 
   switch (normalized) {
@@ -53,15 +53,15 @@ export function StatusBadge({ status, className = '' }) {
     case 'retired':
     case 'disposed':
     case 'inactive':
-      styles = 'bg-slate-100 text-slate-600 border-slate-200';
+      styles = 'bg-chip text-ink-soft border-line';
       Icon = Archive;
       break;
     case 'disabled':
-      styles = 'bg-slate-100 text-slate-500 border-slate-200';
+      styles = 'bg-chip text-ink-muted border-line';
       Icon = Ban;
       break;
     default:
-      styles = 'bg-slate-100 text-slate-700 border-slate-200';
+      styles = 'bg-chip text-ink-soft border-line';
       Icon = HelpCircle;
   }
 

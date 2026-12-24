@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { FileText, Loader2, MessageCircle, Pin, Plus, ShieldAlert, Sparkles, Users, X } from 'lucide-react';
+import { FileText, Loader2, MessageCircle, Pin, Plus, ShieldCheck, Sparkles, Users, X } from 'lucide-react';
 
 import { apiRequest } from '@/lib/api';
 import { cn } from '@/lib/cn';
@@ -11,7 +11,7 @@ import { UserAvatar } from '@/components/ui/Avatar';
 import { Toggle } from '@/components/ui/Choice';
 import { Modal } from '@/components/ui/Modal';
 import { SIDEBAR_BADGES_EVENT } from '@/components/layout/Sidebar';
-import { AdminHeader, KpiCard, Notice, Panel, SearchInput, StatusTabs, useDebounced, type Kpi, type NoticeState } from './adminUi';
+import { AdminHeader, KpiCard, Notice, Panel, rowButtonClass, SearchInput, selectClass, StatusTabs, textareaClass, toggleRowClass, useDebounced, type Kpi, type NoticeState } from './adminUi';
 
 /* Social Feed Moderation (design 36). Server: /api/admin/feed/*. */
 
@@ -80,21 +80,21 @@ const TABS: { key: Tab; label: string }[] = [
 const REASON: Record<string, { label: string; tone: string }> = {
   spam: { label: 'Spam / Scam', tone: 'bg-danger-soft text-danger' },
   fakeJob: { label: 'Fake job', tone: 'bg-danger-soft text-danger' },
-  harassment: { label: 'Harassment / Defamation', tone: 'bg-orange-50 text-orange-700' },
+  harassment: { label: 'Harassment / Defamation', tone: 'bg-orange-100 text-orange-700' },
 };
 
 const HIDDEN_BY: Record<string, string> = {
   reports: 'Auto-hidden (reports)',
   filter: 'Held by spam filter',
-  approval: 'Poll — approval lagbe',
+  approval: 'Poll — approval লাগবে',
   admin: 'Removed by admin',
   author: 'Deleted by author',
 };
 
 const RULES: { key: keyof Rules; label: string; description?: string }[] = [
-  { key: 'spamFilter', label: 'AI spam filter', description: 'Spam score ≥ 80% hole post review-e jay' },
+  { key: 'spamFilter', label: 'AI spam filter', description: 'Spam score ≥ 80% হলে post review-এ যায়' },
   { key: 'blockPhone', label: 'Block phone numbers in posts' },
-  { key: 'blockLinksNewUsers', label: 'Block external links (new users)', description: '7 diner kom purono account' },
+  { key: 'blockLinksNewUsers', label: 'Block external links (new users)', description: '৭ দিনের কম পুরনো account' },
   { key: 'autoHide', label: 'Auto-hide after N reports' },
   { key: 'pollApproval', label: 'Require approval for polls' },
 ];
@@ -104,11 +104,11 @@ const RULES: { key: keyof Rules; label: string; description?: string }[] = [
 function PostCard({ p, onAct, busy }: { p: ModPost; onAct: (p: ModPost, a: Action) => void; busy: boolean }) {
   const score = Math.round(p.spamScore * 100);
   return (
-    <article className="rounded-2xl border border-line bg-white p-6 shadow-card">
-      <header className="flex items-start gap-3">
+    <article className="rounded-2xl border border-line bg-white p-5 shadow-card sm:px-[22px]">
+      <header className="flex items-center gap-3">
         <UserAvatar name={p.author.name} src={p.author.avatar ?? undefined} />
         <div className="min-w-0 flex-1">
-          <p className="font-bold text-ink">
+          <p className="text-[15px] font-semibold leading-5 text-ink">
             {p.author.username ? (
               <a href={`/u/${p.author.username}`} target="_blank" rel="noopener noreferrer" className="hover:underline">
                 {p.author.name}
@@ -118,19 +118,19 @@ function PostCard({ p, onAct, busy }: { p: ModPost; onAct: (p: ModPost, a: Actio
             )}
             {p.author.banned && <span className="ml-2 rounded-md bg-ink px-1.5 py-0.5 text-xs font-bold text-white">Banned</span>}
           </p>
-          <p className="text-sm text-ink-muted">
-            {p.author.role === 'employer' ? 'Employer' : 'Student'} · Post · {timeAgo(p.createdAt)}
+          <p className="text-xs leading-4 text-ink-muted">
+            Post · {p.author.role === 'employer' ? 'Employer' : 'Student'} · {timeAgo(p.createdAt)}
           </p>
         </div>
         {p.reports > 0 && (
-          <span className="rounded-lg bg-danger-soft px-2.5 py-1 text-sm font-bold text-danger">
+          <span className="rounded-lg bg-danger-soft px-[9px] py-1 text-xs font-semibold text-danger">
             {p.reports} report{p.reports > 1 ? 's' : ''}
           </span>
         )}
       </header>
 
-      <div className="mt-4 rounded-xl bg-page px-5 py-4">
-        <p className="whitespace-pre-line break-words text-ink">{p.content}</p>
+      <div className="mt-3 rounded-xl bg-page px-3.5 py-3">
+        <p className="whitespace-pre-line break-words text-[15px] leading-6 text-ink">{p.content}</p>
         {p.poll && (
           <ul className="mt-2 space-y-1 text-sm text-ink-muted">
             {p.poll.map((o) => (
@@ -153,47 +153,47 @@ function PostCard({ p, onAct, busy }: { p: ModPost; onAct: (p: ModPost, a: Actio
         )}
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-1.5">
           {p.reasons.map((r) => (
-            <span key={r.reason} className={cn('rounded-lg px-2.5 py-1 text-sm font-semibold', REASON[r.reason]?.tone)}>
+            <span key={r.reason} className={cn('rounded-lg px-[9px] py-1 text-xs font-semibold', REASON[r.reason]?.tone)}>
               {REASON[r.reason]?.label ?? r.reason}
               {r.count > 1 && ` ×${r.count}`}
             </span>
           ))}
           {score > 0 && (
-            <span title={p.spamReasons.join(', ')} className="rounded-lg bg-violet-50 px-2.5 py-1 text-sm font-semibold text-violet-700">
+            <span title={p.spamReasons.join(', ')} className="rounded-lg bg-violet-100 px-[9px] py-1 text-xs font-semibold text-violet-700">
               AI: {score}% spam
             </span>
           )}
-          {p.status !== 'visible' && <span className="rounded-lg bg-amber-50 px-2.5 py-1 text-sm font-semibold text-amber-700">{HIDDEN_BY[p.hiddenBy] ?? 'Hidden'}</span>}
+          {p.status !== 'visible' && <span className="rounded-lg bg-amber-100 px-[9px] py-1 text-xs font-semibold text-amber-700">{HIDDEN_BY[p.hiddenBy] ?? 'Hidden'}</span>}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           {busy && <Loader2 className="h-5 w-5 animate-spin text-brand-600" aria-hidden />}
           {p.status !== 'removed' && (
-            <Button size="sm" variant="dark" onClick={() => onAct(p, 'remove')} disabled={busy}>
+            <Button size="sm" className={rowButtonClass} variant="dark" onClick={() => onAct(p, 'remove')} disabled={busy}>
               Remove post
             </Button>
           )}
           {p.status !== 'removed' && (
-            <Button size="sm" variant="outline" onClick={() => onAct(p, 'warn')} disabled={busy}>
+            <Button size="sm" className={rowButtonClass} variant="outline" onClick={() => onAct(p, 'warn')} disabled={busy}>
               Warn user
             </Button>
           )}
           {!p.author.banned && (
-            <Button size="sm" variant="outline" onClick={() => onAct(p, 'ban')} disabled={busy}>
+            <Button size="sm" className={rowButtonClass} variant="outline" onClick={() => onAct(p, 'ban')} disabled={busy}>
               Ban
             </Button>
           )}
           {p.status === 'visible' ? (
             p.reports > 0 && (
-              <Button size="sm" variant="ghost" onClick={() => onAct(p, 'dismiss')} disabled={busy}>
+              <Button size="sm" className={rowButtonClass} variant="ghost" onClick={() => onAct(p, 'dismiss')} disabled={busy}>
                 Dismiss
               </Button>
             )
           ) : (
             p.hiddenBy !== 'author' && (
-              <Button size="sm" variant="ghost" onClick={() => onAct(p, 'restore')} disabled={busy}>
+              <Button size="sm" className={rowButtonClass} variant="ghost" onClick={() => onAct(p, 'restore')} disabled={busy}>
                 {p.hiddenBy === 'approval' || p.hiddenBy === 'filter' ? 'Approve' : 'Restore'}
               </Button>
             )
@@ -325,54 +325,54 @@ export default function FeedModerationAdmin({ initialTab = 'reported' }: { initi
 
   const counts = overview?.counts;
   const confirmText: Record<Action, string> = {
-    remove: 'Post remove korbe? Author notification pabe.',
-    warn: 'User-ke warning notification jabe; post thakbe.',
-    ban: 'Post remove hobe ar account ban — sob device theke logout.',
+    remove: 'Post remove করবে? Author notification পাবে।',
+    warn: 'User-এর কাছে warning notification যাবে; post থাকবে।',
+    ban: 'Post remove হবে আর account ban হবে, সব device থেকে logout।',
     restore: '',
     dismiss: '',
   };
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-6">
+    <div className="mx-auto max-w-[1400px] space-y-[22px]">
       <AdminHeader
         crumb="Content › Social Feed"
         title="Social Feed Moderation"
         actions={
-          <select value={days} onChange={(e) => setDays(Number(e.target.value))} aria-label="Range" className="h-11 rounded-xl border border-line bg-white px-4 text-sm font-semibold">
-            <option value={7}>Last 7 days</option>
-            <option value={30}>Last 30 days</option>
-          </select>
+          <>
+            {tab !== 'hashtags' && <SearchInput value={query} onChange={setQuery} placeholder={tab === 'comments' ? 'Search comments' : 'Search posts'} className="w-[222px]" />}
+            <select value={days} onChange={(e) => setDays(Number(e.target.value))} aria-label="Range" className={selectClass}>
+              <option value={7}>Last 7 days</option>
+              <option value={30}>Last 30 days</option>
+            </select>
+          </>
         }
       />
 
-      <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-[18px] sm:grid-cols-2 xl:grid-cols-4">
         {overview ? (
           <>
-            <KpiCard icon={MessageCircle} tone="bg-brand-50 text-brand-600" kpi={overview.kpis.posts} label={days === 7 ? 'Posts this week' : 'Posts (30 days)'} period="vs last period" />
-            <KpiCard icon={Users} tone="bg-violet-50 text-violet-600" kpi={overview.kpis.posters} label="Active posters" period="vs last period" />
-            <KpiCard icon={ShieldAlert} tone="bg-danger-soft text-danger" kpi={overview.kpis.reported} label="Reported posts" period="vs last period" />
-            <KpiCard icon={Sparkles} tone="bg-amber-50 text-amber-600" kpi={overview.kpis.autoRemoved} label="Held by spam filter" period="vs last period" />
+            <KpiCard icon={MessageCircle} tone="bg-brand-600/10 text-brand-600" kpi={overview.kpis.posts} label={days === 7 ? 'Posts this week' : 'Posts (30 days)'} period="vs last period" />
+            <KpiCard icon={Users} tone="bg-indigo-500/10 text-indigo-500" kpi={overview.kpis.posters} label="Active posters" period="vs last period" />
+            <KpiCard icon={ShieldCheck} invert tone="bg-danger/10 text-danger" kpi={overview.kpis.reported} label="Reported" period="vs last period" />
+            <KpiCard icon={Sparkles} tone="bg-amber-500/10 text-amber-500" kpi={overview.kpis.autoRemoved} label="Held by spam filter" period="vs last period" />
           </>
         ) : (
-          [0, 1, 2, 3].map((i) => <div key={i} className="h-40 animate-pulse rounded-2xl bg-white" />)
+          [0, 1, 2, 3].map((i) => <div key={i} className="h-[157px] animate-pulse rounded-2xl bg-white" />)
         )}
       </div>
 
       <Notice notice={notice} />
 
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <StatusTabs tabs={TABS} value={tab} counts={counts ? { reported: counts.reported, flagged: counts.flagged, hidden: counts.hidden } : undefined} onChange={setTab} label="Moderation view" />
-            {tab !== 'hashtags' && <SearchInput value={query} onChange={setQuery} placeholder="Text search" className="w-56" />}
-          </div>
+      <div className="grid grid-cols-1 items-start gap-[22px] xl:grid-cols-[minmax(0,1fr)_339px]">
+        <div className="min-w-0 space-y-4">
+          <StatusTabs tabs={TABS} value={tab} counts={counts ? { reported: counts.reported, flagged: counts.flagged, hidden: counts.hidden } : undefined} onChange={setTab} label="Moderation view" />
 
           {tab === 'hashtags' ? (
             <Panel title="Top hashtags (30 days)">
               {!hashtags ? (
                 <div className="h-32 animate-pulse rounded-xl bg-page" />
               ) : hashtags.length === 0 ? (
-                <p className="text-sm text-ink-muted">Kono hashtag nei.</p>
+                <p className="text-sm text-ink-muted">কোনো hashtag নেই।</p>
               ) : (
                 <ul className="divide-y divide-line">
                   {hashtags.map((h) => {
@@ -399,7 +399,7 @@ export default function FeedModerationAdmin({ initialTab = 'reported' }: { initi
               {!comments ? (
                 <div className="h-40 animate-pulse rounded-2xl bg-white" />
               ) : comments.length === 0 ? (
-                <p className="rounded-2xl bg-white p-8 text-center text-ink-muted">Kono comment nei.</p>
+                <p className="rounded-2xl bg-white p-8 text-center text-ink-muted">কোনো comment নেই।</p>
               ) : (
                 comments.map((c) => (
                   <div key={c.id} className="flex items-start gap-3 rounded-2xl border border-line bg-white p-5">
@@ -424,11 +424,11 @@ export default function FeedModerationAdmin({ initialTab = 'reported' }: { initi
               )}
             </section>
           ) : (
-            <section className="space-y-4">
+            <section className="space-y-3.5">
               {!posts ? (
                 <div className="h-48 animate-pulse rounded-2xl bg-white" />
               ) : posts.length === 0 ? (
-                <p className="rounded-2xl bg-white p-8 text-center text-ink-muted">{tab === 'reported' ? 'Kono open report nei 🎉' : 'Kichu nei.'}</p>
+                <p className="rounded-2xl bg-white p-8 text-center text-ink-muted">{tab === 'reported' ? 'কোনো open report নেই 🎉' : 'কিছু নেই।'}</p>
               ) : (
                 posts.map((p) => <PostCard key={p.id} p={p} onAct={act} busy={busyId === p.id} />)
               )}
@@ -437,24 +437,23 @@ export default function FeedModerationAdmin({ initialTab = 'reported' }: { initi
 
           {next && tab !== 'hashtags' && (
             <div className="text-center">
-              <Button variant="outline" onClick={() => loadList(next)}>
+              <Button variant="outline" size="sm" onClick={() => loadList(next)}>
                 Load more
               </Button>
             </div>
           )}
         </div>
 
-        <div className="space-y-6 xl:sticky xl:top-24">
+        <div className="space-y-5">
           <Panel title="Moderation rules">
             {!settings ? (
               <div className="h-48 animate-pulse rounded-xl bg-page" />
             ) : (
-              <div className="divide-y divide-line">
+              <div className="-mt-2.5">
                 {RULES.map((r) => (
-                  <div key={r.key} className="py-3">
+                  <div key={r.key} title={r.description} className={toggleRowClass}>
                     <Toggle
-                      label={r.key === 'autoHide' ? `Auto-hide after ${settings.rules.autoHideReports} reports` : r.label}
-                      description={r.description}
+                      label={<span className="font-normal">{r.key === 'autoHide' ? `Auto-hide after ${settings.rules.autoHideReports} reports` : r.label}</span>}
                       checked={Boolean(settings.rules[r.key])}
                       onChange={(v) => saveSettings({ rules: { [r.key]: v } })}
                     />
@@ -463,7 +462,7 @@ export default function FeedModerationAdmin({ initialTab = 'reported' }: { initi
                         value={settings.rules.autoHideReports}
                         onChange={(e) => saveSettings({ rules: { autoHideReports: Number(e.target.value) } })}
                         aria-label="Reports before hiding"
-                        className="mt-2 h-9 rounded-lg border border-line bg-white px-2 text-sm"
+                        className={cn(selectClass, 'mt-2')}
                       >
                         {[3, 5, 10, 20].map((n) => (
                           <option key={n} value={n}>
@@ -476,19 +475,19 @@ export default function FeedModerationAdmin({ initialTab = 'reported' }: { initi
                 ))}
               </div>
             )}
-            <p className="mt-3 text-xs text-ink-muted">“AI” score ekhon rule-based (blocked word, phone, link, taka / leak bait) — model call na.</p>
+            <p className="mt-3 text-xs text-ink-muted">&ldquo;AI&rdquo; score এখন rule-based (blocked word, phone, link, টাকা / প্রশ্ন ফাঁসের লোভ)। ৮০% বা বেশি হলে post review-এ যায়। New user = ৭ দিনের কম পুরনো account।</p>
           </Panel>
 
           <Panel title="Blocked keywords">
             <div className="flex flex-wrap gap-2">
               {settings?.blockedKeywords.map((k) => (
-                <span key={k} className="inline-flex items-center gap-1 rounded-xl bg-page px-3 py-1.5 text-sm font-semibold text-ink">
+                <span key={k} className="inline-flex items-center gap-1 rounded-[10px] bg-chip px-3 py-1.5 text-[13px] font-semibold leading-[18px] text-ink">
                   {k}
                   <button
                     type="button"
                     aria-label={`Remove ${k}`}
                     onClick={() => saveSettings({ blockedKeywords: settings.blockedKeywords.filter((x) => x !== k) })}
-                    className="text-ink-subtle hover:text-danger"
+                    className="cursor-pointer text-ink hover:text-danger"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden />
                   </button>
@@ -511,25 +510,25 @@ export default function FeedModerationAdmin({ initialTab = 'reported' }: { initi
                 maxLength={60}
                 placeholder="প্রশ্ন ফাঁস, earn from home…"
                 aria-label="New keyword"
-                className="h-10 min-w-0 flex-1 rounded-xl border border-line px-3 text-sm focus:border-brand-400 focus:outline-none"
+                className="h-9 min-w-0 flex-1 rounded-[10px] border border-line px-3 text-sm placeholder:text-ink-subtle focus:border-brand-400 focus:outline-none"
               />
-              <Button type="submit" variant="mint" size="md" icon={Plus}>
+              <Button type="submit" variant="mint" size="sm" icon={Plus}>
                 Add
               </Button>
             </form>
           </Panel>
 
           <Panel title="Pinned / Trending">
-            <p className="-mt-2 text-sm text-ink-muted">Trending hashtag manually pin করো (max 5) — Hashtags tab theke.</p>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <p className="-mt-2 text-[13px] leading-5 text-ink-muted">Hashtags tab থেকে trending hashtag pin করো (max 5)।</p>
+            <div className="mt-2 flex flex-wrap gap-2">
               {settings?.pinnedHashtags.length ? (
                 settings.pinnedHashtags.map((t) => (
-                  <button key={t} type="button" onClick={() => togglePin(t)} className="rounded-xl bg-lime px-3 py-1.5 text-sm font-bold text-forest" title="Unpin">
+                  <button key={t} type="button" onClick={() => togglePin(t)} className="cursor-pointer rounded-lg bg-lime px-[9px] py-1 text-xs font-semibold text-forest" title="Unpin">
                     📌 #{t}
                   </button>
                 ))
               ) : (
-                <span className="text-sm text-ink-muted">Kichu pin kora nei.</span>
+                <span className="text-sm text-ink-muted">কিছু pin করা নেই।</span>
               )}
             </div>
           </Panel>
@@ -567,7 +566,7 @@ export default function FeedModerationAdmin({ initialTab = 'reported' }: { initi
               onChange={(e) => setNote(e.target.value)}
               maxLength={300}
               rows={3}
-              className="mt-2 w-full rounded-xl border border-line px-3 py-2 text-sm focus:border-brand-400 focus:outline-none"
+              className={textareaClass}
             />
           </label>
         )}

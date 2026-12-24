@@ -45,18 +45,18 @@ export default function CoverImageField({ imageUrl, onSelect, onRemove, onError 
       />
 
       {imageUrl ? (
-        <div className="overflow-hidden rounded-xl border border-slate-200">
+        <div className="overflow-hidden rounded-[14px] border border-line">
           {/* Local data-URL preview or Cloudinary URL */}
           <img
             src={imageUrl}
             alt="Cover preview"
-            className="aspect-video w-full bg-slate-100 object-cover"
+            className="aspect-video w-full bg-page object-cover"
           />
-          <div className="flex gap-2 border-t border-slate-200 p-2">
+          <div className="flex gap-2 border-t border-line p-2">
             <button
               type="button"
               onClick={() => inputRef.current?.click()}
-              className="flex-1 cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+              className="flex-1 cursor-pointer rounded-lg px-3 py-2 text-sm font-medium text-ink transition hover:bg-page"
             >
               Change
             </button>
@@ -74,11 +74,11 @@ export default function CoverImageField({ imageUrl, onSelect, onRemove, onError 
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="flex aspect-video w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-slate-200 text-slate-500 transition hover:border-brand-300 hover:bg-brand-50/50 hover:text-brand-600"
+          className="flex aspect-video w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-[14px] border-2 border-dashed border-line text-ink-muted transition hover:border-brand-300 hover:bg-brand-50/50 hover:text-brand-600"
         >
           <ImagePlus className="h-7 w-7" />
           <span className="text-sm font-medium">Upload cover image</span>
-          <span className="text-xs text-slate-400">JPEG, PNG or WebP · max 5MB</span>
+          <span className="text-xs text-ink-muted">JPEG, PNG or WebP · max 5MB</span>
         </button>
       )}
     </div>

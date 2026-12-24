@@ -27,7 +27,7 @@ const features: {
     title: 'Social Feed',
     body: 'Diploma engineers-দের community — site photo, job tips, exam question share করো।',
     href: '/feed',
-    card: 'bg-brand-50 border border-brand-100 text-ink',
+    card: 'bg-brand-100 text-ink',
     tile: 'bg-brand-600 text-white',
     text: 'text-ink-muted',
   },
@@ -37,7 +37,7 @@ const features: {
     body: 'BTEB roll দিয়ে verify করো — recruiter-রা আগে দেখবে verified profile।',
     href: '/onboarding',
     card: 'bg-white border border-line text-ink',
-    tile: 'bg-brand-50 text-brand-600',
+    tile: 'bg-brand-100 text-brand-600',
     text: 'text-ink-muted',
   },
   {
@@ -54,7 +54,7 @@ const features: {
 /** "Built for Diploma Engineers" (design 01). */
 export function Features() {
   return (
-    <section className="py-16 lg:py-20">
+    <section className="pb-14 lg:pb-[90px]">
       <Container>
         <SectionHeading eyebrow="More than a job board" title="Built for Diploma Engineers" />
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -63,15 +63,15 @@ export function Features() {
               <Link
                 href={href}
                 className={cn(
-                  'flex h-full min-h-[220px] flex-col rounded-3xl p-6 transition-transform hover:-translate-y-1',
+                  'flex h-full min-h-[250px] flex-col rounded-3xl p-7 transition-transform hover:-translate-y-1',
                   card,
                 )}
               >
-                <span className={cn('flex h-12 w-12 items-center justify-center rounded-xl', tile)}>
-                  <Icon className="h-5 w-5" aria-hidden />
+                <span className={cn('flex h-[54px] w-[54px] items-center justify-center rounded-2xl', tile)}>
+                  <Icon className="h-[26px] w-[26px]" aria-hidden />
                 </span>
-                <span className="mt-auto pt-8 text-lg font-bold">{title}</span>
-                <span className={cn('mt-2 text-sm', text)}>{body}</span>
+                <span className="mt-auto pt-8 text-xl font-bold tracking-[-0.01em]">{title}</span>
+                <span className={cn('mt-1.5 text-[15px] leading-[23px]', text)}>{body}</span>
               </Link>
             </li>
           ))}

@@ -103,9 +103,9 @@ export function EditProfileApp({
 
   return (
     <EditModeProvider value={{ cancelHref: profileHref }}>
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)]">
-        <aside className="flex flex-col gap-6 lg:sticky lg:top-24">
-          <nav aria-label="Profile sections" className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:gap-1 lg:overflow-visible lg:rounded-3xl lg:border lg:border-line lg:bg-white lg:p-3 lg:pb-3 lg:shadow-card">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[270px_minmax(0,1fr)] lg:gap-7">
+        <aside className="flex flex-col gap-5 lg:sticky lg:top-24">
+          <nav aria-label="Profile sections" className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:gap-0 lg:overflow-visible lg:rounded-2xl lg:border lg:border-line lg:bg-white lg:p-2.5 lg:shadow-card">
             {EDIT_SECTIONS.map((s) => {
               const on = s.key === section;
               return (
@@ -115,21 +115,21 @@ export function EditProfileApp({
                   onClick={() => open(s.key)}
                   aria-current={on ? 'page' : undefined}
                   className={cn(
-                    'flex shrink-0 items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors lg:py-3 lg:text-base',
-                    on ? 'bg-brand-100 text-brand-700' : 'border border-line bg-white text-ink hover:bg-page lg:border-0',
+                    'flex shrink-0 cursor-pointer items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold leading-[22px] transition-colors lg:px-3.5',
+                    on ? 'bg-brand-100 text-brand-700' : 'border border-line bg-white text-ink-soft hover:bg-page lg:border-0',
                   )}
                 >
-                  <s.icon className="h-5 w-5" aria-hidden />
+                  <s.icon className="h-[18px] w-[18px]" aria-hidden />
                   {s.label}
                 </button>
               );
             })}
           </nav>
 
-          <div className="hidden rounded-3xl bg-forest p-6 text-white lg:block">
-            <p className="text-3xl font-extrabold text-lime">{state.completeness}%</p>
+          <div className="hidden rounded-2xl bg-forest px-6 py-[22px] text-white lg:block">
+            <p className="text-2xl font-bold leading-8 text-lime">{state.completeness}%</p>
             {gains.length ? (
-              <p className="mt-1 text-sm text-white/80">
+              <p className="text-[13px] leading-5 text-white/65">
                 {gains
                   .slice(0, 2)
                   .map((g) => g.label)
@@ -137,13 +137,13 @@ export function EditProfileApp({
                 যোগ করলে {toBanglaDigits(after)}% হবে
               </p>
             ) : (
-              <p className="mt-1 text-sm text-white/80">Profile সম্পূর্ণ — recruiter search-এ দেখাবে।</p>
+              <p className="text-[13px] leading-5 text-white/65">Profile সম্পূর্ণ — recruiter search-এ দেখাবে।</p>
             )}
             {gains[0] && (
               <button
                 type="button"
                 onClick={() => open(gains[0].section)}
-                className="mt-4 text-sm font-semibold text-lime hover:underline"
+                className="mt-2 cursor-pointer text-[13px] font-semibold text-lime hover:underline"
               >
                 {gains[0].label} add করো →
               </button>
@@ -151,7 +151,7 @@ export function EditProfileApp({
           </div>
         </aside>
 
-        <Card padding="lg" className="p-6 sm:p-10">
+        <Card padding="lg">
           <p
             aria-live="polite"
             className={cn(
@@ -177,7 +177,7 @@ export function EditProfileApp({
           {section === 'skills' && <SkillsStep key="skills" {...props} />}
           {section === 'documents' && state.profile && (
             <div>
-              <h2 className="mb-6 text-2xl font-extrabold tracking-tight text-forest">CV & Documents</h2>
+              <h2 className="mb-5 text-[22px] font-bold leading-7 tracking-[-0.01em] text-ink">CV & Documents</h2>
               <CvUpload profile={state.profile} onChange={setState} />
               <p className="mt-2 text-xs text-ink-muted">CV শুধু তুমি আর recruiter-রা দেখবে, public profile-এ না।</p>
               <CertificatesForm key="certificates" state={state} onSaved={props.onSaved} />
@@ -186,7 +186,7 @@ export function EditProfileApp({
           {section === 'preferences' && <PreferencesStep key="preferences" {...props} />}
           {section === 'privacy' && (
             <div>
-              <h2 className="mb-6 text-2xl font-extrabold tracking-tight text-forest">Privacy</h2>
+              <h2 className="mb-5 text-[22px] font-bold leading-7 tracking-[-0.01em] text-ink">Privacy</h2>
               <PrivacyForm
                 initial={privacyNow}
                 openToWork={state.profile?.openToWork ?? null}

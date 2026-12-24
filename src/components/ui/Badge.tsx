@@ -21,7 +21,7 @@ const variants: Record<BadgeVariant, string> = {
   featured: 'bg-lime text-forest',
   govt: 'bg-sky-100 text-sky-700',
   internship: 'bg-violet-100 text-violet-700',
-  remote: 'bg-brand-100 text-brand-700',
+  remote: 'bg-teal-100 text-teal-700',
   new: 'bg-lime text-forest uppercase tracking-wide',
   success: 'bg-brand-100 text-brand-700',
   warning: 'bg-amber-100 text-amber-700',
@@ -41,8 +41,8 @@ export function Badge({ variant = 'neutral', size = 'md', className, children }:
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1 rounded-md font-semibold whitespace-nowrap',
-        size === 'sm' ? 'px-1.5 py-0.5 text-[10px]' : 'px-2 py-0.5 text-xs',
+        'inline-flex items-center gap-1 font-semibold whitespace-nowrap',
+        size === 'sm' ? 'rounded-md px-2 py-0.5 text-[10px]' : 'rounded-lg px-[9px] py-1 text-xs',
         variants[variant],
         className,
       )}

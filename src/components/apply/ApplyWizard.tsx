@@ -71,7 +71,7 @@ export function ApplyWizard({ ctx, ad }: { ctx: ApplyContext; ad: Ad | null }) {
       job.screeningQuestions.forEach((q) => {
         const v = (draft.answers[q.id] ?? '').trim();
         if (q.required && !v) found[q.id] = 'এই প্রশ্নের উত্তর দাও।';
-        else if (v && q.type === 'number' && !Number.isFinite(Number(v))) found[q.id] = 'Number dao.';
+        else if (v && q.type === 'number' && !Number.isFinite(Number(v))) found[q.id] = 'সংখ্যা দাও।';
       });
       const s = draft.expectedSalary.trim();
       if (s && !(Number.isInteger(Number(s)) && Number(s) >= 0 && Number(s) <= 1000000)) {
@@ -128,15 +128,15 @@ export function ApplyWizard({ ctx, ad }: { ctx: ApplyContext; ad: Ad | null }) {
 
   return (
     <>
-      <Card padding="md" className="mt-5 sm:px-8">
+      <Card padding="md" className="mt-3">
         <Stepper steps={steps} />
         <p className="mt-3 text-sm font-semibold text-ink sm:hidden">
           Step {step + 1} of {APPLY_STEPS.length}: {APPLY_STEPS[step]}
         </p>
       </Card>
 
-      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]">
-        <Card padding="lg" className="p-6 sm:p-10">
+      <div className="mt-6 grid grid-cols-1 items-start gap-6 lg:mt-[30px] lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-7">
+        <Card padding="lg">
           <form onSubmit={onSubmit} noValidate>
             {step === 0 && <ProfileStep ctx={ctx} />}
             {step === 1 && <DocumentsStep ctx={ctx} draft={draft} update={update} errors={errors} />}
@@ -153,15 +153,15 @@ export function ApplyWizard({ ctx, ad }: { ctx: ApplyContext; ad: Ad | null }) {
 
             <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-6">
               {step > 0 ? (
-                <Button variant="outline" size="lg" icon={ArrowLeft} onClick={() => go(step - 1)} disabled={busy}>
+                <Button variant="outline" icon={ArrowLeft} onClick={() => go(step - 1)} disabled={busy}>
                   Back
                 </Button>
               ) : (
-                <Button variant="outline" size="lg" icon={ArrowLeft} href={`/jobs/${job.slug}`}>
+                <Button variant="outline" icon={ArrowLeft} href={`/jobs/${job.slug}`}>
                   Job details
                 </Button>
               )}
-              <Button type="submit" size="lg" iconRight={busy ? undefined : last ? Send : ArrowRight} disabled={busy}>
+              <Button type="submit" className="!px-8" iconRight={busy ? undefined : last ? Send : ArrowRight} disabled={busy}>
                 {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
                 {busy ? 'Submitting…' : last ? 'Submit Application' : 'Continue'}
               </Button>
@@ -169,7 +169,14 @@ export function ApplyWizard({ ctx, ad }: { ctx: ApplyContext; ad: Ad | null }) {
           </form>
         </Card>
 
-        <ApplySidebar ctx={ctx} draft={draft} />
+        <ApplySidebar
+          ctx={ctx}
+          draft={draft}
+          onUploadCv={() => {
+            update({ cv: 'upload' });
+            go(1);
+          }}
+        />
       </div>
     </>
   );

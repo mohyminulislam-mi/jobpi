@@ -85,7 +85,7 @@ export function PostComments({ postId, loggedIn, canWrite, me, onCount }: Props)
     <div className="mt-3 border-t border-line pt-4">
       {canWrite || !loggedIn ? (
         <form onSubmit={send} className="flex items-start gap-3">
-          <UserAvatar name={me?.name ?? 'You'} src={me?.avatar} size="sm" />
+          <UserAvatar name={me?.name ?? 'You'} src={me?.avatar} color="teal" size="sm" />
           <div className="flex flex-1 items-center gap-2 rounded-2xl border border-line bg-page px-3 focus-within:border-brand-400">
             <label htmlFor={`c-${postId}`} className="sr-only">
               Write a comment

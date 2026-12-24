@@ -23,7 +23,7 @@ export function SortSelect({ canMatch, current }: { canMatch: boolean; current: 
       <select
         value={current}
         onChange={(e) => apply({ sort: e.target.value as JobSort })}
-        className="h-11 appearance-none rounded-xl border border-line bg-white pl-4 pr-10 text-sm font-semibold text-ink focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100"
+        className="h-[42px] cursor-pointer appearance-none rounded-xl border border-line bg-white pl-4 pr-10 text-sm font-semibold text-ink focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-100"
       >
         {options.map((s) => (
           <option key={s} value={s}>
@@ -90,7 +90,7 @@ export function ActiveFilters() {
           key={c.key}
           type="button"
           onClick={() => apply(c.remove)}
-          className="inline-flex items-center gap-1.5 rounded-full bg-forest px-3.5 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-forest-700"
+          className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-forest px-3 py-1.5 text-[13px] font-semibold text-white transition-colors hover:bg-forest-700"
           aria-label={`Remove filter ${c.label}`}
         >
           {c.label}
@@ -101,7 +101,7 @@ export function ActiveFilters() {
         <button
           type="button"
           onClick={() => replace({ sort: filters.sort })}
-          className="px-2 text-sm font-semibold text-brand-600 hover:text-brand-700"
+          className="cursor-pointer px-2 text-sm font-semibold text-brand-600 hover:text-brand-700"
         >
           Clear all
         </button>

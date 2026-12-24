@@ -10,6 +10,8 @@ import {
   X,
   Save,
 } from "lucide-react";
+import { AdminHeader } from "@/components/dashboard/adminUi";
+import { Button } from "@/components/ui/Button";
 
 import {
   createRole,
@@ -194,22 +196,16 @@ export default function RolesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold">Role Management</h1>
-          <p className="mt-1 text-sm text-gray-500">
-            Manage roles and page permissions.
-          </p>
-        </div>
-
-        <button
-          onClick={openCreateModal}
-          className="flex cursor-pointer items-center gap-2 rounded-lg bg-brand-500 px-4 py-2.5 text-white hover:bg-brand-600"
-        >
-          <Plus size={18} />
-          Create Role
-        </button>
-      </div>
+      <AdminHeader
+        crumb="System › Roles"
+        title="Role Management"
+        actions={
+          <Button onClick={openCreateModal}>
+            <Plus className="h-4 w-4" aria-hidden />
+            Create Role
+          </Button>
+        }
+      />
 
       {error && (
         <div className="rounded-lg bg-red-50 p-3 text-sm text-red-600">
@@ -217,9 +213,9 @@ export default function RolesPage() {
         </div>
       )}
 
-      <div className="overflow-x-auto rounded-xl border bg-white">
+      <div className="overflow-x-auto rounded-2xl border border-line bg-white">
         <table className="w-full text-left text-sm">
-          <thead className="bg-gray-50">
+          <thead className="bg-page">
             <tr>
               <th className="p-4">Role Name</th>
               <th className="p-4">Description</th>
@@ -231,10 +227,10 @@ export default function RolesPage() {
 
           <tbody>
             {roles.map((role) => (
-              <tr key={role._id} className="border-t">
+              <tr key={role._id} className="border-t border-line">
                 <td className="p-4 font-medium">{role.name}</td>
 
-                <td className="p-4 text-gray-500">{role.description || "—"}</td>
+                <td className="p-4 text-ink-muted">{role.description || "—"}</td>
 
                 <td className="p-4">{role.permissions.length} Pages</td>
 
@@ -272,7 +268,7 @@ export default function RolesPage() {
 
             {roles.length === 0 && (
               <tr>
-                <td colSpan="5" className="p-8 text-center text-gray-500">
+                <td colSpan="5" className="p-8 text-center text-ink-muted">
                   No roles found. Create your first role.
                 </td>
               </tr>
@@ -292,7 +288,7 @@ export default function RolesPage() {
                 <h2 className="text-lg font-bold">
                   {editingId ? "Edit Role" : "Create New Role"}
                 </h2>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-ink-muted">
                   Configure page access and permissions.
                 </p>
               </div>
@@ -300,7 +296,7 @@ export default function RolesPage() {
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="cursor-pointer text-gray-500"
+                className="cursor-pointer text-ink-muted"
               >
                 <X />
               </button>
@@ -322,7 +318,7 @@ export default function RolesPage() {
                     })
                   }
                   placeholder="e.g. HR Manager"
-                  className="w-full rounded-lg border px-3 py-2 outline-none focus:border-brand-500"
+                  className="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm outline-none focus:border-brand-500"
                 />
               </div>
 
@@ -341,16 +337,16 @@ export default function RolesPage() {
                   }
                   rows={2}
                   placeholder="Role description..."
-                  className="w-full rounded-lg border px-3 py-2 outline-none focus:border-brand-500"
+                  className="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm outline-none focus:border-brand-500"
                 />
               </div>
 
               <div>
                 <h3 className="mb-3 font-semibold">Page Permissions</h3>
 
-                <div className="overflow-x-auto rounded-lg border">
+                <div className="overflow-x-auto rounded-xl border border-line">
                   <table className="w-full text-sm">
-                    <thead className="bg-gray-50">
+                    <thead className="bg-page">
                       <tr>
                         <th className="p-3 text-left">Page</th>
 
@@ -364,10 +360,10 @@ export default function RolesPage() {
 
                     <tbody>
                       {availableMenus.map((menu) => (
-                        <tr key={menu._id} className="border-t">
+                        <tr key={menu._id} className="border-t border-line">
                           <td className="p-3 font-medium">
                             {menu.name}
-                            <p className="text-xs text-gray-400">
+                            <p className="text-xs text-ink-subtle">
                               {menu.group}
                             </p>
                           </td>
@@ -407,11 +403,11 @@ export default function RolesPage() {
               {error && <p className="text-sm text-red-600">{error}</p>}
             </div>
 
-            <div className="flex justify-end gap-3 border-t p-5">
+            <div className="flex justify-end gap-3 border-t border-line p-5">
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="cursor-pointer rounded-lg border px-4 py-2"
+                className="cursor-pointer rounded-xl border border-line px-4 py-2"
               >
                 Cancel
               </button>
@@ -419,7 +415,7 @@ export default function RolesPage() {
               <button
                 disabled={saving}
                 type="submit"
-                className="flex cursor-pointer items-center gap-2 rounded-lg bg-brand-500 px-5 py-2 text-white hover:bg-brand-600 disabled:opacity-60"
+                className="flex cursor-pointer items-center gap-2 rounded-xl bg-brand-600 px-5 py-2 text-white hover:bg-brand-700 disabled:opacity-60"
               >
                 {saving ? (
                   <Loader2 size={17} className="animate-spin" />

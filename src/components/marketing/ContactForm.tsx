@@ -12,7 +12,7 @@ const PLAN_NAMES: Record<string, string> = { starter: 'Starter', premium: 'Premi
 export function ContactForm({
   initial,
 }: {
-  initial: { type: ContactType; subject: string; plan: string; link: string; name: string; phone: string; email: string };
+  initial: { type: ContactType; subject: string; plan: string; yearly?: boolean; link: string; name: string; phone: string; email: string };
 }) {
   const [type, setType] = useState<ContactType>(initial.type);
   const [busy, setBusy] = useState(false);
@@ -55,17 +55,17 @@ export function ContactForm({
     return (
       <div className="flex flex-col items-center py-12 text-center" role="status">
         <CheckCircle2 className="h-14 w-14 text-brand-600" aria-hidden />
-        <h3 className="mt-4 text-2xl font-extrabold text-forest">Dhonnobad!</h3>
+        <h3 className="mt-4 text-2xl font-bold text-ink">ধন্যবাদ!</h3>
         <p className="mt-2 max-w-sm text-ink-muted">{sent}</p>
         <Button variant="outline" className="mt-6" onClick={() => setSent('')}>
-          Arekta message
+          আরেকটা message পাঠাও
         </Button>
       </div>
     );
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-5">
+    <form onSubmit={onSubmit} className="flex flex-col gap-[18px]">
       <div role="group" aria-label="Message type" className="flex flex-wrap gap-2">
         {TYPES.map((t) => (
           <button
@@ -74,8 +74,8 @@ export function ContactForm({
             aria-pressed={type === t.key}
             onClick={() => setType(t.key)}
             className={cn(
-              'rounded-full px-4 py-2 text-sm font-semibold transition-colors',
-              type === t.key ? 'bg-forest text-white' : 'bg-page text-ink hover:bg-brand-50',
+              'cursor-pointer rounded-full px-3 py-1.5 text-[13px] font-semibold leading-5 transition-colors',
+              type === t.key ? 'bg-forest text-white' : 'bg-chip text-ink-soft hover:bg-brand-100',
             )}
           >
             {t.label}
@@ -83,9 +83,9 @@ export function ContactForm({
         ))}
       </div>
       {planName && type === 'employer' && (
-        <p className="rounded-xl bg-brand-50 px-4 py-3 text-sm font-semibold text-brand-700">Plan: {planName} — আমাদের team call করে activate করে দেবে।</p>
+        <p className="rounded-xl bg-brand-50 px-4 py-3 text-sm font-semibold text-brand-700">Plan: {planName} ({initial.yearly ? 'Yearly' : 'Monthly'}) — আমাদের team call করে activate করে দেবে।</p>
       )}
-      <div className="grid gap-5 sm:grid-cols-2">
+      <div className="grid gap-[18px] sm:grid-cols-2">
         <Input name="name" label="Full name" defaultValue={initial.name} required maxLength={100} autoComplete="name" />
         <Input name="phone" type="tel" label="Phone" defaultValue={initial.phone} placeholder="01XXXXXXXXX" required maxLength={14} autoComplete="tel" />
       </div>
@@ -100,7 +100,12 @@ export function ContactForm({
       {type === 'report' && (
         <Input name="link" label="Job-এর link" defaultValue={initial.link} placeholder="https://jobpi.com.bd/jobs/…" maxLength={500} />
       )}
-      <Textarea name="message" label="Message" rows={5} placeholder="তোমার বার্তা লেখো…" required minLength={10} maxLength={3000} />
+      <Textarea
+        name="message"
+        label="Message"
+        rows={4}
+        defaultValue={planName && initial.type === 'employer' ? `${planName} plan নিতে চাই (${initial.yearly ? 'Yearly' : 'Monthly'} billing)।` : undefined}
+        placeholder="তোমার বার্তা লেখো…" required minLength={10} maxLength={3000} />
       {error && (
         <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-danger">
           {error}

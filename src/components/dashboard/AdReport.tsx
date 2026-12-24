@@ -97,7 +97,7 @@ export function AdReportModal({ adId, onClose }: { adId: string | null; onClose:
     setError('');
     apiRequest(`/admin/ads/${adId}/report?days=${days}`)
       .then((r: { data: Report }) => live && setReport(r.data))
-      .catch((e: Error) => live && setError(e.message || 'Report load hoyni.'));
+      .catch((e: Error) => live && setError(e.message || 'Report load হয়নি।'));
     return () => {
       live = false;
     };
@@ -136,15 +136,15 @@ export function AdReportModal({ adId, onClose }: { adId: string | null; onClose:
             type="button"
             onClick={() => setDays(d)}
             className={cn(
-              'rounded-lg border px-3 py-1 text-sm font-semibold',
+              'cursor-pointer rounded-lg border px-3 py-1 text-sm font-semibold',
               days === d ? 'border-forest bg-forest text-white' : 'border-line text-ink-muted hover:text-ink',
             )}
           >
-            {d} din
+            {d} দিন
           </button>
         ))}
-        <button type="button" onClick={() => setTable((t) => !t)} className="ml-auto text-sm font-semibold text-brand-700 hover:underline">
-          {table ? 'Chart dekho' : 'Table dekho'}
+        <button type="button" onClick={() => setTable((t) => !t)} className="ml-auto cursor-pointer text-sm font-semibold text-brand-700 hover:underline">
+          {table ? 'Chart দেখো' : 'Table দেখো'}
         </button>
       </div>
 
@@ -163,7 +163,7 @@ export function AdReportModal({ adId, onClose }: { adId: string | null; onClose:
           </div>
 
           {table ? (
-            <div className="max-h-72 overflow-y-auto rounded-xl border border-line">
+            <div className="max-h-72 overflow-auto rounded-xl border border-line">
               <table className="w-full text-left">
                 <thead className="sticky top-0 bg-page">
                   <tr>
@@ -190,8 +190,8 @@ export function AdReportModal({ adId, onClose }: { adId: string | null; onClose:
           )}
 
           {r.slots.length > 1 && (
-            <div>
-              <p className="mb-2 text-sm font-bold text-ink">Slot onujayi</p>
+            <div className="relative overflow-x-auto">
+              <p className="mb-2 text-sm font-bold text-ink">Slot অনুযায়ী</p>
               <table className="w-full text-left">
                 <thead className="bg-page">
                   <tr>

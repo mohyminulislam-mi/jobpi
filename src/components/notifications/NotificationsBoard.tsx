@@ -12,6 +12,7 @@ import {
   FileText,
   Heart,
   Landmark,
+  MessageSquare,
   MoreHorizontal,
   Sparkles,
   Users,
@@ -42,17 +43,17 @@ const CATEGORY_LABEL: Record<NotificationCategory, string> = {
 };
 
 const ICONS: Record<string, { icon: LucideIcon; tone: string }> = {
-  check: { icon: Check, tone: 'bg-brand-50 text-brand-600' },
-  eye: { icon: Eye, tone: 'bg-amber-50 text-amber-600' },
-  calendar: { icon: CalendarDays, tone: 'bg-brand-50 text-brand-600' },
+  check: { icon: Check, tone: 'bg-brand-100 text-brand-600' },
+  eye: { icon: Eye, tone: 'bg-amber-100 text-amber-700' },
+  calendar: { icon: CalendarDays, tone: 'bg-brand-100 text-brand-600' },
   x: { icon: X, tone: 'bg-danger-soft text-danger' },
-  briefcase: { icon: Briefcase, tone: 'bg-brand-50 text-brand-600' },
-  bank: { icon: Landmark, tone: 'bg-sky-50 text-sky-700' },
+  briefcase: { icon: Briefcase, tone: 'bg-brand-100 text-brand-600' },
+  bank: { icon: Landmark, tone: 'bg-sky-100 text-sky-700' },
   clock: { icon: Clock, tone: 'bg-danger-soft text-danger' },
-  heart: { icon: Heart, tone: 'bg-pink-50 text-pink-600' },
+  heart: { icon: Heart, tone: 'bg-pink-100 text-pink-600' },
   sparkles: { icon: Sparkles, tone: 'bg-forest text-lime' },
-  users: { icon: Users, tone: 'bg-teal-50 text-teal-700' },
-  file: { icon: FileText, tone: 'bg-violet-50 text-violet-600' },
+  users: { icon: Users, tone: 'bg-teal-100 text-teal-700' },
+  file: { icon: FileText, tone: 'bg-violet-100 text-violet-700' },
 };
 const CATEGORY_ICON: Record<NotificationCategory, string> = {
   jobs: 'briefcase',
@@ -154,20 +155,20 @@ export function NotificationsBoard({ initial }: { initial: NotificationPage }) {
   const earlier = page.items.filter((n) => !isToday(n.createdAt));
 
   return (
-    <section className="overflow-hidden rounded-3xl border border-line bg-white shadow-card">
-      <div className="flex flex-wrap items-start justify-between gap-4 px-6 pt-7 sm:px-8">
+    <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
+      <div className="flex flex-wrap items-start justify-between gap-4 px-5 pt-6 sm:px-[26px]">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight text-forest">Notifications</h1>
-          <p className="mt-1 text-ink-muted">
+          <h1 className="text-[28px] font-bold leading-9 tracking-[-0.02em] text-ink">Notifications</h1>
+          <p className="text-sm text-ink-muted">
             {page.unread.all ? `You have ${page.unread.all} unread notification${page.unread.all === 1 ? '' : 's'}` : 'সব পড়া হয়ে গেছে 🎉'}
           </p>
         </div>
-        <Button variant="outline" icon={Check} onClick={() => markRead()} disabled={!page.unread.all}>
+        <Button variant="outline" size="sm" className="mt-2" icon={Check} onClick={() => markRead()} disabled={!page.unread.all}>
           Mark all as read
         </Button>
       </div>
 
-      <div role="tablist" aria-label="Notification type" className="mt-6 flex gap-1 overflow-x-auto border-b border-line px-6 pb-4 sm:px-8">
+      <div role="tablist" aria-label="Notification type" className="mt-4 flex gap-1 overflow-x-auto border-b border-line px-5 pb-4 sm:px-[26px]">
         {TABS.map((t) => {
           const selected = tab === t.key;
           const n = page.unread[t.key] ?? 0;
@@ -179,7 +180,7 @@ export function NotificationsBoard({ initial }: { initial: NotificationPage }) {
               aria-selected={selected}
               onClick={() => load(t.key)}
               className={cn(
-                'flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors',
+                'flex shrink-0 cursor-pointer items-center gap-2 rounded-full px-3.5 py-2 text-sm font-semibold transition-colors',
                 selected ? 'bg-forest text-white' : 'text-ink-muted hover:bg-page hover:text-ink',
               )}
             >
@@ -194,7 +195,7 @@ export function NotificationsBoard({ initial }: { initial: NotificationPage }) {
       </div>
 
       {error && (
-        <p role="alert" className="mx-6 mt-4 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger sm:mx-8">
+        <p role="alert" className="mx-5 mt-4 rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger sm:mx-[26px]">
           {error}
         </p>
       )}
@@ -210,7 +211,7 @@ export function NotificationsBoard({ initial }: { initial: NotificationPage }) {
             ].map(([label, list]) =>
               (list as Notification[]).length ? (
                 <div key={label as string}>
-                  <h2 className="px-6 pb-2 pt-5 text-xs font-bold uppercase tracking-wider text-ink-subtle sm:px-8">{label as string}</h2>
+                  <h2 className="px-5 pb-1.5 pt-[18px] text-xs font-bold uppercase tracking-[0.08em] text-ink-muted sm:px-[26px]">{label as string}</h2>
                   <ul>
                     {(list as Notification[]).map((n) => (
                       <Row key={n.id} n={n} onRead={() => markRead([n.id])} onDelete={() => remove(n)} />
@@ -251,23 +252,27 @@ function Row({ n, onRead, onDelete }: { n: Notification; onRead: () => void; onD
   const meta = ICONS[n.icon] ?? ICONS[CATEGORY_ICON[n.category]];
   const Icon = meta.icon;
   return (
-    <li className={cn('relative flex gap-4 px-6 py-5 sm:px-8', !n.read && 'bg-brand-50/50')}>
+    <li className={cn('relative flex gap-4 px-5 py-4 sm:px-[26px]', !n.read && 'bg-brand-50/60')}>
       {!n.read && <span className="absolute left-2 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-brand-600 sm:left-3" aria-label="Unread" />}
-      <span className={cn('flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl', meta.tone)}>
+      <span className={cn('flex h-12 w-12 shrink-0 items-center justify-center rounded-[14px]', meta.tone)}>
         <Icon className="h-5 w-5" aria-hidden />
       </span>
       <div className="min-w-0 flex-1">
-        <p className={cn('text-[15px] leading-snug text-ink', !n.read && 'font-semibold')}>{n.title}</p>
+        <p className={cn('text-[15px] leading-[22px] text-ink', !n.read && 'font-semibold')}>{n.title}</p>
         {n.body && <p className="mt-0.5 text-sm text-ink-muted">{n.body}</p>}
-        <p className="mt-1 text-xs text-ink-subtle">
+        <p className="mt-0.5 text-[13px] leading-5 text-ink-muted">
           {ago(n.createdAt)} · {CATEGORY_LABEL[n.category]}
         </p>
         {n.action && (
           <Link
             href={n.action.href}
             onClick={onRead}
-            className="mt-3 inline-flex h-9 items-center rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white hover:bg-brand-700"
+            className={cn(
+              'mt-2.5 inline-flex h-9 items-center gap-2 rounded-[10px] px-3.5 text-sm font-semibold text-white',
+              n.action.href.startsWith('/messages') ? 'bg-forest hover:bg-forest-700' : 'bg-brand-600 hover:bg-brand-700',
+            )}
           >
+            {n.action.href.startsWith('/messages') && <MessageSquare className="h-4 w-4" aria-hidden />}
             {n.action.label}
           </Link>
         )}
@@ -278,7 +283,7 @@ function Row({ n, onRead, onDelete }: { n: Notification; onRead: () => void; onD
           aria-label="More actions"
           aria-expanded={menu}
           onClick={() => setMenu((v) => !v)}
-          className="rounded-lg p-1.5 text-ink-subtle hover:bg-page hover:text-ink"
+          className="cursor-pointer rounded-lg p-1.5 text-ink-subtle hover:bg-page hover:text-ink"
         >
           <MoreHorizontal className="h-5 w-5" aria-hidden />
         </button>

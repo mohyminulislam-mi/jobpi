@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { ArrowLeft, MessagesSquare, Paperclip, Plus, Search, Send, Sparkles, X } from 'lucide-react';
 import { refreshUnreadCounts } from '@/components/site/unreadCounts';
-import { Badge, Button, EmptyState, FilterChips, Input, Modal, UserAvatar } from '@/components/ui';
+import { Badge, Button, CompanyAvatar, EmptyState, FilterChips, Input, Modal, UserAvatar } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import type { ConversationSummary, ConversationThread } from '@/lib/db';
 import type { Message } from '@/lib/types';
@@ -14,7 +14,7 @@ import { listTime, others, STAGE_LABEL, threadName, threadSubtitle } from './sha
 type Filter = 'all' | 'recruiters' | 'unread' | 'groups';
 const THREAD_POLL = 8_000;
 const LIST_POLL = 30_000;
-const QUICK_REPLIES = ['Ha, confirm korchi', 'অন্য সময় দেওয়া যাবে?'];
+const QUICK_REPLIES = ['হ্যাঁ, confirm করছি', 'অন্য সময় দেওয়া যাবে?'];
 
 async function call<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, { cache: 'no-store', ...init });
@@ -228,20 +228,21 @@ export function ChatApp({
   const other = active ? others(active, me)[0] : null;
 
   return (
-    <div className="grid grid-cols-1 h-[calc(100dvh-72px-3rem)] min-h-[560px] overflow-hidden rounded-3xl border border-line bg-white shadow-card md:grid-cols-[340px_minmax(0,1fr)] xl:grid-cols-[340px_minmax(0,1fr)_300px]">
+    <div className="grid grid-cols-1 h-[calc(100dvh-72px-3rem)] min-h-[560px] lg:h-[calc(100dvh-74px-60px)] overflow-hidden rounded-2xl border border-line bg-white shadow-card md:grid-cols-[320px_minmax(0,1fr)] xl:grid-cols-[380px_minmax(0,1fr)_300px]">
       {/* ---------------- conversation list */}
       <aside className={cn('flex min-h-0 flex-col border-line md:border-r', active && 'hidden md:flex')}>
-        <div className="flex items-center justify-between px-5 pb-4 pt-6">
-          <h1 className="text-2xl font-extrabold tracking-tight text-forest">Messages</h1>
+        <div className="flex items-center justify-between px-[22px] pb-3.5 pt-[22px]">
+          <h1 className="text-2xl font-bold tracking-[-0.02em] text-ink">Messages</h1>
           {role === 'student' && (
             <Button variant="mint" size="icon" aria-label="New message" onClick={() => setNewChat(true)}>
               <Plus className="h-5 w-5" aria-hidden />
             </Button>
           )}
         </div>
-        <div className="flex flex-col gap-3 px-5 pb-4">
-          <Input icon={Search} type="search" aria-label="Search messages" placeholder="Search messages…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <div className="flex flex-col gap-3 px-[22px] pb-3">
+          <Input icon={Search} type="search" aria-label="Search messages" placeholder="Search messages…" className="!bg-page" value={q} onChange={(e) => setQ(e.target.value)} />
           <FilterChips<Filter>
+            size="sm"
             aria-label="Filter conversations"
             value={filter}
             onChange={setFilter}
@@ -269,14 +270,14 @@ export function ChatApp({
                   onClick={() => open(c.id)}
                   aria-current={selected ? 'true' : undefined}
                   className={cn(
-                    'flex w-full items-start gap-3 border-l-4 px-5 py-4 text-left transition-colors',
+                    'flex w-full cursor-pointer items-start gap-3 border-l-[3px] px-[22px] py-3.5 text-left transition-colors',
                     selected ? 'border-brand-600 bg-brand-50' : 'border-transparent hover:bg-page',
                   )}
                 >
                   <UserAvatar name={c.kind === 'group' ? c.title || 'Group' : (p?.name ?? 'User')} src={c.kind === 'group' ? undefined : (p?.avatar ?? undefined)} />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline justify-between gap-2">
-                      <span className="truncate font-bold text-ink">{threadName(c, me, role)}</span>
+                      <span className="truncate text-[15px] font-bold leading-5 text-ink">{threadName(c, me, role)}</span>
                       {c.lastMessage && (
                         <span className={cn('shrink-0 text-xs', c.unread ? 'font-semibold text-brand-600' : 'text-ink-subtle')}>
                           {listTime(c.lastMessage.at)}
@@ -311,21 +312,25 @@ export function ChatApp({
           </div>
         ) : (
           <>
-            <header className="flex items-center gap-3 border-b border-line px-5 py-4">
+            <header className="flex items-center gap-3 border-b border-line px-6 py-[15px]">
               <Button variant="ghost" size="icon" className="md:hidden" aria-label="Back to conversations" onClick={close}>
                 <ArrowLeft className="h-5 w-5" aria-hidden />
               </Button>
               <UserAvatar name={active.kind === 'group' ? active.title : (other?.name ?? 'User')} src={active.kind === 'group' ? undefined : (other?.avatar ?? undefined)} />
               <div className="min-w-0">
-                <h2 className="truncate font-bold text-ink">{threadName(active, me, role)}</h2>
-                <p className="truncate text-sm text-brand-600">{threadSubtitle(active, me, role)}</p>
+                <h2 className="truncate text-base font-bold leading-5 text-ink">{threadName(active, me, role)}</h2>
+                <p className="truncate text-[13px] text-brand-600">{threadSubtitle(active, me, role)}</p>
               </div>
             </header>
 
             {active.kind === 'recruiter' && active.job && (
-              <div className="mx-5 mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border border-dashed border-brand-300 bg-brand-50/50 px-4 py-3 text-sm">
-                <span className="text-ink-muted">Regarding:</span>
-                <span className="font-bold text-ink">{active.job.title}</span>
+              <div className="mx-6 mt-4 flex flex-wrap items-center gap-x-2.5 gap-y-1 rounded-[14px] border border-dashed border-brand-300 bg-brand-50/50 px-4 py-[11px] text-sm">
+                {active.company && (
+                  <CompanyAvatar name={active.company.name} initials={active.company.initials} color={active.company.color} size="sm" className="!rounded-[10px]" />
+                )}
+                <span className="text-ink-muted">
+                  Regarding: <span className="font-semibold text-ink">{active.job.title}</span>
+                </span>
                 {active.application && <Badge variant={active.application.stage === 'rejected' ? 'danger' : 'success'}>{STAGE_LABEL[active.application.stage]}</Badge>}
                 <a
                   href={role === 'employer' ? `/employer/jobs/${active.job.id}/applicants` : `/jobs/${active.job.slug}`}
@@ -347,7 +352,7 @@ export function ChatApp({
               onInvite={respondInvite}
             />
 
-            <div className="border-t border-line px-5 py-4">
+            <div className="px-6 pb-4 pt-3">
               {error && (
                 <p role="alert" className="mb-2 text-sm text-danger">
                   {error}
@@ -361,7 +366,7 @@ export function ChatApp({
                       type="button"
                       disabled={sending}
                       onClick={() => send(r)}
-                      className="rounded-full border border-brand-300 px-3 py-1.5 text-sm font-semibold text-brand-700 hover:bg-brand-50 disabled:opacity-50"
+                      className="cursor-pointer rounded-full border border-brand-300 bg-white px-3.5 py-2 text-[13px] font-semibold leading-5 text-brand-700 hover:bg-brand-50 disabled:opacity-50"
                     >
                       {r}
                     </button>
@@ -370,9 +375,9 @@ export function ChatApp({
                     type="button"
                     disabled={suggesting}
                     onClick={suggest}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-brand-300 px-3 py-1.5 text-sm font-semibold text-brand-700 hover:bg-brand-50 disabled:opacity-50"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-brand-300 bg-white px-3.5 py-2 text-[13px] font-semibold leading-5 text-brand-700 hover:bg-brand-50 disabled:opacity-50"
                   >
-                    <Sparkles className="h-3.5 w-3.5" aria-hidden /> {suggesting ? 'Bhabchi…' : 'AI reply suggest'}
+                    <Sparkles className="h-3.5 w-3.5" aria-hidden /> {suggesting ? 'ভাবছি…' : 'AI reply suggest করো'}
                   </button>
                 </div>
               )}
@@ -434,9 +439,9 @@ export function ChatApp({
                   value={text}
                   onChange={(e) => setText(e.target.value)}
                   maxLength={2000}
-                  placeholder="Message likhun…"
+                  placeholder="Message লিখুন…"
                   autoComplete="off"
-                  className="min-w-0 flex-1 bg-transparent text-sm text-ink placeholder:text-ink-subtle focus:outline-none"
+                  className="min-w-0 flex-1 bg-transparent text-[15px] text-ink placeholder:text-ink-muted focus:outline-none"
                 />
                 <Button type="submit" size="icon" aria-label="Send" disabled={sending || (!text.trim() && !file)}>
                   <Send className="h-5 w-5" aria-hidden />

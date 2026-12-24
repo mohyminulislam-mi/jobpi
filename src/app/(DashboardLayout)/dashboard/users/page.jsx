@@ -21,6 +21,8 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { AdminHeader } from "@/components/dashboard/adminUi";
+import { Button } from "@/components/ui/Button";
 import { usersApi } from "@/lib/api/users";
 import { apiRequest } from "@/lib/api";
 import UserFormModal from "@/components/mainLayout/user-management/UserFormModal";
@@ -28,7 +30,7 @@ import DetailModal from "@/components/mainLayout/user-management/DetailModal";
 import DeleteModal from "@/components/mainLayout/user-management/DeleteModal";
 
 const inputClass =
-  "w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-brand-400 focus:ring-4 focus:ring-brand-100 disabled:cursor-not-allowed disabled:bg-slate-50";
+  "w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-ink-subtle focus:border-brand-400 focus:ring-4 focus:ring-brand-100 disabled:cursor-not-allowed disabled:bg-page";
 
 function initials(name = "") {
   return (
@@ -63,7 +65,7 @@ function Avatar({ user, size = "md" }) {
     <img
       src={user.image}
       alt={`${user.name || "User"} profile`}
-      className={`${dimensions} rounded-full border border-slate-200 object-cover`}
+      className={`${dimensions} rounded-full border border-line object-cover`}
       onError={(event) => {
         event.currentTarget.style.display = "none";
       }}
@@ -227,28 +229,18 @@ export default function UserManagementPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-50/80 px-4 py-6 text-slate-900 sm:px-6 lg:px-8">
-      <div className="mx-auto max-w-7xl">
-        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="mb-2 flex items-center gap-2 text-xs font-medium text-slate-500">
-              <span>Dashboard</span>
-              <span>/</span>
-              <span className="text-brand-700">User Management</span>
-            </div>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              User management
-            </h1>
-            <p className="mt-1.5 max-w-2xl text-sm text-slate-500">
-              Manage authorized IT accounts, employee details and system access.
-            </p>
-          </div>
-          <button
-            onClick={() => setModal({ mode: "create", user: null })}
-            className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-brand-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-200"
-          >
-            <UserRoundPlus className="h-4 w-4" /> Add new user
-          </button>
+    <div className="text-ink">
+      <div>
+        <div className="mb-6">
+          <AdminHeader
+            crumb="System › Admins"
+            title="Admins"
+            actions={
+              <Button onClick={() => setModal({ mode: "create", user: null })}>
+                <UserRoundPlus className="h-4 w-4" aria-hidden /> Add new user
+              </Button>
+            }
+          />
         </div>
 
         {notice && (
@@ -276,9 +268,9 @@ export default function UserManagementPage() {
         )}
 
         <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-line bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-slate-500">
+              <span className="text-sm font-medium text-ink-muted">
                 Total users
               </span>
               <span className="rounded-xl bg-brand-50 p-2.5 text-brand-700">
@@ -288,13 +280,13 @@ export default function UserManagementPage() {
             <div className="mt-3 text-3xl font-bold tracking-tight">
               {users.length}
             </div>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-ink-muted">
               Registered system accounts
             </p>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-line bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-slate-500">
+              <span className="text-sm font-medium text-ink-muted">
                 Active accounts
               </span>
               <span className="rounded-xl bg-emerald-50 p-2.5 text-emerald-700">
@@ -304,11 +296,11 @@ export default function UserManagementPage() {
             <div className="mt-3 text-3xl font-bold tracking-tight">
               {activeCount}
             </div>
-            <p className="mt-1 text-xs text-slate-500">Can access the system</p>
+            <p className="mt-1 text-xs text-ink-muted">Can access the system</p>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-line bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-slate-500">
+              <span className="text-sm font-medium text-ink-muted">
                 Active admins
               </span>
               <span className="rounded-xl bg-violet-50 p-2.5 text-violet-700">
@@ -318,34 +310,34 @@ export default function UserManagementPage() {
             <div className="mt-3 text-3xl font-bold tracking-tight">
               {adminCount}
             </div>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-ink-muted">
               Accounts with admin role
             </p>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="rounded-2xl border border-line bg-white p-5 shadow-sm">
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-slate-500">
+              <span className="text-sm font-medium text-ink-muted">
                 Inactive accounts
               </span>
-              <span className="rounded-xl bg-slate-100 p-2.5 text-slate-600">
+              <span className="rounded-xl bg-chip p-2.5 text-ink-soft">
                 <Clock3 className="h-5 w-5" />
               </span>
             </div>
             <div className="mt-3 text-3xl font-bold tracking-tight">
               {users.length - activeCount}
             </div>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-ink-muted">
               Sign-in currently blocked
             </p>
           </div>
         </div>
 
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="flex flex-col gap-4 border-b border-slate-100 p-4 sm:p-5">
+        <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-sm">
+          <div className="flex flex-col gap-4 border-b border-line p-4 sm:p-5">
             <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
               <div>
-                <h2 className="font-semibold text-slate-900">All users</h2>
-                <p className="mt-1 text-xs text-slate-500">
+                <h2 className="font-semibold text-ink">All users</h2>
+                <p className="mt-1 text-xs text-ink-muted">
                   {filteredUsers.length} matching{" "}
                   {filteredUsers.length === 1 ? "account" : "accounts"}
                 </p>
@@ -353,7 +345,7 @@ export default function UserManagementPage() {
               <button
                 onClick={loadUsers}
                 disabled={loading}
-                className="inline-flex cursor-pointer items-center justify-center gap-2 self-start rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+                className="inline-flex cursor-pointer items-center justify-center gap-2 self-start rounded-lg border border-line px-3 py-2 text-sm font-medium text-ink-soft hover:bg-page disabled:opacity-50"
               >
                 <RefreshCw
                   className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
@@ -363,7 +355,7 @@ export default function UserManagementPage() {
             </div>
             <div className="grid gap-3 md:grid-cols-[minmax(240px,1fr)_170px_170px_auto]">
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle" />
                 <input
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
@@ -373,7 +365,7 @@ export default function UserManagementPage() {
                 />
               </div>
               <div className="relative">
-                <Filter className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <Filter className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-subtle" />
                 <select
                   value={roleFilter}
                   onChange={(e) => setRoleFilter(e.target.value)}
@@ -397,7 +389,7 @@ export default function UserManagementPage() {
               </select>
               <button
                 onClick={() => setSortNewest((value) => !value)}
-                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-line px-3 py-2.5 text-sm font-medium text-ink-soft hover:bg-page"
               >
                 <ArrowUpDown className="h-4 w-4" />{" "}
                 {sortNewest ? "Newest first" : "Oldest first"}
@@ -407,8 +399,8 @@ export default function UserManagementPage() {
 
           <div className="overflow-x-auto">
             <table className="w-full min-w-[850px] border-collapse text-left">
-              <thead className="bg-slate-50/80">
-                <tr className="border-b border-slate-100 text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <thead className="bg-page">
+                <tr className="border-b border-line text-xs font-semibold uppercase tracking-wide text-ink-muted">
                   <th className="px-5 py-3.5">User</th>
                   <th className="px-4 py-3.5">Employee details</th>
                   <th className="px-4 py-3.5">Role</th>
@@ -417,12 +409,12 @@ export default function UserManagementPage() {
                   <th className="px-5 py-3.5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-line">
                 {loading ? (
                   <tr>
                     <td
                       colSpan={6}
-                      className="px-5 py-16 text-center text-sm text-slate-500"
+                      className="px-5 py-16 text-center text-sm text-ink-muted"
                     >
                       <LoaderCircle className="mx-auto mb-3 h-6 w-6 animate-spin text-brand-600" />
                       Loading users...
@@ -431,13 +423,13 @@ export default function UserManagementPage() {
                 ) : filteredUsers.length === 0 ? (
                   <tr>
                     <td colSpan={6} className="px-5 py-16 text-center">
-                      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
+                      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-chip text-ink-muted">
                         <Users className="h-6 w-6" />
                       </div>
-                      <p className="mt-3 font-medium text-slate-800">
+                      <p className="mt-3 font-medium text-ink">
                         No users found
                       </p>
-                      <p className="mt-1 text-sm text-slate-500">
+                      <p className="mt-1 text-sm text-ink-muted">
                         Try changing your search or create a new user.
                       </p>
                     </td>
@@ -452,10 +444,10 @@ export default function UserManagementPage() {
                         <div className="flex items-center gap-3">
                           <Avatar user={user} />
                           <div className="min-w-0">
-                            <p className="max-w-[220px] truncate text-sm font-semibold text-slate-900">
+                            <p className="max-w-[220px] truncate text-sm font-semibold text-ink">
                               {user.name}
                             </p>
-                            <p className="mt-1 flex max-w-[240px] items-center gap-1 truncate text-xs text-slate-500">
+                            <p className="mt-1 flex max-w-[240px] items-center gap-1 truncate text-xs text-ink-muted">
                               <Mail className="h-3 w-3 shrink-0" />
                               {user.email}
                             </p>
@@ -463,32 +455,32 @@ export default function UserManagementPage() {
                         </div>
                       </td>
                       <td className="px-4 py-4">
-                        <p className="text-sm font-medium text-slate-800">
+                        <p className="text-sm font-medium text-ink">
                           {user.employeeId || "No employee ID"}
                         </p>
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="mt-1 text-xs text-ink-muted">
                           {user.department || "No department"}
                           {user.designation ? ` · ${user.designation}` : ""}
                         </p>
                       </td>
                       <td className="px-4 py-4">
                         <span
-                          className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${user.role === "admin" ? "bg-violet-50 text-violet-700 ring-1 ring-violet-100" : "bg-slate-100 text-slate-700"}`}
+                          className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${user.role === "admin" ? "bg-violet-50 text-violet-700 ring-1 ring-violet-100" : "bg-chip text-ink-soft"}`}
                         >
                           {user.role}
                         </span>
                       </td>
                       <td className="px-4 py-4">
                         <span
-                          className={`inline-flex items-center gap-1.5 text-xs font-medium ${user.isActive ? "text-emerald-700" : "text-slate-500"}`}
+                          className={`inline-flex items-center gap-1.5 text-xs font-medium ${user.isActive ? "text-emerald-700" : "text-ink-muted"}`}
                         >
                           <span
-                            className={`h-2 w-2 rounded-full ${user.isActive ? "bg-emerald-500" : "bg-slate-400"}`}
+                            className={`h-2 w-2 rounded-full ${user.isActive ? "bg-emerald-500" : "bg-ink-subtle"}`}
                           />
                           {user.isActive ? "Active" : "Inactive"}
                         </span>
                       </td>
-                      <td className="px-4 py-4 text-xs text-slate-500">
+                      <td className="px-4 py-4 text-xs text-ink-muted">
                         {formatDate(user.lastLoginAt)}
                       </td>
                       <td className="px-5 py-4">
@@ -497,7 +489,7 @@ export default function UserManagementPage() {
                             title="View details"
                             aria-label={`View ${user.name}`}
                             onClick={() => setSelectedUser(user)}
-                            className="cursor-pointer rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                            className="cursor-pointer rounded-lg p-2 text-ink-muted hover:bg-chip hover:text-ink"
                           >
                             <Eye className="h-4 w-4" />
                           </button>
@@ -505,7 +497,7 @@ export default function UserManagementPage() {
                             title="Edit user"
                             aria-label={`Edit ${user.name}`}
                             onClick={() => openEdit(user)}
-                            className="cursor-pointer rounded-lg p-2 text-slate-500 hover:bg-brand-50 hover:text-brand-700"
+                            className="cursor-pointer rounded-lg p-2 text-ink-muted hover:bg-brand-50 hover:text-brand-700"
                           >
                             <Pencil className="h-4 w-4" />
                           </button>
@@ -517,7 +509,7 @@ export default function UserManagementPage() {
                             }
                             aria-label={`${user.isActive ? "Deactivate" : "Activate"} ${user.name}`}
                             onClick={() => toggleStatus(user)}
-                            className="cursor-pointer rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+                            className="cursor-pointer rounded-lg p-2 text-ink-muted hover:bg-chip hover:text-ink"
                           >
                             {user.isActive ? (
                               <ShieldCheck className="h-4 w-4" />
@@ -529,7 +521,7 @@ export default function UserManagementPage() {
                             title="Delete user"
                             aria-label={`Delete ${user.name}`}
                             onClick={() => setModal({ mode: "delete", user })}
-                            className="cursor-pointer rounded-lg p-2 text-slate-500 hover:bg-red-50 hover:text-red-700"
+                            className="cursor-pointer rounded-lg p-2 text-ink-muted hover:bg-red-50 hover:text-red-700"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
@@ -541,7 +533,7 @@ export default function UserManagementPage() {
               </tbody>
             </table>
           </div>
-          <div className="flex flex-col gap-1 border-t border-slate-100 bg-slate-50/60 px-5 py-3 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-1 border-t border-line bg-page px-5 py-3 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between">
             <span>
               Showing {filteredUsers.length} of {users.length} users
             </span>
@@ -590,6 +582,6 @@ export default function UserManagementPage() {
           formatDate={formatDate}
         />
       )}
-    </main>
+    </div>
   );
 }

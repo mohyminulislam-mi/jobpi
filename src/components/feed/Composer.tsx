@@ -166,10 +166,9 @@ export function Composer({ loggedIn, canWrite, me, jobs = [], onPosted }: Props)
   };
 
   return (
-    <section aria-label="Create a post" className="rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
-      <div className="flex items-start gap-4">
-        <UserAvatar name={loggedIn ? me.name : 'Guest'} src={me.avatar} size="lg" className="hidden sm:inline-flex" />
-        <UserAvatar name={loggedIn ? me.name : 'Guest'} src={me.avatar} size="md" className="sm:hidden" />
+    <section aria-label="Create a post" className="rounded-2xl border border-line bg-white p-5 shadow-card">
+      <div className="flex items-start gap-3.5">
+        <UserAvatar name={loggedIn ? me.name : 'Guest'} src={me.avatar} color="teal" size="md" />
         {open ? (
           <div className="flex-1">
             <label htmlFor="composer-text" className="sr-only">
@@ -191,7 +190,7 @@ export function Composer({ loggedIn, canWrite, me, jobs = [], onPosted }: Props)
           <button
             type="button"
             onClick={() => start('text')}
-            className="flex h-14 flex-1 items-center rounded-full border border-line bg-page px-6 text-left text-[15px] text-ink-muted hover:bg-brand-50"
+            className="flex h-[52px] flex-1 cursor-text items-center rounded-full border border-line bg-page px-[22px] text-left text-[15px] text-ink-muted hover:bg-brand-50"
           >
             {loggedIn ? PLACEHOLDER.text : 'Login করে community-তে post করো…'}
           </button>
@@ -211,7 +210,7 @@ export function Composer({ loggedIn, canWrite, me, jobs = [], onPosted }: Props)
       />
 
       {open && (
-        <div className="mt-4 space-y-4 sm:pl-20">
+        <div className="mt-4 space-y-4 sm:pl-[62px]">
           {mode === 'poll' && (
             <div className="space-y-2">
               {options.map((o, i) => (
@@ -250,15 +249,15 @@ export function Composer({ loggedIn, canWrite, me, jobs = [], onPosted }: Props)
                   </button>
                 )}
                 <label className="ml-auto flex items-center gap-2 text-sm text-ink-muted">
-                  Cholbe
+                  চলবে
                   <select
                     value={days}
                     onChange={(e) => setDays(Number(e.target.value))}
                     className="h-9 rounded-lg border border-line bg-white px-2 text-sm text-ink"
                   >
-                    <option value={1}>1 din</option>
-                    <option value={3}>3 din</option>
-                    <option value={7}>7 din</option>
+                    <option value={1}>১ দিন</option>
+                    <option value={3}>৩ দিন</option>
+                    <option value={7}>৭ দিন</option>
                   </select>
                 </label>
               </div>
@@ -343,7 +342,7 @@ export function Composer({ loggedIn, canWrite, me, jobs = [], onPosted }: Props)
         </p>
       )}
 
-      <div className="mt-4 flex flex-wrap items-center gap-1">
+      <div className="mt-3 flex flex-wrap items-center gap-1 sm:gap-2">
         {MODES.map((m) => (
           <button
             key={m.key}
@@ -351,7 +350,7 @@ export function Composer({ loggedIn, canWrite, me, jobs = [], onPosted }: Props)
             onClick={() => start(m.key)}
             aria-pressed={open && (m.key === 'photo' ? images.length > 0 || Boolean(pdf) : mode === m.key)}
             className={cn(
-              'inline-flex h-10 items-center gap-1.5 rounded-xl px-2 text-sm font-semibold hover:bg-page',
+              'inline-flex h-9 cursor-pointer items-center gap-2 rounded-xl px-2 text-sm font-semibold hover:bg-page sm:px-3',
               m.color,
               open && m.key !== 'photo' && mode === m.key && 'bg-page',
             )}
@@ -363,11 +362,11 @@ export function Composer({ loggedIn, canWrite, me, jobs = [], onPosted }: Props)
         ))}
         <div className="ml-auto flex items-center gap-2">
           {open && (
-            <Button variant="ghost" onClick={reset} disabled={busy}>
+            <Button variant="ghost" size="sm" onClick={reset} disabled={busy}>
               Cancel
             </Button>
           )}
-          <Button onClick={open ? submit : () => start('text')} disabled={busy} className="px-7">
+          <Button onClick={open ? submit : () => start('text')} disabled={busy} size="sm" className="min-w-[82px]">
             {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
             Post
           </Button>

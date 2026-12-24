@@ -93,7 +93,7 @@ export default async function ApplyPage(props: Props) {
   }
 
   return (
-    <div className="flex-1 bg-page pb-16 pt-6 sm:pt-8">
+    <div className="flex-1 bg-page pb-14 pt-6">
       <Container>
         <Breadcrumb items={crumbs} />
         {body}

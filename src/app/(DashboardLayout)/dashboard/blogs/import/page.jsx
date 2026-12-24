@@ -13,7 +13,7 @@ export default function ImportArticlesPage() {
     <div className="space-y-6">
       <Link
         href="/dashboard/blogs"
-        className="inline-flex items-center gap-2 text-sm text-slate-500 transition hover:text-slate-900"
+        className="inline-flex items-center gap-2 text-sm text-ink-muted transition hover:text-ink"
       >
         <ArrowLeft className="h-4 w-4" />
         Back to blogs

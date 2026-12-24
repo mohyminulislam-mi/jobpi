@@ -32,9 +32,9 @@ export default function AdvancedSeoPanel({ values, onChange, onError }) {
 
   return (
     <details className={`${cardClass} group`}>
-      <summary className="flex cursor-pointer list-none items-center justify-between text-base font-semibold text-slate-900 [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between text-[17px] font-bold leading-6 text-ink [&::-webkit-details-marker]:hidden">
         Advanced SEO
-        <ChevronDown className="h-5 w-5 text-slate-400 transition group-open:rotate-180" aria-hidden />
+        <ChevronDown className="h-5 w-5 text-ink-muted transition group-open:rotate-180" aria-hidden />
       </summary>
 
       <div className="mt-5 space-y-5">
@@ -50,7 +50,7 @@ export default function AdvancedSeoPanel({ values, onChange, onError }) {
             placeholder="keyword one, keyword two"
             className={inputClass}
           />
-          <p className="mt-1.5 text-xs text-slate-400">Separate with commas. Internal only, never shown on the site.</p>
+          <p className="mt-1.5 text-xs text-ink-muted">Separate with commas. Internal only, never shown on the site.</p>
         </div>
 
         <div>
@@ -68,7 +68,7 @@ export default function AdvancedSeoPanel({ values, onChange, onError }) {
           />
         </div>
 
-        <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-700">
+        <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-ink">
           <input
             type="checkbox"
             checked={values.noindex}
@@ -122,7 +122,7 @@ export default function AdvancedSeoPanel({ values, onChange, onError }) {
               placeholder="Empty = cover image"
               className={inputClass}
             />
-            <label className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-xl border border-slate-200 px-3.5 text-sm font-medium text-slate-700 transition focus-within:ring-4 focus-within:ring-brand-100 hover:bg-slate-50">
+            <label className="inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-xl border border-line px-3.5 text-sm font-medium text-ink transition focus-within:ring-4 focus-within:ring-brand-100 hover:bg-page">
               {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" aria-hidden />}
               Upload
               <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={uploading} onChange={uploadOgImage} />

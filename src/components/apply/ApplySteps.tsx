@@ -14,8 +14,8 @@ type Errors = Record<string, string>;
 function Heading({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <div className="mb-6">
-      <h2 className="text-2xl font-extrabold tracking-tight text-forest sm:text-3xl">{title}</h2>
-      {children && <p className="mt-1 text-ink-muted">{children}</p>}
+      <h2 className="text-2xl font-bold tracking-[-0.02em] text-ink">{title}</h2>
+      {children && <p className="mt-0.5 text-[15px] text-ink-muted">{children}</p>}
     </div>
   );
 }
@@ -31,7 +31,7 @@ export function ProfileStep({ ctx }: { ctx: ApplyContext }) {
       <Heading title="Your Profile">Employer এই তথ্য দেখবে — Jobpi Auto CV এটা থেকে তৈরি হয়।</Heading>
 
       <div className="flex flex-wrap items-center gap-4 rounded-2xl bg-page p-5">
-        <UserAvatar name={account.name} src={account.avatar} size="lg" />
+        <UserAvatar name={account.name} src={account.avatar} color="teal" size="lg" />
         <div className="min-w-0 flex-1">
           <p className="flex flex-wrap items-center gap-2 text-lg font-bold text-ink">
             {account.name}
@@ -324,7 +324,7 @@ export function DocumentsStep({ ctx, draft, update, errors }: FormStepProps) {
             file={draft.cvFile}
             accept="application/pdf"
             label="CV select করো (PDF)"
-            hint="2 MB porjonto"
+            hint="2 MB পর্যন্ত"
             onPick={pickCv}
             onClear={() => update({ cvFile: null })}
             error={cvError ?? errors.cv}
@@ -339,7 +339,7 @@ export function DocumentsStep({ ctx, draft, update, errors }: FormStepProps) {
           file={draft.documentFile}
           accept="application/pdf,image/jpeg,image/png"
           label="Document add করো"
-          hint="PDF, JPG ba PNG · 2 MB porjonto"
+          hint="PDF, JPG বা PNG · 2 MB পর্যন্ত"
           onPick={pickDoc}
           onClear={() => update({ documentFile: null })}
           error={docError ?? undefined}
@@ -367,14 +367,14 @@ export function ScreeningStep({ ctx, draft, update, errors }: FormStepProps) {
         <p className="mb-6 rounded-2xl bg-page px-5 py-4 text-sm text-ink-muted">এই job-এ কোনো screening question নেই।</p>
       )}
 
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3">
         {job.screeningQuestions.map((q, i) => {
           const v = draft.answers[q.id] ?? '';
           const id = `q-${q.id}`;
           return (
-            <fieldset key={q.id} className="rounded-2xl bg-page p-5">
+            <fieldset key={q.id} className="rounded-[14px] bg-page p-4">
               <legend className="sr-only">{q.question}</legend>
-              <p id={id} className="mb-3 font-bold text-ink">
+              <p id={id} className="mb-2.5 text-[15px] font-semibold text-ink">
                 {NUMBERS[i] ?? i + 1}. {q.question}
                 {q.required && <span className="ml-0.5 text-danger">*</span>}
               </p>
@@ -391,7 +391,7 @@ export function ScreeningStep({ ctx, draft, update, errors }: FormStepProps) {
                       aria-checked={v === o.value}
                       onClick={() => answer(q.id, o.value)}
                       className={cn(
-                        'flex h-14 items-center gap-3 rounded-xl border bg-white px-5 font-semibold',
+                        'flex h-[52px] cursor-pointer items-center gap-3 rounded-xl border bg-white px-4 font-semibold',
                         v === o.value ? 'border-brand-500 ring-1 ring-brand-500' : 'border-line hover:border-brand-300',
                       )}
                     >
@@ -416,7 +416,7 @@ export function ScreeningStep({ ctx, draft, update, errors }: FormStepProps) {
                       aria-checked={v === o}
                       onClick={() => answer(q.id, o)}
                       className={cn(
-                        'rounded-full border px-4 py-2 text-sm font-semibold transition-colors',
+                        'cursor-pointer rounded-full border px-3.5 py-2 text-[13px] font-semibold leading-5 transition-colors',
                         v === o ? 'border-brand-600 bg-brand-600 text-white' : 'border-line bg-white text-ink hover:border-brand-300',
                       )}
                     >
@@ -451,7 +451,7 @@ export function ScreeningStep({ ctx, draft, update, errors }: FormStepProps) {
         onChange={(e) => update({ expectedSalary: e.target.value })}
         placeholder={job.salaryMin ? String(job.salaryMin) : '25000'}
         error={errors.expectedSalary}
-        wrapperClassName="mt-6"
+        wrapperClassName="mt-5"
       />
 
       <Textarea
@@ -495,7 +495,7 @@ function CoverNoteAi({ jobId, onText, fallback }: { jobId: string; onText: (t: s
   };
   return (
     <div className="mt-3 flex flex-wrap items-center gap-3">
-      <Button variant="mint" icon={busy ? undefined : Sparkles} onClick={write} disabled={busy}>
+      <Button variant="mint" size="sm" icon={busy ? undefined : Sparkles} onClick={write} disabled={busy}>
         {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
         Write with Jobpi AI
       </Button>

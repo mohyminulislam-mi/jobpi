@@ -12,6 +12,10 @@ import { Modal } from '@/components/ui/Modal';
 import { SIDEBAR_BADGES_EVENT } from '@/components/layout/Sidebar';
 import {
   AdminHeader,
+  cardHeadClass,
+  cardTitleClass,
+  formSelectClass,
+  inputClass,
   Notice,
   Pager,
   Panel,
@@ -19,9 +23,11 @@ import {
   SearchInput,
   StatusTabs,
   StatusText,
+  selectClass,
   shortDate,
   tdClass,
   thClass,
+  theadClass,
   useDebounced,
   type NoticeState,
 } from './adminUi';
@@ -68,8 +74,8 @@ const TABS: { key: Tab; label: string }[] = [
 ];
 
 const PLAN_CHIP: Record<Plan, string> = {
-  free: 'bg-page text-ink',
-  starter: 'bg-brand-50 text-brand-700',
+  free: 'bg-chip text-ink',
+  starter: 'bg-brand-100 text-brand-700',
   premium: 'bg-lime text-forest',
   enterprise: 'bg-forest text-lime',
 };
@@ -166,34 +172,34 @@ function VerificationPanel({ id, onDone }: { id: string; onDone: (msg: string) =
     <Panel
       title={pending ? 'Verification request' : 'Company'}
       aside={
-        <span className={cn('rounded-lg px-2.5 py-1 text-sm font-semibold', pending ? 'bg-amber-50 text-amber-700' : c.status === 'verified' ? 'bg-brand-50 text-brand-700' : 'bg-danger-soft text-danger')}>
+        <span className={cn('rounded-lg px-[9px] py-1 text-xs font-semibold', pending ? 'bg-amber-100 text-amber-700' : c.status === 'verified' ? 'bg-brand-100 text-brand-700' : 'bg-danger-soft text-danger')}>
           {cap(c.status)}
         </span>
       }
     >
       <div className="flex items-center gap-3">
-        <CompanyAvatar name={c.name} initials={c.initials} color={c.color} size="lg" />
+        <CompanyAvatar name={c.name} initials={c.initials} color={c.color} size="md" className="!text-base" />
         <div className="min-w-0">
-          <p className="text-lg font-bold text-ink">{c.name}</p>
-          <p className="truncate text-sm text-ink-muted">
+          <p className="text-base font-semibold leading-5 text-ink">{c.name}</p>
+          <p className="truncate text-[13px] leading-[18px] text-ink-muted">
             {[c.website && hostOf(c.website), c.area || cap(c.division)].filter(Boolean).join(' · ')}
           </p>
         </div>
       </div>
 
-      <div className="mt-5 space-y-2">
+      <div className="mt-3 space-y-2.5">
         {c.documents.length ? (
           c.documents.map((d, i) => (
-            <div key={i} className="flex items-center gap-3 rounded-xl border border-line px-4 py-3">
-              <FileText className="h-5 w-5 text-danger" aria-hidden />
+            <div key={i} className="flex h-[42px] items-center gap-2.5 rounded-xl border border-line px-3.5">
+              <FileText className="h-4 w-4 text-danger" aria-hidden />
               <span className="min-w-0 flex-1 truncate text-sm text-ink">{d.name}</span>
-              <a href={d.url} target="_blank" rel="noopener noreferrer" className="text-sm font-bold text-brand-700 hover:underline">
+              <a href={d.url} target="_blank" rel="noopener noreferrer" className="text-[13px] font-semibold text-brand-600 hover:underline">
                 View
               </a>
             </div>
           ))
         ) : (
-          <p className="rounded-xl bg-page px-4 py-3 text-sm text-ink-muted">Company ekhono kono kagoj upload koreni.</p>
+          <p className="rounded-xl bg-page px-4 py-3 text-sm text-ink-muted">Company এখনো কোনো কাগজ upload করেনি।</p>
         )}
       </div>
 
@@ -210,11 +216,11 @@ function VerificationPanel({ id, onDone }: { id: string; onDone: (msg: string) =
 
       {c.requestNote && (
         <p className="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          <span className="font-semibold">Company-ke bola hoyeche:</span> {c.requestNote}
+          <span className="font-semibold">Company-কে বলা হয়েছে:</span> {c.requestNote}
         </p>
       )}
 
-      <label className="mt-5 block">
+      <label className="mt-3.5 block">
         <span className="text-sm font-semibold text-ink">Admin note</span>
         <textarea
           value={adminNote}
@@ -222,8 +228,8 @@ function VerificationPanel({ id, onDone }: { id: string; onDone: (msg: string) =
           onBlur={() => adminNote !== (c.adminNote ?? '') && saveNote()}
           rows={3}
           maxLength={1000}
-          placeholder="Internal note… (company dekhbe na)"
-          className="mt-2 w-full rounded-xl border border-line px-4 py-3 text-sm focus:border-brand-400 focus:outline-none"
+          placeholder="Internal note… (company দেখবে না)"
+          className="mt-1.5 w-full rounded-xl border border-line px-3.5 py-3 text-sm placeholder:text-ink-subtle focus:border-brand-400 focus:outline-none"
         />
       </label>
 
@@ -234,8 +240,8 @@ function VerificationPanel({ id, onDone }: { id: string; onDone: (msg: string) =
           onChange={(e) => setNote(e.target.value)}
           rows={2}
           maxLength={500}
-          placeholder="Request more / reject / suspend-e karon (company notification pabe)"
-          className="mt-2 w-full rounded-xl border border-line px-4 py-3 text-sm focus:border-brand-400 focus:outline-none"
+          placeholder="Request more / reject / suspend করলে কারণ লেখো (company notification পাবে)"
+          className="mt-1.5 w-full rounded-xl border border-line px-3.5 py-3 text-sm placeholder:text-ink-subtle focus:border-brand-400 focus:outline-none"
         />
       </label>
 
@@ -245,13 +251,13 @@ function VerificationPanel({ id, onDone }: { id: string; onDone: (msg: string) =
         </p>
       )}
 
-      <div className="mt-4 flex flex-wrap gap-3">
+      <div className="mt-4 flex flex-wrap gap-2.5">
         {pending && (
           <>
-            <Button onClick={() => act('verify')} disabled={!!busy} icon={Check}>
+            <Button onClick={() => act('verify')} disabled={!!busy} icon={Check} className="!px-4">
               Approve & Verify
             </Button>
-            <Button variant="outline" onClick={() => act('request')} disabled={!!busy || !note.trim()}>
+            <Button variant="outline" onClick={() => act('request')} disabled={!!busy || !note.trim()} title={note.trim() ? undefined : 'আগে company-কে message লেখো'} className="!px-4">
               Request more
             </Button>
             <Button variant="ghost" onClick={() => act('reject')} disabled={!!busy || !note.trim()} className="text-danger">
@@ -278,7 +284,7 @@ function VerificationPanel({ id, onDone }: { id: string; onDone: (msg: string) =
           {c.planExpiresAt && <span className="font-normal text-ink-muted"> · expires {shortDate(c.planExpiresAt)}</span>}
         </p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
-          <select value={plan} onChange={(e) => setPlan(e.target.value as Plan)} aria-label="Plan" className="h-10 rounded-xl border border-line bg-white px-3 text-sm">
+          <select value={plan} onChange={(e) => setPlan(e.target.value as Plan)} aria-label="Plan" className={selectClass}>
             {(['starter', 'premium', 'enterprise', 'free'] as Plan[]).map((p) => (
               <option key={p} value={p}>
                 {cap(p)}
@@ -286,7 +292,7 @@ function VerificationPanel({ id, onDone }: { id: string; onDone: (msg: string) =
             ))}
           </select>
           {plan !== 'free' && (
-            <select value={months} onChange={(e) => setMonths(Number(e.target.value))} aria-label="Months" className="h-10 rounded-xl border border-line bg-white px-3 text-sm">
+            <select value={months} onChange={(e) => setMonths(Number(e.target.value))} aria-label="Months" className={selectClass}>
               {[1, 3, 6, 12].map((m) => (
                 <option key={m} value={m}>
                   {m} month{m > 1 ? 's' : ''}
@@ -298,7 +304,7 @@ function VerificationPanel({ id, onDone }: { id: string; onDone: (msg: string) =
             Set plan
           </Button>
         </div>
-        <p className="mt-2 text-xs text-ink-muted">Payment entry Plans & Payments-e dao; ekhane shudhu plan chalu / bondho hoy.</p>
+        <p className="mt-2 text-xs text-ink-muted">Payment entry Plans & Payments-এ দাও; এখানে শুধু plan চালু বা বন্ধ হয়।</p>
       </div>
 
       <a href={`/company/${c.slug}`} target="_blank" rel="noopener noreferrer" className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline">
@@ -327,7 +333,7 @@ function AddCompanyModal({ open, onClose, onCreated }: { open: boolean; onClose:
       setBusy(false);
     }
   }
-  const input = 'mt-1.5 h-11 w-full rounded-xl border border-line px-3 text-sm focus:border-brand-400 focus:outline-none';
+  const input = inputClass;
   return (
     <Modal open={open} onClose={onClose} title="Add Company">
       <form onSubmit={submit} className="space-y-4">
@@ -338,7 +344,7 @@ function AddCompanyModal({ open, onClose, onCreated }: { open: boolean; onClose:
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-sm font-semibold text-ink">
             Division
-            <select name="division" required className={input} defaultValue="">
+            <select name="division" required className={formSelectClass} defaultValue="">
               <option value="" disabled>
                 Select
               </option>
@@ -423,7 +429,7 @@ export default function CompaniesAdmin({ initialTab = 'all' }: { initialTab?: st
   async function quick(id: string, action: Action) {
     if (action !== 'verify' && action !== 'restore') {
       setSelected(id);
-      setNotice({ tone: 'error', text: 'Karon likhte panel-e "Message to company" bhoro, tarpor button chapo.' });
+      setNotice({ tone: 'error', text: 'আগে ডান পাশের panel-এ "Message to company"-তে কারণ লেখো, তারপর button চাপো।' });
       return;
     }
     try {
@@ -442,26 +448,27 @@ export default function CompaniesAdmin({ initialTab = 'all' }: { initialTab?: st
   };
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-6">
+    <div className="mx-auto max-w-[1400px] space-y-5">
       <AdminHeader
         crumb="Content › Companies"
         title="Companies"
         actions={
-          <Button icon={Plus} onClick={() => setAdding(true)}>
+          <Button size="sm" icon={Plus} onClick={() => setAdding(true)}>
             Add Company
           </Button>
         }
       />
-      <StatusTabs tabs={TABS} value={tab} counts={data?.counts} onChange={setTab} label="Company status" />
       <Notice notice={notice} />
 
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">
+      <div className="grid grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_354px]">
+        <div className="min-w-0 space-y-4">
+        <StatusTabs tabs={TABS} value={tab} counts={data?.counts} onChange={setTab} label="Company status" />
         <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
-          <div className="flex flex-wrap items-center justify-between gap-3 p-5">
-            <h2 className="text-lg font-bold text-ink">Companies</h2>
-            <div className="flex flex-wrap gap-3">
-              <SearchInput value={query} onChange={setQuery} placeholder="Search company" className="w-64" />
-              <select value={industry} onChange={(e) => setIndustry(e.target.value)} aria-label="Industry" className="h-11 rounded-xl border border-line bg-white px-3 text-sm">
+          <div className={cardHeadClass}>
+            <h2 className={cardTitleClass}>Companies</h2>
+            <div className="flex flex-wrap gap-2">
+              <SearchInput value={query} onChange={setQuery} placeholder="Search company" className="w-[222px]" />
+              <select value={industry} onChange={(e) => setIndustry(e.target.value)} aria-label="Industry" className={cn(selectClass, 'w-[124px]')}>
                 <option value="">Industry</option>
                 {data?.industries.map((i) => (
                   <option key={i} value={i}>
@@ -472,8 +479,8 @@ export default function CompaniesAdmin({ initialTab = 'all' }: { initialTab?: st
             </div>
           </div>
           <div className="relative overflow-x-auto">
-            <table className="w-full min-w-[820px]">
-              <thead className="bg-page">
+            <table className="w-full min-w-[720px] [&_td]:!px-2.5 [&_td:first-child]:!pl-4 [&_td:last-child]:!pr-4 [&_th]:!px-2.5 [&_th:first-child]:!pl-4">
+              <thead className={theadClass}>
                 <tr>
                   <th className={thClass}>Company</th>
                   <th className={thClass}>Plan</th>
@@ -496,39 +503,40 @@ export default function CompaniesAdmin({ initialTab = 'all' }: { initialTab?: st
                 ) : data.items.length === 0 ? (
                   <tr>
                     <td colSpan={7} className="p-8 text-center text-ink-muted">
-                      Kono company nei.
+                      কোনো company নেই।
                     </td>
                   </tr>
                 ) : (
                   data.items.map((c) => (
                     <tr key={c.id} className={cn(selected === c.id && 'bg-brand-50/50')}>
                       <td className={tdClass}>
-                        <div className="flex items-center gap-3">
-                          <CompanyAvatar name={c.name} initials={c.initials} color={c.color} />
+                        <div className="flex items-center gap-2.5">
+                          <CompanyAvatar name={c.name} initials={c.initials} color={c.color} size="sm" />
                           <div>
-                            <p className="font-bold text-ink">{c.name}</p>
-                            <p className="text-sm text-ink-muted">{[c.industry, c.area || cap(c.division)].filter(Boolean).join(' · ')}</p>
+                            <p className="font-semibold leading-[18px] text-ink">{c.name}</p>
+                            <p className="text-xs leading-4 text-ink-muted">{[c.industry, c.area || cap(c.division)].filter(Boolean).join(' · ')}</p>
                           </div>
                         </div>
                       </td>
                       <td className={tdClass}>
-                        <span className={cn('rounded-lg px-2.5 py-1 text-sm font-bold', PLAN_CHIP[c.plan])}>{cap(c.plan)}</span>
+                        <span className={cn('rounded-lg px-[9px] py-1 text-xs font-semibold', PLAN_CHIP[c.plan])}>{cap(c.plan)}</span>
                       </td>
                       <td className={tdClass}>{c.jobs}</td>
                       <td className={tdClass}>{c.applicants.toLocaleString('en-US')}</td>
                       <td className={tdClass}>{statusCell(c)}</td>
-                      <td className={cn(tdClass, 'text-sm')}>{c.plan === 'free' ? '—' : shortDate(c.planExpiresAt)}</td>
+                      <td className={tdClass}>{c.plan === 'free' ? '—' : shortDate(c.planExpiresAt)}</td>
                       <td className={tdClass}>
-                        <div className="flex items-center justify-end gap-2">
+                        <div className="flex items-center justify-end gap-1.5">
                           {c.status === 'pending' ? (
-                            <>
-                              <Button size="sm" onClick={() => quick(c.id, 'verify')} disabled={!c.docsSubmittedAt} title={c.docsSubmittedAt ? undefined : 'Kono document nei'}>
+                            c.docsSubmittedAt ? (
+                              <Button size="sm" onClick={() => quick(c.id, 'verify')}>
                                 Verify
                               </Button>
+                            ) : (
                               <Button size="sm" variant="outline" onClick={() => setSelected(c.id)}>
                                 Review
                               </Button>
-                            </>
+                            )
                           ) : c.status === 'suspended' ? (
                             <Button size="sm" variant="outline" onClick={() => quick(c.id, 'restore')}>
                               Restore
@@ -541,6 +549,7 @@ export default function CompaniesAdmin({ initialTab = 'all' }: { initialTab?: st
                           <RowMenu
                             label={`More actions for ${c.name}`}
                             items={[
+                              { label: 'Review documents', onClick: () => setSelected(c.id), hidden: c.status !== 'pending' },
                               { label: 'Open public page', onClick: () => window.open(`/company/${c.slug}`, '_blank') },
                               { label: 'Suspend', onClick: () => quick(c.id, 'suspend'), danger: true, hidden: c.status !== 'verified' },
                               { label: 'Reject', onClick: () => quick(c.id, 'reject'), danger: true, hidden: c.status !== 'pending' },
@@ -556,13 +565,14 @@ export default function CompaniesAdmin({ initialTab = 'all' }: { initialTab?: st
           </div>
           {data && <Pager page={data.page} pages={data.pages} total={data.total} onPage={setPage} />}
         </section>
+        </div>
 
-        <div className="xl:sticky xl:top-24">
+        <div className="xl:sticky xl:top-[90px]">
           {selected ? (
             <VerificationPanel key={`${selected}-${reload}`} id={selected} onDone={done} />
           ) : (
             <Panel title="Company">
-              <p className="text-sm text-ink-muted">Ekta company select koro.</p>
+              <p className="text-sm text-ink-muted">একটা company select করো।</p>
             </Panel>
           )}
         </div>

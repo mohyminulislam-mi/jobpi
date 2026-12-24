@@ -9,7 +9,7 @@ export function RoleToggle({ value, onChange }: { value: SignupRole; onChange: (
   return (
     <SegmentedControl<SignupRole>
       aria-label="Account type"
-      className="flex w-full p-1.5 [&>button]:py-2.5 [&>button]:text-base [&>button]:font-semibold"
+      className="flex w-full !bg-chip p-[5px] [&>button]:py-[10px] [&>button]:text-[15px] [&>button]:font-semibold"
       options={[
         { value: 'student', label: 'Job Seeker' },
         { value: 'employer', label: 'Employer' },

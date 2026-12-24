@@ -1,6 +1,3 @@
-import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
-import { AdminHeader } from "@/components/dashboard/adminUi";
 import BlogPostForm from "@/components/blogs/BlogPostForm";
 
 export const metadata = {
@@ -8,19 +5,5 @@ export const metadata = {
 };
 
 export default function CreateBlogPage() {
-  return (
-    <div className="space-y-6">
-      <Link
-        href="/dashboard/blogs"
-        className="inline-flex items-center gap-2 text-sm text-slate-500 transition hover:text-slate-900"
-      >
-        <ArrowLeft className="h-4 w-4" />
-        Back to blogs
-      </Link>
-
-      <AdminHeader crumb="Content › Blog & Pages › New" title="New Article" />
-
-      <BlogPostForm />
-    </div>
-  );
+  return <BlogPostForm />;
 }

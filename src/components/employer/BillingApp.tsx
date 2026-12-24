@@ -41,10 +41,22 @@ const RESULT: Record<string, { tone: 'success' | 'error' | 'info'; text: string 
 
 const METHOD_LABEL: Record<string, string> = { sslcommerz: 'Online (SSLCommerz)', bkash: 'bKash', nagad: 'Nagad', bank: 'Bank', cash: 'Cash' };
 
-export function BillingApp({ initial, preselect, result, invoice }: { initial: BillingData; preselect?: string; result?: string; invoice?: string }) {
+export function BillingApp({
+  initial,
+  preselect,
+  preselectCycle = 'monthly',
+  result,
+  invoice,
+}: {
+  initial: BillingData;
+  preselect?: string;
+  preselectCycle?: Cycle;
+  result?: string;
+  invoice?: string;
+}) {
   const router = useRouter();
   const data = initial;
-  const [cycle, setCycle] = useState<Cycle>('monthly');
+  const [cycle, setCycle] = useState<Cycle>(preselectCycle);
   const [buying, setBuying] = useState<BillingData['plans'][number] | null>(
     () => data.plans.find((p) => p.id === preselect && p.buyable) ?? null,
   );
@@ -86,7 +98,7 @@ export function BillingApp({ initial, preselect, result, invoice }: { initial: B
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-3xl font-extrabold tracking-tight text-forest sm:text-4xl">Billing &amp; Plan</h1>
+        <h1 className="text-[26px] font-extrabold leading-9 tracking-[-0.03em] text-ink sm:text-[30px]">Billing &amp; Plan</h1>
         <p className="mt-1 text-ink-muted">Plan কেনো বা renew করো — online card / mobile banking বা bKash Send Money।</p>
       </div>
 
@@ -109,8 +121,8 @@ export function BillingApp({ initial, preselect, result, invoice }: { initial: B
           <p className="text-sm text-ink-muted">Current plan</p>
           <p className="text-2xl font-extrabold text-ink">{current?.name ?? data.current.id}</p>
           <p className="text-sm text-ink-muted">
-            {data.current.limits.activeJobs === null ? 'Unlimited active job' : `${data.current.limits.activeJobs}ta active job`}
-            {data.current.expiresAt ? ` · meyad ${shortDay(data.current.expiresAt)} porjonto` : data.current.id === 'free' ? ' · free, মেয়াদ নেই' : ''}
+            {data.current.limits.activeJobs === null ? 'Unlimited active job' : `${data.current.limits.activeJobs}টি active job`}
+            {data.current.expiresAt ? ` · মেয়াদ ${shortDay(data.current.expiresAt)} পর্যন্ত` : data.current.id === 'free' ? ' · free, মেয়াদ নেই' : ''}
           </p>
         </div>
         <SegmentedControl<Cycle>
@@ -212,14 +224,14 @@ export function BillingApp({ initial, preselect, result, invoice }: { initial: B
         open={!!buying}
         onClose={() => !busy && setBuying(null)}
         title={buying ? `${buying.name} · ${cycle === 'yearly' ? 'Yearly' : 'Monthly'}` : ''}
-        description={buying ? `Mot ${taka(amount)}${cycle === 'yearly' ? ' (12 mash)' : ' (1 mash)'} — আগের plan-এর মেয়াদ থাকলে তার সাথে যোগ হবে।` : undefined}
+        description={buying ? `মোট ${taka(amount)}${cycle === 'yearly' ? ' (১২ মাস)' : ' (১ মাস)'} — আগের plan-এর মেয়াদ থাকলে তার সাথে যোগ হবে।` : undefined}
         footer={
           <>
             <Button variant="ghost" onClick={() => setBuying(null)} disabled={busy}>
               Cancel
             </Button>
             <Button onClick={() => void pay()} disabled={busy || (method === 'bkash' && !/^[A-Za-z0-9]{8,12}$/.test(trx.trim()))}>
-              {busy ? 'অপেক্ষা করো…' : method === 'sslcommerz' ? `Pay ${taka(amount)}` : 'TrxID jama dao'}
+              {busy ? 'অপেক্ষা করো…' : method === 'sslcommerz' ? `Pay ${taka(amount)}` : 'TrxID জমা দাও'}
             </Button>
           </>
         }

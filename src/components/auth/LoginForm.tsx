@@ -48,24 +48,23 @@ export function LoginForm({ next, initialRole }: { next: string | null; initialR
 
   return (
     <>
-      <h1 className="text-4xl font-extrabold tracking-tight text-forest">
+      <h1 className="text-[32px] font-bold leading-10 tracking-[-0.02em] text-ink">
         Welcome back <span aria-hidden>👋</span>
       </h1>
-      <p className="mt-2 text-lg text-ink-muted">Login করো অথবা নতুন account খোলো</p>
+      <p className="mt-1 text-base text-ink-muted">Login করো অথবা নতুন account খোলো</p>
 
-      <div className="mt-8">
+      <div className="mt-7">
         <RoleToggle value={role} onChange={setRole} />
       </div>
 
-      <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-5" noValidate>
+      <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-[18px]" noValidate>
         <Input
           name="login"
           label="Mobile number or email"
           icon={Phone}
           placeholder="01XXXXXXXXX"
           autoComplete="username"
-          required
-          className="h-14 text-base"
+          aria-required
         />
         <Input
           name="password"
@@ -74,8 +73,7 @@ export function LoginForm({ next, initialRole }: { next: string | null; initialR
           icon={ShieldCheck}
           placeholder="••••••••"
           autoComplete="current-password"
-          required
-          className="h-14 text-base"
+          aria-required
         />
 
         <div className="flex items-center justify-between">
@@ -87,31 +85,31 @@ export function LoginForm({ next, initialRole }: { next: string | null; initialR
 
         {error && <FormMessage tone="error">{error}</FormMessage>}
 
-        <Button type="submit" size="lg" fullWidth disabled={busy} className="h-14 text-lg">
+        <Button type="submit" size="lg" fullWidth disabled={busy}>
           {busy ? 'Logging in…' : 'Login'}
         </Button>
-        <Button type="button" variant="mint" size="lg" icon={Phone} fullWidth disabled title={SOON} className="h-14 text-lg">
+        <Button type="button" variant="mint" size="lg" icon={Phone} fullWidth disabled title={SOON} className="-mt-2">
           Login with OTP
         </Button>
       </form>
 
-      <div className="my-7 flex items-center gap-4 text-sm text-ink-muted">
+      <div className="my-5 flex items-center gap-3.5 text-[13px] text-ink-muted">
         <span className="h-px flex-1 bg-line" />
         or continue with
         <span className="h-px flex-1 bg-line" />
       </div>
-      <div className="grid grid-cols-2 gap-4">
-        <Button type="button" variant="outline" size="lg" disabled title={SOON}>
+      <div className="grid grid-cols-2 gap-3">
+        <Button type="button" variant="outline" className="!h-12" disabled title={SOON}>
           <span className="font-bold text-blue-500" aria-hidden>G</span> Google
         </Button>
-        <Button type="button" variant="outline" size="lg" disabled title={SOON}>
+        <Button type="button" variant="outline" className="!h-12" disabled title={SOON}>
           <span className="font-bold text-blue-600" aria-hidden>f</span> Facebook
         </Button>
       </div>
 
-      <p className="mt-8 text-center text-ink-muted">
+      <p className="mt-6 text-center text-[15px] text-ink-muted">
         New to jobpi?{' '}
-        <Link href={registerHref} className="font-bold text-brand-600 hover:text-brand-700">
+        <Link href={registerHref} className="font-semibold text-brand-600 hover:text-brand-700">
           Create free account
         </Link>
       </p>

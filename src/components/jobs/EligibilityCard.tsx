@@ -75,7 +75,7 @@ export function EligibilityCard({ match, role, loginHref }: EligibilityCardProps
       {header}
       <ul className="divide-y divide-white/10 text-sm">
         {rows.map((c) => (
-          <li key={c.key} className="flex items-center justify-between gap-3 py-3">
+          <li key={c.key} className="flex items-center justify-between gap-3 py-[10px] leading-5">
             <span className="text-white/90">{rowText(c)}</span>
             {c.ok ? (
               <span className="flex shrink-0 items-center gap-1 font-semibold text-lime">
@@ -89,7 +89,7 @@ export function EligibilityCard({ match, role, loginHref }: EligibilityCardProps
           </li>
         ))}
         {missing.map((s) => (
-          <li key={s} className="flex items-center justify-between gap-3 py-3">
+          <li key={s} className="flex items-center justify-between gap-3 py-[10px] leading-5">
             <span className="text-white/90">{s} skill</span>
             <Link href="/profile/edit#skills" className="shrink-0 font-semibold text-amber-300 hover:underline">
               Add to profile
@@ -97,8 +97,8 @@ export function EligibilityCard({ match, role, loginHref }: EligibilityCardProps
           </li>
         ))}
       </ul>
-      <div className="mt-4 flex items-center gap-4 rounded-xl bg-white/[0.06] p-4">
-        <span className="text-4xl font-extrabold text-lime">{match.score}%</span>
+      <div className="mt-3 flex items-center gap-4 rounded-[14px] bg-lime/[0.12] px-3.5 py-3">
+        <span className="text-[32px] font-extrabold leading-9 tracking-[-0.03em] text-lime">{match.score}%</span>
         <span className="text-sm text-white/85">{verdict(match.score, match.eligible)}</span>
       </div>
     </Card>

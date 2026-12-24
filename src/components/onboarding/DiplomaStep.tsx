@@ -45,7 +45,7 @@ export function DiplomaStep({ state, onSaved, onBack, onSkip, last }: StepProps)
     if (!technology) found.technology = 'তোমার technology select করো।';
     if (!v('institute')) found.institute = 'Polytechnic institute-এর নাম দাও।';
     if (!status) found.status = 'Current status select করো।';
-    if (!v('passingYear')) found.passingYear = status === 'studying' ? 'কবে pass করবে (expected year)।' : 'Passing year dao.';
+    if (!v('passingYear')) found.passingYear = status === 'studying' ? 'কবে pass করবে (expected year)।' : 'Passing year দাও।';
     else if (status === 'passed' && Number(v('passingYear')) > YEAR) found.passingYear = 'Passed হলে year future-এ হতে পারে না।';
     const cgpa = v('cgpa');
     if (cgpa && !(Number(cgpa) >= 0 && Number(cgpa) <= 4)) found.cgpa = 'CGPA 0.00 – 4.00.';
@@ -74,12 +74,12 @@ export function DiplomaStep({ state, onSaved, onBack, onSkip, last }: StepProps)
     <form onSubmit={onSubmit} noValidate>
       <StepHeading index={1} title="Diploma Details" />
 
-      <div className="flex items-center gap-4 rounded-2xl bg-forest p-5 text-white">
-        <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-lime text-forest">
-          <ShieldCheck className="h-7 w-7" aria-hidden />
+      <div className="flex items-center gap-4 rounded-2xl bg-forest px-[18px] py-[17px] text-white">
+        <span className="flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-[14px] bg-lime text-forest">
+          <ShieldCheck className="h-6 w-6" aria-hidden />
         </span>
         <div>
-          <p className="flex items-center gap-2 text-lg font-bold">
+          <p className="flex items-center gap-2 text-[17px] font-bold leading-6">
             Verify with BTEB Roll
             {p.btebVerified && (
               <span className="inline-flex items-center gap-1 rounded-full bg-lime px-2 py-0.5 text-xs font-bold text-forest">
@@ -87,7 +87,7 @@ export function DiplomaStep({ state, onSaved, onBack, onSkip, last }: StepProps)
               </span>
             )}
           </p>
-          <p className="text-sm text-white/75">
+          <p className="text-[13px] leading-5 text-white/65">
             {p.btebVerified
               ? 'তোমার diploma verified। Roll বা registration বদলালে আবার verify করতে হবে।'
               : 'Roll ও registration দিলে আমরা BTEB result-এর সাথে মিলিয়ে Verified badge দেব। Auto-check শীঘ্রই আসছে।'}
@@ -95,7 +95,7 @@ export function DiplomaStep({ state, onSaved, onBack, onSkip, last }: StepProps)
         </div>
       </div>
 
-      <div className="mt-6 grid gap-5 sm:grid-cols-2">
+      <div className="mt-[22px] grid gap-5 sm:grid-cols-2">
         <Input
           name="btebRoll"
           label="BTEB Roll No."
@@ -115,7 +115,7 @@ export function DiplomaStep({ state, onSaved, onBack, onSkip, last }: StepProps)
         />
       </div>
 
-      <fieldset className="mt-6">
+      <fieldset className="mt-5">
         <legend className="mb-2 text-sm font-semibold text-ink">
           Technology / Department<span className="ml-0.5 text-danger">*</span>
         </legend>
@@ -129,7 +129,7 @@ export function DiplomaStep({ state, onSaved, onBack, onSkip, last }: StepProps)
         {errors.technology && <p className="mt-1.5 text-xs text-danger">{errors.technology}</p>}
       </fieldset>
 
-      <div className="mt-6 grid gap-5 sm:grid-cols-2">
+      <div className="mt-5 grid gap-5 sm:grid-cols-2">
         <Input
           name="institute"
           label="Polytechnic Institute"
@@ -149,7 +149,7 @@ export function DiplomaStep({ state, onSaved, onBack, onSkip, last }: StepProps)
         <Select name="session" label="Session" options={SESSIONS} placeholder="Select session" defaultValue={p.session ?? ''} />
       </div>
 
-      <div className={cn('mt-6 grid gap-5', status === 'studying' ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3')}>
+      <div className={cn('mt-5 grid gap-5', status === 'studying' ? 'sm:grid-cols-2 lg:grid-cols-4' : 'sm:grid-cols-3')}>
         <Select
           name="status"
           label="Current status"
@@ -183,13 +183,13 @@ export function DiplomaStep({ state, onSaved, onBack, onSkip, last }: StepProps)
           placeholder="3.42"
           defaultValue={p.cgpa ? p.cgpa.toFixed(2) : ''}
           required={status === 'passed'}
-          hint={status === 'studying' ? 'Last semester porjonto (optional)' : 'Out of 4.00'}
+          hint={status === 'studying' ? 'শেষ semester পর্যন্ত (optional)' : 'Out of 4.00'}
           error={errors.cgpa}
         />
       </div>
 
-      <div className="mt-6 rounded-2xl bg-page px-5 py-4">
-        <Toggle checked={bsc} onChange={setBsc} label="Diploma-র পাশাপাশি B.Sc (DUET/evening) পড়ছি" />
+      <div className="mt-4 rounded-[14px] bg-page px-3.5 py-[13px]">
+        <Toggle switchFirst checked={bsc} onChange={setBsc} label="Diploma-র পাশাপাশি B.Sc (DUET/evening) পড়ছি" />
       </div>
 
       <StepError message={error} />

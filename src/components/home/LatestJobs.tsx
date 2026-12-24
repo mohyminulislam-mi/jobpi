@@ -50,7 +50,7 @@ export function LatestJobs({
   const shown = filter(cards, tab).slice(0, limit);
 
   return (
-    <section className="bg-white py-16 lg:py-20">
+    <section className="pb-14 lg:pb-[84px]">
       <Container>
         <SectionHeading
           eyebrow="Fresh opportunities"
@@ -61,13 +61,13 @@ export function LatestJobs({
               value={tab}
               onChange={setTab}
               aria-label="Filter latest jobs"
-              className="max-w-full flex-nowrap overflow-x-auto rounded-xl border border-line bg-white p-1 [&>button]:shrink-0 [&>button]:rounded-lg [&>button]:border-0"
+              className="max-w-full flex-nowrap overflow-x-auto gap-1 rounded-[14px] border border-line bg-white p-[5px] [&>button]:h-[37px] [&>button]:shrink-0 [&>button]:rounded-[10px] [&>button]:border-0 [&>button]:px-[18px] [&>button]:text-[15px]"
             />
           }
         />
 
         {shown.length > 0 ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-[22px] sm:grid-cols-2 lg:grid-cols-3">
             {shown.map((job) => (
               <JobCard key={job.id} job={job} />
             ))}
@@ -87,7 +87,7 @@ export function LatestJobs({
 
         {ad && <div className="mt-8">{ad}</div>}
 
-        <div className="mt-10 flex justify-center">
+        <div className="mt-9 flex justify-center">
           <Button href={viewAllHref[tab]} variant="dark" size="lg" iconRight={ArrowRight}>
             {tab === 'all' && totalJobs > 0 ? `View All ${formatCount(totalJobs)} Jobs` : 'View All'}
           </Button>

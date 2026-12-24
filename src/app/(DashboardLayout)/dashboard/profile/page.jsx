@@ -16,6 +16,7 @@ import {
   Loader2,
   UserRound,
 } from "lucide-react";
+import { AdminHeader } from "@/components/dashboard/adminUi";
 
 import { apiRequest, getAuthUser } from "@/lib/api";
 import { AUTH_USER_UPDATED_EVENT } from "@/lib/useCurrentUser";
@@ -282,9 +283,9 @@ export default function ProfilePage() {
   }
 
   const inputClass =
-    "w-full rounded-lg border border-gray-200 bg-white px-4 py-2.5 text-sm text-gray-800 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100";
+    "w-full rounded-lg border border-line bg-white px-4 py-2.5 text-sm text-ink outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100";
 
-  const labelClass = "mb-1.5 block text-sm font-medium text-gray-700";
+  const labelClass = "mb-1.5 block text-sm font-medium text-ink-soft";
 
   if (loading) {
     return (
@@ -297,12 +298,7 @@ export default function ProfilePage() {
   return (
     <div className="space-y-6 pb-10">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-gray-900">My Profile</h1>
-        <p className="mt-1 text-sm text-gray-500">
-          Manage your personal information and account security.
-        </p>
-      </div>
+      <AdminHeader crumb="Dashboard › Profile" title="My Profile" />
 
       {/* Message */}
       {message.text && (
@@ -319,12 +315,12 @@ export default function ProfilePage() {
 
       {/* Profile Information */}
       <form onSubmit={handleProfileUpdate}>
-        <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-          <div className="border-b border-gray-100 px-5 py-4">
-            <h2 className="font-semibold text-gray-900">
+        <div className="overflow-hidden rounded-2xl border border-line bg-white">
+          <div className="border-b border-line px-5 py-4">
+            <h2 className="font-semibold text-ink">
               Personal Information
             </h2>
-            <p className="mt-1 text-sm text-gray-500">
+            <p className="mt-1 text-sm text-ink-muted">
               Update your profile details.
             </p>
           </div>
@@ -337,7 +333,7 @@ export default function ProfilePage() {
                   <img
                     src={imagePreview || profile.image}
                     alt={profile.name}
-                    className="h-24 w-24 rounded-full border-4 border-gray-100 object-cover"
+                    className="h-24 w-24 rounded-full border-4 border-line object-cover"
                   />
                 ) : (
                   <div className="flex h-24 w-24 items-center justify-center rounded-full bg-brand-50 text-brand-500">
@@ -357,11 +353,11 @@ export default function ProfilePage() {
               </div>
 
               <div>
-                <h3 className="font-semibold text-gray-900">{profile.name}</h3>
-                <p className="mt-1 text-sm text-gray-500">
+                <h3 className="font-semibold text-ink">{profile.name}</h3>
+                <p className="mt-1 text-sm text-ink-muted">
                   {profile.designation}
                 </p>
-                <p className="mt-1 text-xs text-gray-400">
+                <p className="mt-1 text-xs text-ink-subtle">
                   JPG, PNG or WebP. Maximum 5MB.
                 </p>
               </div>
@@ -372,7 +368,7 @@ export default function ProfilePage() {
               <div>
                 <label className={labelClass}>Full Name</label>
                 <div className="relative">
-                  <User className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                  <User className="absolute left-3 top-3 h-4 w-4 text-ink-subtle" />
                   <input
                     name="name"
                     value={profile.name}
@@ -388,7 +384,7 @@ export default function ProfilePage() {
               <div>
                 <label className={labelClass}>Email Address</label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                  <Mail className="absolute left-3 top-3 h-4 w-4 text-ink-subtle" />
                   <input
                     name="email"
                     type="email"
@@ -405,7 +401,7 @@ export default function ProfilePage() {
               <div>
                 <label className={labelClass}>Phone Number</label>
                 <div className="relative">
-                  <Phone className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                  <Phone className="absolute left-3 top-3 h-4 w-4 text-ink-subtle" />
                   <input
                     name="phone"
                     value={profile.phone}
@@ -436,7 +432,7 @@ export default function ProfilePage() {
                 <input
                   value={profile.employeeId}
                   readOnly
-                  className={`${inputClass} cursor-not-allowed bg-gray-50 text-gray-500`}
+                  className={`${inputClass} cursor-not-allowed bg-page text-ink-muted`}
                 />
               </div>
 
@@ -444,7 +440,7 @@ export default function ProfilePage() {
               <div>
                 <label className={labelClass}>Department</label>
                 <div className="relative">
-                  <Building2 className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                  <Building2 className="absolute left-3 top-3 h-4 w-4 text-ink-subtle" />
                   <input
                     name="department"
                     value={profile.department}
@@ -459,7 +455,7 @@ export default function ProfilePage() {
               <div>
                 <label className={labelClass}>Designation</label>
                 <div className="relative">
-                  <BriefcaseBusiness className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                  <BriefcaseBusiness className="absolute left-3 top-3 h-4 w-4 text-ink-subtle" />
                   <input
                     name="designation"
                     value={profile.designation}
@@ -474,14 +470,14 @@ export default function ProfilePage() {
               <div>
                 <label className={labelClass}>Account Role</label>
                 <div className="relative">
-                  <ShieldCheck className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                  <ShieldCheck className="absolute left-3 top-3 h-4 w-4 text-ink-subtle" />
                   <input
                     value={profile.role}
                     readOnly
-                    className={`${inputClass} cursor-not-allowed bg-gray-50 pl-10 capitalize text-gray-500`}
+                    className={`${inputClass} cursor-not-allowed bg-page pl-10 capitalize text-ink-muted`}
                   />
                 </div>
-                <p className="mt-1 text-xs text-gray-400">
+                <p className="mt-1 text-xs text-ink-subtle">
                   Role can only be changed by an administrator.
                 </p>
               </div>
@@ -491,7 +487,7 @@ export default function ProfilePage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="flex cursor-pointer items-center gap-2 rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex cursor-pointer items-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {saving ? (
                   <Loader2 size={17} className="animate-spin" />
@@ -507,10 +503,10 @@ export default function ProfilePage() {
 
       {/* Change Password */}
       <form onSubmit={handlePasswordChange}>
-        <div className="overflow-hidden rounded-xl border border-gray-200 bg-white">
-          <div className="border-b border-gray-100 px-5 py-4">
-            <h2 className="font-semibold text-gray-900">Change Password</h2>
-            <p className="mt-1 text-sm text-gray-500">
+        <div className="overflow-hidden rounded-2xl border border-line bg-white">
+          <div className="border-b border-line px-5 py-4">
+            <h2 className="font-semibold text-ink">Change Password</h2>
+            <p className="mt-1 text-sm text-ink-muted">
               Keep your account secure with a strong password.
             </p>
           </div>
@@ -537,7 +533,7 @@ export default function ProfilePage() {
                 <label className={labelClass}>{field.label}</label>
 
                 <div className="relative">
-                  <LockKeyhole className="absolute left-3 top-3 h-4 w-4 text-gray-400" />
+                  <LockKeyhole className="absolute left-3 top-3 h-4 w-4 text-ink-subtle" />
 
                   <input
                     type={showPassword ? "text" : "password"}
@@ -556,7 +552,7 @@ export default function ProfilePage() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-3 cursor-pointer text-gray-400 hover:text-gray-700"
+                    className="absolute right-3 top-3 cursor-pointer text-ink-subtle hover:text-ink-soft"
                   >
                     {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
                   </button>
@@ -568,7 +564,7 @@ export default function ProfilePage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="flex cursor-pointer items-center gap-2 rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex cursor-pointer items-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {saving ? (
                   <Loader2 size={17} className="animate-spin" />

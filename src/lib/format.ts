@@ -78,7 +78,7 @@ export function shortDate(date: string | Date): string {
 export function deadlineTone(deadline: string | Date, now: Date = new Date()): 'danger' | 'warn' | 'ok' {
   const d = daysLeft(deadline, now);
   if (d <= 5) return 'danger';
-  if (d <= 14) return 'warn';
+  if (d < 14) return 'warn';
   return 'ok';
 }
 

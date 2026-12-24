@@ -2,13 +2,14 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowDown, ArrowUp, BarChart3, Eye, GripVertical, LayoutTemplate, ShieldCheck } from 'lucide-react';
+import { ArrowDown, ArrowUp, BarChart3, Building2, Eye, GripVertical, ListTree, ShieldCheck } from 'lucide-react';
 
 import { apiRequest } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import type { HomeSectionKey } from '@/lib/types';
 import { Button } from '@/components/ui/Button';
 import { Toggle } from '@/components/ui/Choice';
+import { AdminHeader, inputClass, labelClass, Notice, Panel as Card, rowButtonClass, textareaClass } from './adminUi';
 
 /* ------------------------------------------------------------------ types */
 
@@ -31,12 +32,24 @@ interface Settings {
 
 const SECTION_LABEL: Record<HomeSectionKey, string> = {
   hero: 'Hero (headline, search, popular tags)',
-  stats: 'Stats band',
+  stats: 'Stats band (auto from database)',
   adH01: 'Ad slot H-01 — leaderboard',
   departments: 'Browse by Technology',
   govtCirculars: 'Govt Circulars (featured + list)',
   latestJobs: 'Latest Jobs (cards, tabs)',
   features: 'Feature cards (AI, Feed, Verify, Alerts)',
+  employerCta: 'Employer CTA',
+};
+
+/** Title of the options card. */
+const SECTION_TITLE: Record<HomeSectionKey, string> = {
+  hero: 'Hero section',
+  stats: 'Stats band',
+  adH01: 'Ad slot H-01',
+  departments: 'Browse by Technology',
+  govtCirculars: 'Govt Circulars',
+  latestJobs: 'Latest Jobs',
+  features: 'Feature cards',
   employerCta: 'Employer CTA',
 };
 
@@ -53,8 +66,6 @@ type StatKey = (typeof STAT_FIELDS)[number][0];
 
 type Panel = 'home' | 'stats';
 
-const field =
-  'w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none focus:border-brand-500';
 const str = (v: unknown) => (typeof v === 'string' ? v : '');
 
 /* ---------------------------------------------------- section option form */
@@ -66,27 +77,27 @@ function SectionOptions({ section, onChange }: { section: Section; onChange: (co
   if (section.key === 'hero') {
     const tags = Array.isArray(c.popularTags) ? (c.popularTags as string[]) : [];
     return (
-      <div className="space-y-4">
+      <div className="space-y-3.5">
         <label className="block">
-          <span className="mb-1.5 block text-sm font-semibold text-ink">Headline</span>
-          <textarea rows={2} maxLength={120} value={str(c.headline)} onChange={(e) => set({ headline: e.target.value })} className={field} />
+          <span className={labelClass}>Headline</span>
+          <textarea rows={2} maxLength={120} value={str(c.headline)} onChange={(e) => set({ headline: e.target.value })} className={textareaClass} />
         </label>
         <label className="block">
-          <span className="mb-1.5 block text-sm font-semibold text-ink">Highlight words</span>
-          <input maxLength={60} value={str(c.highlight)} onChange={(e) => set({ highlight: e.target.value })} className={field} />
+          <span className={labelClass}>Highlight words</span>
+          <input maxLength={60} value={str(c.highlight)} onChange={(e) => set({ highlight: e.target.value })} className={inputClass} />
           <span className="mt-1 block text-xs text-ink-muted">Headline-এর যে অংশ সবুজ দেখাবে — হুবহু headline-এ থাকতে হবে।</span>
         </label>
         <label className="block">
-          <span className="mb-1.5 block text-sm font-semibold text-ink">Sub text (Bangla)</span>
-          <textarea rows={4} maxLength={300} value={str(c.subtitleBn)} onChange={(e) => set({ subtitleBn: e.target.value })} className={field} />
+          <span className={labelClass}>Sub text (Bangla)</span>
+          <textarea rows={4} maxLength={300} value={str(c.subtitleBn)} onChange={(e) => set({ subtitleBn: e.target.value })} className={textareaClass} />
         </label>
         <label className="block">
-          <span className="mb-1.5 block text-sm font-semibold text-ink">Popular tags</span>
+          <span className={labelClass}>Popular tags</span>
           <input
             value={tags.join(', ')}
             onChange={(e) => set({ popularTags: e.target.value.split(',').map((t) => t.trimStart()) })}
             onBlur={() => set({ popularTags: tags.map((t) => t.trim()).filter(Boolean) })}
-            className={field}
+            className={inputClass}
           />
           <span className="mt-1 block text-xs text-ink-muted">Comma দিয়ে আলাদা করো, সর্বোচ্চ ৮টা।</span>
         </label>
@@ -97,21 +108,28 @@ function SectionOptions({ section, onChange }: { section: Section; onChange: (co
   if (section.key === 'latestJobs' || section.key === 'govtCirculars') {
     return (
       <label className="block">
-        <span className="mb-1.5 block text-sm font-semibold text-ink">How many cards</span>
+        <span className={labelClass}>How many cards</span>
         <input
           type="number"
           min={1}
           max={12}
           value={Number(c.limit) || ''}
           onChange={(e) => set({ limit: e.target.value === '' ? '' : Number(e.target.value) })}
-          className={field}
+          className={inputClass}
         />
       </label>
     );
   }
 
   if (section.key === 'adH01') {
-    return <p className="text-sm text-ink-muted">এই slot-এ কোন ad চলবে তা Ads &amp; Sponsors page থেকে ঠিক হবে (Step 23)।</p>;
+    return (
+      <>
+        <p className="text-sm text-ink-muted">এই slot-এ কোন ad চলবে তা Ads &amp; Sponsors page থেকে ঠিক হয়।</p>
+        <Button size="sm" variant="outline" href="/dashboard/ads" className="mt-3">
+          Ads &amp; Sponsors
+        </Button>
+      </>
+    );
   }
 
   if (section.key === 'stats') {
@@ -196,41 +214,30 @@ export default function SiteSettingsAdmin() {
   }
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-6">
-      {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-sm text-ink-muted">System › Settings</p>
-          <h1 className="text-3xl font-bold text-ink">Site Settings</h1>
-        </div>
-        <div className="flex gap-3">
-          <Button href="/" target="_blank" variant="outline" icon={Eye}>
-            Preview home
-          </Button>
-          <Button onClick={save} disabled={!dirty || saving}>
-            {saving ? 'Saving…' : 'Save changes'}
-          </Button>
-        </div>
-      </div>
+    <div className="mx-auto max-w-[1400px] space-y-[22px]">
+      <AdminHeader
+        crumb="System › Settings"
+        title="Site Settings"
+        actions={
+          <>
+            <Button size="sm" href="/" target="_blank" variant="outline" icon={Eye}>
+              Preview home
+            </Button>
+            <Button size="sm" onClick={save} disabled={!dirty || saving}>
+              {saving ? 'Saving…' : 'Save changes'}
+            </Button>
+          </>
+        }
+      />
 
-      {notice && (
-        <p
-          role="status"
-          className={cn(
-            'rounded-xl px-4 py-3 text-sm font-medium',
-            notice.tone === 'ok' ? 'bg-brand-50 text-brand-800' : 'bg-danger-soft text-danger',
-          )}
-        >
-          {notice.text}
-        </p>
-      )}
+      <Notice notice={notice} />
 
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[240px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)_360px]">
+      <div className="grid grid-cols-1 items-start gap-[21px] lg:grid-cols-[229px_minmax(0,1fr)] xl:grid-cols-[229px_minmax(0,1fr)_358px]">
         {/* Left nav */}
-        <nav className="rounded-2xl border border-line bg-white p-3 shadow-card" aria-label="Settings sections">
+        <nav className="rounded-2xl border border-line bg-white p-2.5 shadow-card" aria-label="Settings sections">
           {(
             [
-              ['home', 'Homepage builder', LayoutTemplate],
+              ['home', 'Homepage builder', Building2],
               ['stats', 'Stats numbers', BarChart3],
             ] as const
           ).map(([key, label, Icon]) => (
@@ -240,19 +247,23 @@ export default function SiteSettingsAdmin() {
               onClick={() => setPanel(key)}
               aria-current={panel === key ? 'page' : undefined}
               className={cn(
-                'flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold transition',
-                panel === key ? 'bg-brand-100 text-brand-700' : 'text-ink hover:bg-page',
+                'flex h-[39px] w-full cursor-pointer items-center gap-2.5 rounded-xl px-3.5 text-left text-sm font-medium transition',
+                panel === key ? 'bg-brand-100 text-brand-700' : 'text-ink-soft hover:bg-page',
               )}
             >
-              <Icon className="h-[18px] w-[18px]" /> {label}
+              <Icon className="h-4 w-4" aria-hidden /> {label}
             </button>
           ))}
-          <Link
-            href="/dashboard/roles"
-            className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink hover:bg-page"
-          >
-            <ShieldCheck className="h-[18px] w-[18px]" /> Admins &amp; roles
-          </Link>
+          {(
+            [
+              ['/dashboard/menu-management', 'Dashboard menus', ListTree],
+              ['/dashboard/roles', 'Admins & roles', ShieldCheck],
+            ] as const
+          ).map(([href, label, Icon]) => (
+            <Link key={href} href={href} className="flex h-[39px] items-center gap-2.5 rounded-xl px-3.5 text-sm font-medium text-ink-soft hover:bg-page">
+              <Icon className="h-4 w-4" aria-hidden /> {label}
+            </Link>
+          ))}
         </nav>
 
         {!saved ? (
@@ -260,13 +271,13 @@ export default function SiteSettingsAdmin() {
         ) : panel === 'home' ? (
           <>
             {/* Builder */}
-            <section className="rounded-2xl border border-line bg-white p-6 shadow-card">
-              <h2 className="text-xl font-bold text-ink">Homepage builder</h2>
-              <p className="mt-1 text-sm text-ink-muted">
+            <section className="rounded-2xl border border-line bg-white p-5 shadow-card sm:p-[30px]">
+              <h2 className="text-lg font-bold leading-6 text-ink">Homepage builder</h2>
+              <p className="mt-0.5 text-[14px] leading-5 text-ink-muted">
                 Section drag করে order বদলাও, on/off করো — code ছাড়াই পুরো homepage dynamic।
               </p>
 
-              <ol className="mt-5 space-y-3">
+              <ol className="mt-4 space-y-2.5">
                 {sections.map((s, i) => (
                   <li
                     key={s.key}
@@ -279,44 +290,23 @@ export default function SiteSettingsAdmin() {
                     }}
                     onDragEnd={() => setDragIndex(null)}
                     className={cn(
-                      'flex items-center gap-3 rounded-2xl border bg-white px-4 py-3.5 transition',
-                      editing === s.key ? 'border-brand-400 ring-2 ring-brand-100' : 'border-line',
+                      'flex min-h-[62px] items-center gap-2.5 rounded-[14px] border bg-white py-3 pl-4 pr-3.5 transition',
+                      editing === s.key ? 'border-brand-400' : 'border-line',
                       dragIndex === i && 'opacity-50',
                     )}
                   >
-                    <GripVertical className="h-5 w-5 shrink-0 cursor-grab text-ink-subtle" aria-hidden />
-                    <span className="min-w-0 flex-1 font-semibold text-ink">{SECTION_LABEL[s.key]}</span>
-
-                    <div className="flex flex-col">
-                      <button
-                        type="button"
-                        onClick={() => move(i, i - 1)}
-                        disabled={i === 0}
-                        aria-label={`Move ${SECTION_LABEL[s.key]} up`}
-                        className="rounded p-0.5 text-ink-subtle hover:text-ink disabled:opacity-30"
-                      >
-                        <ArrowUp className="h-3.5 w-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => move(i, i + 1)}
-                        disabled={i === sections.length - 1}
-                        aria-label={`Move ${SECTION_LABEL[s.key]} down`}
-                        className="rounded p-0.5 text-ink-subtle hover:text-ink disabled:opacity-30"
-                      >
-                        <ArrowDown className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
+                    <GripVertical className="h-[18px] w-[18px] shrink-0 cursor-grab text-ink-subtle" aria-hidden />
+                    <span className="min-w-0 flex-1 text-sm font-semibold leading-[17px] text-ink">{SECTION_LABEL[s.key]}</span>
 
                     <span
                       className={cn(
-                        'rounded-lg px-2.5 py-1 text-xs font-semibold',
-                        s.visible ? 'bg-brand-100 text-brand-700' : 'bg-page text-ink-muted',
+                        'hidden rounded-lg px-[9px] py-1 text-xs font-semibold sm:inline',
+                        s.visible ? 'bg-brand-100 text-brand-700' : 'bg-chip text-ink-muted',
                       )}
                     >
                       {s.visible ? 'Visible' : 'Hidden'}
                     </span>
-                    <Button variant="outline" onClick={() => setEditing(s.key)}>
+                    <Button size="sm" className={rowButtonClass} variant="outline" onClick={() => setEditing(s.key)}>
                       {s.key === 'adH01' ? 'Slot' : 'Edit'}
                     </Button>
                     <Toggle
@@ -330,15 +320,44 @@ export default function SiteSettingsAdmin() {
             </section>
 
             {/* Options of the selected section */}
-            <aside className="rounded-2xl border border-line bg-white p-6 shadow-card lg:col-start-2 xl:col-start-auto">
-              <h2 className="mb-4 text-lg font-bold text-ink">{current ? SECTION_LABEL[current.key] : 'Section'}</h2>
-              {current && <SectionOptions section={current} onChange={(config) => update(current.key, { config })} />}
+            <aside className="lg:col-start-2 xl:col-start-auto">
+              <Card title={current ? SECTION_TITLE[current.key] : 'Section'}>
+                {current && <SectionOptions section={current} onChange={(config) => update(current.key, { config })} />}
+                {current && (
+                  // The same move as dragging, for touch screens and the keyboard
+                  <div className="mt-4 flex items-center gap-2 border-t border-line pt-4">
+                    <p className="flex-1 text-[13px] text-ink-muted">
+                      Position {sections.indexOf(current) + 1} / {sections.length}
+                    </p>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      icon={ArrowUp}
+                      className={rowButtonClass}
+                      disabled={sections[0] === current}
+                      onClick={() => move(sections.indexOf(current), sections.indexOf(current) - 1)}
+                    >
+                      Up
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      icon={ArrowDown}
+                      className={rowButtonClass}
+                      disabled={sections[sections.length - 1] === current}
+                      onClick={() => move(sections.indexOf(current), sections.indexOf(current) + 1)}
+                    >
+                      Down
+                    </Button>
+                  </div>
+                )}
+              </Card>
             </aside>
           </>
         ) : (
-          <section className="rounded-2xl border border-line bg-white p-6 shadow-card xl:col-span-2">
-            <h2 className="text-xl font-bold text-ink">Stats numbers</h2>
-            <p className="mt-1 text-sm text-ink-muted">Database থেকে সরাসরি গোনা — হাতে বদলানো যায় না। ৫০-এর কম হলে site-এ সংখ্যাটা দেখায় না।</p>
+          <section className="rounded-2xl border border-line bg-white p-5 shadow-card sm:p-[30px] xl:col-span-2">
+            <h2 className="text-lg font-bold leading-6 text-ink">Stats numbers</h2>
+            <p className="mt-0.5 text-[14px] leading-5 text-ink-muted">Database থেকে সরাসরি গোনা — হাতে বদলানো যায় না। ৫০-এর কম হলে site-এ সংখ্যাটা দেখায় না।</p>
             <dl className="mt-5 grid gap-4 sm:grid-cols-2">
               {STAT_FIELDS.map(([key, label]) => (
                 <div key={key} className="rounded-xl bg-page p-4">

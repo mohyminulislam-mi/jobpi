@@ -12,6 +12,8 @@ import {
   ArrowUp,
   ArrowDown,
 } from "lucide-react";
+import { AdminHeader } from "@/components/dashboard/adminUi";
+import { Button } from "@/components/ui/Button";
 
 import { apiRequest } from "@/lib/api";
 
@@ -41,22 +43,22 @@ function MenuTree({ menus, onEdit, onDelete, onMove, movingId, depth = 0 }) {
   return menus.map((menu, index) => (
     <div key={menu._id}>
       <div
-        className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 px-4 py-3 dark:border-gray-800"
+        className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3"
         style={{ paddingLeft: `${16 + depth * 24}px` }}
       >
         <div className="flex min-w-0 items-center gap-3">
           {menu.type === "group" ? (
             <Folder className="shrink-0 text-brand-500" size={19} />
           ) : (
-            <FileText className="shrink-0 text-gray-400" size={19} />
+            <FileText className="shrink-0 text-ink-subtle" size={19} />
           )}
 
           <div className="min-w-0">
-            <p className="font-medium text-gray-800 dark:text-gray-100">
+            <p className="font-medium text-ink">
               {menu.name}
             </p>
 
-            <p className="truncate text-xs text-gray-500">
+            <p className="truncate text-xs text-ink-muted">
               {menu.type === "group" ? "Dropdown Group" : menu.path}
             </p>
           </div>
@@ -65,7 +67,7 @@ function MenuTree({ menus, onEdit, onDelete, onMove, movingId, depth = 0 }) {
             className={`rounded-full px-2 py-1 text-xs ${
               menu.isActive
                 ? "bg-green-50 text-green-700"
-                : "bg-gray-100 text-gray-500"
+                : "bg-chip text-ink-muted"
             }`}
           >
             {menu.isActive ? "Active" : "Inactive"}
@@ -73,25 +75,25 @@ function MenuTree({ menus, onEdit, onDelete, onMove, movingId, depth = 0 }) {
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="flex items-center rounded-lg border border-gray-200 dark:border-gray-700">
+          <div className="flex items-center rounded-lg border border-line">
             <button
               type="button"
               onClick={() => onMove(menu, "up")}
               disabled={index === 0 || Boolean(movingId)}
-              className="cursor-pointer rounded-l-lg p-2 text-gray-600 hover:bg-brand-50 hover:text-brand-600 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-gray-600 dark:text-gray-300"
+              className="cursor-pointer rounded-l-lg p-2 text-ink-soft hover:bg-brand-50 hover:text-brand-600 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-ink-soft"
               title="Move up"
               aria-label={`Move ${menu.name} up`}
             >
               <ArrowUp size={16} />
             </button>
-            <span className="min-w-7 border-x border-gray-200 px-1 text-center font-mono text-xs text-gray-500 tabular-nums dark:border-gray-700">
+            <span className="min-w-7 border-x border-line px-1 text-center font-mono text-xs text-ink-muted tabular-nums">
               {index + 1}
             </span>
             <button
               type="button"
               onClick={() => onMove(menu, "down")}
               disabled={index === menus.length - 1 || Boolean(movingId)}
-              className="cursor-pointer rounded-r-lg p-2 text-gray-600 hover:bg-brand-50 hover:text-brand-600 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-gray-600 dark:text-gray-300"
+              className="cursor-pointer rounded-r-lg p-2 text-ink-soft hover:bg-brand-50 hover:text-brand-600 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent disabled:hover:text-ink-soft"
               title="Move down"
               aria-label={`Move ${menu.name} down`}
             >
@@ -319,25 +321,16 @@ export default function MenuManagementPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
-            Menu Management
-          </h1>
-          <p className="mt-1 text-sm text-gray-500">
-            Create and organize dashboard menus and pages.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => loadMenus()}
-          className="flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm hover:bg-gray-50 dark:hover:bg-gray-800"
-        >
-          <RefreshCw size={16} />
-          Refresh
-        </button>
-      </div>
+      <AdminHeader
+        crumb="System › Menu Management"
+        title="Menu Management"
+        actions={
+          <Button variant="outline" onClick={() => loadMenus()}>
+            <RefreshCw className="h-4 w-4" aria-hidden />
+            Refresh
+          </Button>
+        }
+      />
 
       {error && (
         <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
@@ -353,10 +346,10 @@ export default function MenuManagementPage() {
 
       <form
         onSubmit={handleSubmit}
-        className="space-y-5 rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-gray-900"
+        className="space-y-5 rounded-2xl border border-line bg-white p-5"
       >
         <div className="flex items-center justify-between">
-          <h2 className="font-semibold text-gray-900 dark:text-white">
+          <h2 className="font-semibold text-ink">
             {editingId ? "Edit Menu" : "Add New Menu"}
           </h2>
 
@@ -364,7 +357,7 @@ export default function MenuManagementPage() {
             <button
               type="button"
               onClick={resetForm}
-              className="cursor-pointer rounded-lg p-2 hover:bg-gray-100 dark:hover:bg-gray-800"
+              className="cursor-pointer rounded-lg p-2 hover:bg-chip"
             >
               <X size={18} />
             </button>
@@ -381,7 +374,7 @@ export default function MenuManagementPage() {
               value={form.name}
               onChange={(e) => handleNameChange(e.target.value)}
               placeholder="e.g. inventory"
-              className="w-full rounded-lg border px-3 py-2 outline-none focus:border-brand-500 dark:border-gray-700 dark:bg-gray-800"
+              className="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm outline-none focus:border-brand-500"
             />
           </div>
 
@@ -394,7 +387,7 @@ export default function MenuManagementPage() {
                 updateField("slug", generateSlug(e.target.value))
               }
               placeholder="inventory"
-              className="w-full rounded-lg border px-3 py-2 outline-none focus:border-brand-500 dark:border-gray-700 dark:bg-gray-800"
+              className="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm outline-none focus:border-brand-500"
             />
           </div>
 
@@ -415,7 +408,7 @@ export default function MenuManagementPage() {
                   actions: type === "group" ? ["view"] : previous.actions,
                 }));
               }}
-              className="w-full rounded-lg border px-3 py-2 dark:border-gray-700 dark:bg-gray-800"
+              className="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm"
             >
               <option value="page">Page</option>
               <option value="group">Dropdown Group</option>
@@ -432,7 +425,7 @@ export default function MenuManagementPage() {
                 value={form.path}
                 onChange={(e) => updateField("path", e.target.value)}
                 placeholder="/dashboard/inventory"
-                className="w-full rounded-lg border px-3 py-2 outline-none focus:border-brand-500 dark:border-gray-700 dark:bg-gray-800"
+                className="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm outline-none focus:border-brand-500"
               />
             </div>
           )}
@@ -445,7 +438,7 @@ export default function MenuManagementPage() {
               <select
                 value={form.parent}
                 onChange={(e) => updateField("parent", e.target.value)}
-                className="w-full rounded-lg border px-3 py-2 dark:border-gray-700 dark:bg-gray-800"
+                className="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm"
               >
                 <option value="">No Parent (Root Menu)</option>
 
@@ -464,12 +457,12 @@ export default function MenuManagementPage() {
               value={form.icon}
               onChange={(e) => updateField("icon", e.target.value)}
               placeholder="printer"
-              className="w-full rounded-lg border px-3 py-2 dark:border-gray-700 dark:bg-gray-800"
+              className="w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm"
             />
           </div>
         </div>
 
-        <p className="text-xs text-gray-500">
+        <p className="text-xs text-ink-muted">
           New menus are added at the end of their level. Use the up/down arrows
           in the list below to change the display order.
         </p>
@@ -511,7 +504,7 @@ export default function MenuManagementPage() {
           <button
             type="submit"
             disabled={saving}
-            className="flex cursor-pointer items-center gap-2 rounded-lg bg-brand-500 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-600 disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex cursor-pointer items-center gap-2 rounded-xl bg-brand-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Plus size={17} />
             {saving ? "Saving..." : editingId ? "Update Menu" : "Create Menu"}
@@ -521,7 +514,7 @@ export default function MenuManagementPage() {
             <button
               type="button"
               onClick={resetForm}
-              className="cursor-pointer rounded-lg border px-5 py-2.5 text-sm"
+              className="cursor-pointer rounded-xl border border-line px-5 py-2.5 text-sm"
             >
               Cancel
             </button>
@@ -529,15 +522,15 @@ export default function MenuManagementPage() {
         </div>
       </form>
 
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
-        <div className="border-b px-5 py-4 dark:border-gray-800">
+      <div className="overflow-hidden rounded-2xl border border-line bg-white">
+        <div className="border-b border-line px-5 py-4">
           <h2 className="font-semibold">Existing Menus</h2>
         </div>
 
         {loading ? (
-          <p className="p-5 text-sm text-gray-500">Loading menus...</p>
+          <p className="p-5 text-sm text-ink-muted">Loading menus...</p>
         ) : menus.length === 0 ? (
-          <p className="p-5 text-sm text-gray-500">No menus found.</p>
+          <p className="p-5 text-sm text-ink-muted">No menus found.</p>
         ) : (
           <MenuTree
             menus={menus}

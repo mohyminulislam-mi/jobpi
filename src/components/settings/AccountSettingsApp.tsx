@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Bell, Cpu, Eye, Loader2, Phone, Plus, Settings, ShieldCheck, Smartphone, Users, type LucideIcon } from 'lucide-react';
 import { NotificationSettingsCard } from '@/components/notifications/NotificationSettingsCard';
@@ -24,12 +25,12 @@ const SECTIONS: { key: SectionKey; label: string; icon: LucideIcon }[] = [
 
 function Card({ id, title, subtitle, children }: { id: SectionKey; title: string; subtitle?: string; children: React.ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 rounded-3xl border border-line bg-white p-6 shadow-card sm:p-10">
-      <h2 id={`${id}-title`} className="text-2xl font-extrabold tracking-tight text-forest">
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-24 rounded-2xl border border-line bg-white p-6 shadow-card sm:p-[30px]">
+      <h2 id={`${id}-title`} className={cn('font-bold leading-7 tracking-[-0.01em] text-ink', subtitle ? 'text-[22px]' : 'text-[19px]')}>
         {title}
       </h2>
-      {subtitle && <p className="mt-1 text-ink-muted">{subtitle}</p>}
-      <div className="mt-6">{children}</div>
+      {subtitle && <p className="mt-0.5 text-[15px] text-ink-muted">{subtitle}</p>}
+      <div className={subtitle ? 'mt-6' : 'mt-3'}>{children}</div>
     </section>
   );
 }
@@ -38,7 +39,7 @@ function Card({ id, title, subtitle, children }: { id: SectionKey; title: string
 function Row({ label, htmlFor, children }: { label: string; htmlFor: string; children: React.ReactNode }) {
   return (
     <div className="grid gap-2 sm:grid-cols-[13rem_1fr] sm:items-start sm:gap-8">
-      <label htmlFor={htmlFor} className="pt-3 font-semibold text-forest">
+      <label htmlFor={htmlFor} className="font-semibold text-ink sm:pt-3">
         {label}
       </label>
       <div>{children}</div>
@@ -199,7 +200,7 @@ function GeneralCard({ state, onState }: { state: AccountState; onState: (s: Acc
           </Row>
         )}
         <div className="flex flex-wrap items-center gap-4 sm:pl-[15rem]">
-          <Button type="submit" size="lg" disabled={busy || !changed}>
+          <Button type="submit" disabled={busy || !changed}>
             {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
             Save Changes
           </Button>
@@ -250,9 +251,9 @@ function PasswordCard({ onChanged }: { onChanged: () => void }) {
         </Row>
         <Row label="New password" htmlFor="pw-new">
           <Input id="pw-new" type="password" icon={ShieldCheck} value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" maxLength={128} required />
-          <div className="mt-2 grid grid-cols-4 gap-2" aria-hidden>
+          <div className="mt-2 grid grid-cols-4 gap-1.5" aria-hidden>
             {[1, 2, 3, 4].map((i) => (
-              <span key={i} className={cn('h-1.5 rounded-full', i <= strength.score ? (strength.score <= 1 ? 'bg-danger' : strength.score === 2 ? 'bg-amber-400' : 'bg-brand-500') : 'bg-page')} />
+              <span key={i} className={cn('h-[5px] rounded-full', i <= strength.score ? (strength.score <= 1 ? 'bg-danger' : strength.score === 2 ? 'bg-amber-400' : 'bg-brand-600') : 'bg-line')} />
             ))}
           </div>
           <p className="mt-1.5 text-xs text-ink-muted">
@@ -273,11 +274,13 @@ function PasswordCard({ onChanged }: { onChanged: () => void }) {
           />
         </Row>
         <div className="flex flex-wrap items-center gap-4 sm:pl-[15rem]">
-          <Button type="submit" size="lg" disabled={busy || !current || !next || !confirm}>
+          <Button type="submit" disabled={busy || !current || !next || !confirm}>
             {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
             Save New Password
           </Button>
-          <span className="text-sm font-semibold text-ink-muted">Forgot password? · শীঘ্রই আসছে</span>
+          <Link href="/forgot-password" className="text-sm font-semibold text-brand-600 hover:underline">
+            Forgot password?
+          </Link>
         </div>
         <Status status={status} />
       </form>
@@ -327,18 +330,18 @@ function SessionsCard({ state, onState }: { state: AccountState; onState: (s: Ac
         {state.sessions.map((s) => {
           const Icon = isPhone(s) ? Smartphone : Cpu;
           return (
-            <li key={s.id} className="flex items-center gap-4 py-4 first:pt-0">
-              <Icon className="h-7 w-7 shrink-0 text-brand-600" aria-hidden />
+            <li key={s.id} className="flex items-center gap-3.5 py-3.5 first:pt-0 last:pb-0">
+              <Icon className={cn('h-6 w-6 shrink-0', s.current ? 'text-brand-600' : 'text-ink-muted')} aria-hidden />
               <div className="min-w-0 flex-1">
-                <p className="font-bold text-forest">{s.device}</p>
-                <p className="text-sm text-ink-muted">
+                <p className="text-[15px] font-semibold leading-5 text-ink">{s.device}</p>
+                <p className="text-[13px] text-ink-muted">
                   {[s.ip, s.current ? 'This device' : timeAgo(s.lastSeenAt)].filter(Boolean).join(' · ')}
                 </p>
               </div>
               {s.current ? (
-                <span className="rounded-lg bg-brand-100 px-3 py-1.5 text-sm font-bold text-brand-700">Active now</span>
+                <span className="rounded-lg bg-brand-100 px-[9px] py-1 text-xs font-semibold text-brand-700">Active now</span>
               ) : (
-                <Button variant="outline" disabled={busy !== null} onClick={() => logout(s.id)}>
+                <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => logout(s.id)}>
                   {busy === s.id && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
                   Log out
                 </Button>
@@ -458,9 +461,9 @@ export function AccountSettingsApp({
   }
 
   return (
-    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,19rem)_minmax(0,1fr)]">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[270px_minmax(0,1fr)] lg:gap-7">
       <aside className="flex flex-col gap-4 lg:sticky lg:top-24">
-        <nav aria-label="Settings sections" className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:gap-1 lg:overflow-visible lg:rounded-3xl lg:border lg:border-line lg:bg-white lg:p-3 lg:shadow-card">
+        <nav aria-label="Settings sections" className="flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:gap-0 lg:overflow-visible lg:rounded-2xl lg:border lg:border-line lg:bg-white lg:p-2.5 lg:shadow-card">
           {SECTIONS.map((s) => (
             <a
               key={s.key}
@@ -468,11 +471,11 @@ export function AccountSettingsApp({
               onClick={() => setActive(s.key)}
               aria-current={active === s.key ? 'true' : undefined}
               className={cn(
-                'flex shrink-0 items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors lg:py-3 lg:text-base',
-                active === s.key ? 'bg-brand-100 text-brand-700' : 'border border-line bg-white text-ink hover:bg-page lg:border-0',
+                'flex shrink-0 cursor-pointer items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold leading-[22px] transition-colors lg:px-3.5',
+                active === s.key ? 'bg-brand-100 text-brand-700' : 'border border-line bg-white text-ink-soft hover:bg-page lg:border-0',
               )}
             >
-              <s.icon className="h-5 w-5" aria-hidden />
+              <s.icon className="h-[18px] w-[18px]" aria-hidden />
               {s.label}
             </a>
           ))}
@@ -480,24 +483,25 @@ export function AccountSettingsApp({
         <button
           type="button"
           onClick={() => setDeleting(true)}
-          className="hidden items-center gap-2 self-start px-4 py-2 font-semibold text-danger hover:underline lg:inline-flex"
+          className="hidden cursor-pointer items-center gap-2 self-start px-5 py-2 text-[15px] font-semibold text-danger hover:underline lg:inline-flex"
         >
-          <Plus className="h-5 w-5 rotate-45" aria-hidden /> Delete account
+          <Plus className="h-4 w-4 rotate-45" aria-hidden /> Delete account
         </button>
       </aside>
 
       <div className="flex min-w-0 flex-col gap-6">
         <GeneralCard state={state} onState={setState} />
         <PasswordCard onChanged={refresh} />
-        <Card id="two-factor" title="Two-Factor Authentication">
-          <div className="flex items-center justify-between gap-6">
-            <div>
-              <p className="text-ink-muted">Login-এর সময় SMS OTP চাওয়া হবে</p>
-              <span className="mt-2 inline-block rounded-lg bg-amber-50 px-2.5 py-1 text-xs font-bold text-amber-700">শীঘ্রই আসছে — SMS চালু হলে</span>
-            </div>
-            <Toggle checked={false} disabled label="Two-factor authentication" className="[&>div:first-child]:sr-only" />
+        <section id="two-factor" aria-labelledby="two-factor-title" className="flex scroll-mt-24 items-center justify-between gap-6 rounded-2xl border border-line bg-white p-6 shadow-card sm:px-[30px]">
+          <div>
+            <h2 id="two-factor-title" className="flex flex-wrap items-center gap-2.5 text-[19px] font-bold leading-7 tracking-[-0.01em] text-ink">
+              Two-Factor Authentication
+              <span className="rounded-lg bg-amber-100 px-[9px] py-1 text-xs font-semibold leading-4 tracking-normal text-amber-700">শীঘ্রই আসছে — SMS চালু হলে</span>
+            </h2>
+            <p className="mt-0.5 text-sm text-ink-muted">Login-এর সময় SMS OTP চাওয়া হবে</p>
           </div>
-        </Card>
+          <Toggle checked={false} disabled label="Two-factor authentication" className="[&>div:first-child]:sr-only" />
+        </section>
         <SessionsCard state={state} onState={setState} />
         {notifications ? (
           <NotificationSettingsCard initial={notifications} role={role} technology={technology} sectionId="notifications" showApp={false} />
@@ -512,9 +516,9 @@ export function AccountSettingsApp({
         <button
           type="button"
           onClick={() => setDeleting(true)}
-          className="inline-flex items-center gap-2 self-start px-2 py-2 font-semibold text-danger hover:underline lg:hidden"
+          className="inline-flex cursor-pointer items-center gap-2 self-start px-2 py-2 text-[15px] font-semibold text-danger hover:underline lg:hidden"
         >
-          <Plus className="h-5 w-5 rotate-45" aria-hidden /> Delete account
+          <Plus className="h-4 w-4 rotate-45" aria-hidden /> Delete account
         </button>
       </div>
 

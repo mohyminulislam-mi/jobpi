@@ -3,7 +3,7 @@
 import { Plus, Trash2 } from "lucide-react";
 import { ARTICLE_TECHNOLOGIES } from "@/lib/constants";
 import RelatedPostsPicker from "./RelatedPostsPicker";
-import { cardClass, inputClass, labelClass } from "./formStyles";
+import { cardClass, inputClass, labelClass, selectClass } from "./formStyles";
 
 const MAX_SOURCES = 10;
 
@@ -30,13 +30,13 @@ export default function ArticleDetailsPanel({ values, onChange, blogId }) {
     <>
       <section className={`${cardClass} space-y-5`}>
         <div>
-          <h2 className="text-base font-semibold text-slate-900">Sources &amp; review</h2>
-          <p className="mt-1 text-sm text-slate-500">Optional। Fill করলে public page-এ দেখাবে।</p>
+          <h2 className="text-[17px] font-bold leading-6 text-ink">Sources &amp; review</h2>
+          <p className="mt-1 text-sm text-ink-muted">Optional। Fill করলে public page-এ দেখাবে।</p>
         </div>
 
         <div>
           <div className="mb-3 flex items-center justify-between">
-            <p className="text-sm font-medium text-slate-700">
+            <p className="text-sm font-medium text-ink">
               Sources ({sources.length}/{MAX_SOURCES})
             </p>
             <button
@@ -76,7 +76,7 @@ export default function ArticleDetailsPanel({ values, onChange, blogId }) {
                   type="button"
                   onClick={() => onChange("sources", sources.filter((_, i) => i !== index))}
                   aria-label={`Remove source ${index + 1}`}
-                  className="cursor-pointer rounded-lg p-2.5 text-slate-400 transition hover:bg-rose-50 hover:text-rose-600"
+                  className="cursor-pointer rounded-lg p-2.5 text-ink-muted transition hover:bg-rose-50 hover:text-rose-600"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -130,7 +130,7 @@ export default function ArticleDetailsPanel({ values, onChange, blogId }) {
       </section>
 
       <section className={`${cardClass} space-y-5`}>
-        <h2 className="text-base font-semibold text-slate-900">Below the article</h2>
+        <h2 className="text-[17px] font-bold leading-6 text-ink">Below the article</h2>
 
         <fieldset>
           <legend className={labelClass}>Technologies</legend>
@@ -144,7 +144,7 @@ export default function ArticleDetailsPanel({ values, onChange, blogId }) {
                   aria-pressed={on}
                   onClick={() => toggleTechnology(t.key)}
                   className={`cursor-pointer rounded-full border px-3 py-1.5 text-sm font-medium transition ${
-                    on ? "border-brand-600 bg-brand-600 text-white" : "border-slate-200 bg-white text-slate-600 hover:border-brand-300"
+                    on ? "border-brand-600 bg-brand-600 text-white" : "border-line bg-white text-ink-soft hover:border-brand-300"
                   }`}
                 >
                   {t.label}
@@ -152,7 +152,7 @@ export default function ArticleDetailsPanel({ values, onChange, blogId }) {
               );
             })}
           </div>
-          <p className="mt-1.5 text-xs text-slate-400">এই technology-র ৩টা live job article-এর নিচে দেখাবে।</p>
+          <p className="mt-1.5 text-xs text-ink-muted">এই technology-র ৩টা live job article-এর নিচে দেখাবে।</p>
         </fieldset>
 
         <RelatedPostsPicker value={values.relatedPosts} onChange={(v) => onChange("relatedPosts", v)} selfId={blogId} />
@@ -165,7 +165,7 @@ export default function ArticleDetailsPanel({ values, onChange, blogId }) {
             id="ctaType"
             value={values.ctaType}
             onChange={(e) => onChange("ctaType", e.target.value)}
-            className={`${inputClass} cursor-pointer`}
+            className={selectClass}
           >
             {CTA_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>

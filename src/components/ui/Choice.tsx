@@ -26,19 +26,19 @@ export function Checkbox({ label, count, className, id, ...rest }: CheckboxProps
   const autoId = useId();
   const inputId = id ?? autoId;
   return (
-    <label htmlFor={inputId} className={cn('flex cursor-pointer items-center gap-3 py-1.5 text-sm text-ink', className)}>
+    <label htmlFor={inputId} className={cn('flex cursor-pointer items-center gap-2.5 py-[5px] text-[15px] leading-5 text-ink-soft', className)}>
       <span className="relative flex h-5 w-5 shrink-0 items-center justify-center">
         <input
           id={inputId}
           type="checkbox"
-          className="peer h-5 w-5 cursor-pointer appearance-none rounded-md border border-line bg-white checked:border-brand-600 checked:bg-brand-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100"
+          className="peer h-5 w-5 cursor-pointer appearance-none rounded-md border border-[#C3D3CB] bg-white checked:border-brand-600 checked:bg-brand-600 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100"
           {...rest}
         />
         <Check className="pointer-events-none absolute h-3.5 w-3.5 text-white opacity-0 peer-checked:opacity-100" strokeWidth={3} aria-hidden />
       </span>
       <span className="flex-1">{label}</span>
       {count !== undefined && (
-        <span className="rounded-md bg-page px-1.5 py-0.5 text-xs text-ink-muted">{count.toLocaleString('en-US')}</span>
+        <span className="rounded-md bg-chip px-1.5 py-0.5 text-xs text-ink-muted">{count.toLocaleString('en-US')}</span>
       )}
     </label>
   );
@@ -54,10 +54,12 @@ interface ToggleProps {
   description?: ReactNode;
   disabled?: boolean;
   name?: string;
+  /** Switch before the label (Setup Profile's B.Sc row) instead of at the far right. */
+  switchFirst?: boolean;
   className?: string;
 }
 
-export function Toggle({ checked, defaultChecked = false, onChange, label, description, disabled, name, className }: ToggleProps) {
+export function Toggle({ checked, defaultChecked = false, onChange, label, description, disabled, name, switchFirst, className }: ToggleProps) {
   const [on, setOn] = useControllable(checked, defaultChecked, onChange);
   const labelId = useId();
   const sw = (
@@ -69,20 +71,20 @@ export function Toggle({ checked, defaultChecked = false, onChange, label, descr
       disabled={disabled}
       onClick={() => setOn(!on)}
       className={cn(
-        'relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors',
+        'relative inline-flex h-[26px] w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors',
         'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-100 disabled:opacity-50',
-        on ? 'bg-brand-600' : 'bg-slate-200',
+        on ? 'bg-brand-600' : 'bg-[#C9D8D0]',
       )}
     >
-      <span className={cn('inline-block h-5 w-5 rounded-full bg-white shadow transition-transform', on ? 'translate-x-6' : 'translate-x-1')} />
+      <span className={cn('inline-block h-5 w-5 rounded-full bg-white shadow transition-transform', on ? 'translate-x-[21px]' : 'translate-x-[3px]')} />
       {name && <input type="hidden" name={name} value={on ? 'on' : 'off'} />}
     </button>
   );
   if (!label) return sw;
   return (
-    <div className={cn('flex items-center justify-between gap-4', className)}>
+    <div className={cn('flex items-center', switchFirst ? 'flex-row-reverse justify-end gap-3' : 'justify-between gap-4', className)}>
       <div>
-        <p id={labelId} className="text-sm font-semibold text-ink">{label}</p>
+        <p id={labelId} className={cn('text-sm text-ink', !switchFirst && 'font-semibold')}>{label}</p>
         {description && <p className="text-xs text-ink-muted">{description}</p>}
       </div>
       {sw}
@@ -120,7 +122,7 @@ export function SegmentedControl<T extends string>({ options, value, defaultValu
           aria-checked={current === o.value}
           onClick={() => set(o.value)}
           className={cn(
-            'flex-1 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
+            'flex-1 cursor-pointer rounded-lg px-3 py-1.5 text-sm font-medium transition-colors min-[360px]:whitespace-nowrap',
             current === o.value ? 'bg-white text-ink shadow-card' : 'text-ink-muted hover:text-ink',
           )}
         >
@@ -141,12 +143,13 @@ export function FilterChips<T extends string>({
   name,
   className,
   tone = 'dark',
+  size = 'md',
   ...aria
-}: SelectGroupProps<T> & { tone?: 'dark' | 'brand' }) {
+}: SelectGroupProps<T> & { tone?: 'dark' | 'brand'; size?: 'sm' | 'md' }) {
   const [current, set] = useControllable<T | undefined>(value, defaultValue, (v) => v && onChange?.(v));
   const active = tone === 'dark' ? 'bg-forest text-white border-forest' : 'bg-brand-50 text-brand-700 border-brand-500';
   return (
-    <div role="radiogroup" aria-label={aria['aria-label']} className={cn('flex flex-wrap gap-2', className)}>
+    <div role="radiogroup" aria-label={aria['aria-label']} className={cn('flex flex-wrap', size === 'sm' ? 'gap-1.5' : 'gap-2', className)}>
       {options.map((o) => (
         <button
           key={o.value}
@@ -155,8 +158,9 @@ export function FilterChips<T extends string>({
           aria-checked={current === o.value}
           onClick={() => set(o.value)}
           className={cn(
-            'rounded-full border px-4 py-1.5 text-sm font-medium transition-colors',
-            current === o.value ? active : 'border-line bg-white text-ink-muted hover:text-ink',
+            'cursor-pointer rounded-full border font-semibold transition-colors',
+            size === 'sm' ? 'px-3 py-[5px] text-[13px] leading-[18px]' : 'px-4 py-1.5 text-sm',
+            current === o.value ? active : cn('border-line text-ink-muted hover:text-ink', size === 'sm' ? 'bg-chip' : 'bg-white'),
           )}
         >
           {o.label}
@@ -182,7 +186,7 @@ export function RadioCards<T extends string>({
   const [current, set] = useControllable<T | undefined>(value, defaultValue, (v) => v && onChange?.(v));
   const cols = { 2: 'grid-cols-2', 3: 'grid-cols-2 sm:grid-cols-3', 4: 'grid-cols-2 sm:grid-cols-4', 5: 'grid-cols-2 sm:grid-cols-3 md:grid-cols-5' };
   return (
-    <div role="radiogroup" aria-label={aria['aria-label']} className={cn('grid gap-3', cols[columns], className)}>
+    <div role="radiogroup" aria-label={aria['aria-label']} className={cn('grid gap-2.5', cols[columns], className)}>
       {options.map((o) => {
         const selected = current === o.value;
         return (
@@ -193,9 +197,9 @@ export function RadioCards<T extends string>({
             aria-checked={selected}
             onClick={() => set(o.value)}
             className={cn(
-              'flex h-14 items-center gap-3 rounded-xl border bg-white px-4 text-sm font-semibold transition-colors',
+              'flex h-[46px] cursor-pointer items-center gap-3 rounded-xl border px-3 text-sm font-semibold transition-colors',
               indicator ? 'justify-start' : 'justify-center',
-              selected ? 'border-brand-500 bg-brand-50 text-brand-700 ring-1 ring-brand-500' : 'border-line text-ink hover:border-brand-300',
+              selected ? 'border-brand-600 bg-brand-50/70 text-brand-600' : 'border-line bg-white text-ink hover:border-brand-300',
             )}
           >
             {indicator && (

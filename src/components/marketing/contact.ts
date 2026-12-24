@@ -11,7 +11,7 @@ export const CONTACT_TYPES: { key: ContactType; label: string }[] = [
 ];
 
 export const SUBJECTS = [
-  { value: 'account', label: 'Account / login somossa' },
+  { value: 'account', label: 'Account / login সমস্যা' },
   { value: 'job', label: 'Job / application' },
   { value: 'plan', label: 'Employer plan / pricing' },
   { value: 'advertise', label: 'Ad / sponsorship' },

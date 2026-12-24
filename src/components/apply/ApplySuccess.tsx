@@ -15,7 +15,7 @@ export function ApplySuccess({ job, application, ad }: { job: ApplyJob; applicat
         <CheckCircle2 className="mx-auto h-16 w-16 text-brand-600" aria-hidden />
         <h2 className="mt-4 text-3xl font-extrabold tracking-tight text-forest">Application submitted!</h2>
         <p className="mt-2 text-ink-muted">
-          <span className="font-semibold text-ink">{job.company.name}</span>-er <span className="font-semibold text-ink">{job.title}</span> পদে তোমার application গেছে। Employer দেখলে এখানে status বদলাবে।
+          <span className="font-semibold text-ink">{job.company.name}</span>-এর <span className="font-semibold text-ink">{job.title}</span> পদে তোমার application গেছে। Employer দেখলে এখানে status বদলাবে।
         </p>
         <div className="mx-auto mt-8 max-w-xl">
           <Stepper

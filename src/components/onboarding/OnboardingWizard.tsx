@@ -66,9 +66,9 @@ export function OnboardingWizard({
   const Form = FORMS[step];
 
   return (
-    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
-      <aside className="flex flex-col gap-6 lg:sticky lg:top-24">
-        <Card padding="lg" className="hidden lg:block">
+    <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[320px_minmax(0,1fr)] lg:gap-7">
+      <aside className="flex flex-col gap-5 lg:sticky lg:top-24">
+        <Card padding="none" className="hidden p-[26px] pb-8 lg:block">
           <VerticalStepper steps={steps} onStepClick={(i) => goTo(STEPS[i].key)} />
         </Card>
         {/* Mobile: compact step strip instead of the tall list. */}
@@ -81,7 +81,7 @@ export function OnboardingWizard({
               aria-current={i === index ? 'step' : undefined}
               className={
                 i === index
-                  ? 'shrink-0 rounded-full bg-forest px-4 py-2 text-sm font-semibold text-lime'
+                  ? 'shrink-0 cursor-pointer rounded-full bg-forest px-4 py-2 text-sm font-semibold text-lime'
                   : state.steps[s.key]
                     ? 'shrink-0 rounded-full bg-brand-50 px-4 py-2 text-sm font-semibold text-brand-700'
                     : 'shrink-0 rounded-full border border-line bg-white px-4 py-2 text-sm text-ink-muted'
@@ -93,15 +93,15 @@ export function OnboardingWizard({
         </nav>
         <Card padding="md">
           <div className="flex items-center justify-between">
-            <p className="font-bold text-forest">Profile complete</p>
-            <p className="text-lg font-extrabold text-brand-600">{state.completeness}%</p>
+            <p className="text-sm font-bold text-ink">Profile complete</p>
+            <p className="text-sm font-bold text-brand-600">{state.completeness}%</p>
           </div>
-          <ProgressBar value={state.completeness} tone="gradient" size="md" className="mt-3" label="Profile completeness" />
-          <p className="mt-3 text-sm text-ink-muted">{toBanglaDigits(80)}%-এর বেশি হলে recruiter search-এ দেখাবে।</p>
+          <ProgressBar value={state.completeness} tone="gradient" size="md" className="mt-2.5" label="Profile completeness" />
+          <p className="mt-2.5 text-[13px] leading-5 text-ink-muted">{toBanglaDigits(80)}%-এর বেশি হলে recruiter search-এ দেখাবে।</p>
         </Card>
       </aside>
 
-      <Card padding="lg" className="p-6 sm:p-10">
+      <Card padding="lg">
         <Form
           key={step}
           state={state}

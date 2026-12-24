@@ -17,31 +17,31 @@ export function ApplicationCard({ app }: { app: ApplicationWithJob }) {
   const { job } = app;
 
   return (
-    <article className="rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
+    <article className="rounded-2xl border border-line bg-white p-5 shadow-card sm:p-[22px]">
       <div className="flex flex-wrap items-start gap-4">
-        <CompanyAvatar name={job.company.name} initials={job.company.initials} color={job.company.color} size="lg" />
+        <CompanyAvatar name={job.company.name} initials={job.company.initials} color={job.company.color} size="lg" className="!h-[54px] !w-[54px] !rounded-[14px]" />
         <div className="min-w-0 flex-1">
-          <h3 className="text-lg font-bold leading-tight text-forest sm:text-xl">
+          <h3 className="text-[17px] font-bold leading-6 text-ink sm:text-lg">
             <Link href={`/jobs/${job.slug}`} className="hover:underline">
               {job.title}
             </Link>
           </h3>
-          <p className="mt-1 text-sm text-ink-muted">
+          <p className="text-sm text-ink-muted">
             {job.company.name} · Applied {shortDate(app.createdAt)}
           </p>
         </div>
         <div className="flex w-full items-center justify-end gap-2 sm:w-auto">
-          <Badge variant={badge.variant} className="mr-auto px-3 py-1 text-sm sm:mr-1">
+          <Badge variant={badge.variant} className="mr-auto sm:mr-2">
             {badge.label}
           </Badge>
-          <Button variant="outline" onClick={() => setDetails(true)}>
+          <Button variant="outline" size="sm" onClick={() => setDetails(true)}>
             View
           </Button>
           <CardMenu app={app} onWithdraw={() => setConfirm(true)} />
         </div>
       </div>
 
-      <div className="relative mt-6 overflow-x-auto pb-1">
+      <div className="relative mt-4 overflow-x-auto">
         <Stepper variant="tracker" steps={trackerSteps(app)} className="min-w-[30rem]" />
       </div>
 
@@ -71,11 +71,11 @@ function CardMenu({ app, onWithdraw }: { app: ApplicationWithJob; onWithdraw: ()
   const item = 'flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm hover:bg-page';
   return (
     <div ref={ref} className="relative">
-      <Button variant="outline" size="icon" aria-label="More actions" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+      <Button variant="outline" size="sm" className="w-10 !px-0" aria-label="More actions" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <MoreHorizontal className="h-4 w-4" aria-hidden />
       </Button>
       {open && (
-        <div role="menu" className="absolute right-0 top-12 z-20 w-56 rounded-xl border border-line bg-white p-1.5 shadow-soft-lg">
+        <div role="menu" className="absolute right-0 top-11 z-20 w-56 rounded-xl border border-line bg-white p-1.5 shadow-soft-lg">
           <Link role="menuitem" href={`/jobs/${app.job.slug}`} className={item}>
             <ExternalLink className="h-4 w-4 text-ink-muted" aria-hidden /> View job post
           </Link>
@@ -218,7 +218,7 @@ function WithdrawModal({ app, open, onClose }: { app: ApplicationWithJob; open: 
       onClose={onClose}
       size="sm"
       title="Withdraw application?"
-      description={`${app.job.company.name}-er ${app.job.title} পদে তোমার application, CV আর answer মুছে যাবে। Deadline থাকলে আবার apply করতে পারবে।`}
+      description={`${app.job.company.name}-এর ${app.job.title} পদে তোমার application, CV আর answer মুছে যাবে। Deadline থাকলে আবার apply করতে পারবে।`}
       footer={
         <>
           <Button variant="outline" onClick={onClose} disabled={busy}>

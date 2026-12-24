@@ -45,7 +45,7 @@ export function SkillsStep({ state, onSaved, onChange, onBack, onSkip, goTo, las
     const s = raw.trim().replace(/\s+/g, ' ');
     if (!s) return;
     if (s.length > 40) return setSkillError('একটা skill 40 অক্ষর পর্যন্ত।');
-    if (skills.length >= MAX_SKILLS) return setSkillError(`Sorbochcho ${MAX_SKILLS}ta skill.`);
+    if (skills.length >= MAX_SKILLS) return setSkillError(`সর্বোচ্চ ${MAX_SKILLS}টা skill।`);
     setSkillError(null);
     if (!has(s)) setSkills((xs) => [...xs, s]);
     setDraft('');
@@ -119,7 +119,7 @@ export function SkillsStep({ state, onSaved, onChange, onBack, onSkip, goTo, las
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={onKey}
             onBlur={() => draft.trim() && add(draft)}
-            placeholder={skills.length ? 'Aro skill…' : 'AutoCAD লিখে Enter চাপো'}
+            placeholder={skills.length ? 'আরও skill…' : 'AutoCAD লিখে Enter চাপো'}
             maxLength={40}
             className="h-8 min-w-[10rem] flex-1 border-0 bg-transparent px-1 text-sm outline-none placeholder:text-ink-subtle"
           />

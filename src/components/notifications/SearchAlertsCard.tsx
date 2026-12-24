@@ -18,8 +18,8 @@ export function SearchAlertsCard({ initial }: { initial: SearchAlert[] }) {
   };
 
   return (
-    <section id="alerts" aria-labelledby="alerts-title" className="scroll-mt-24 rounded-3xl border border-line bg-white p-6 shadow-card">
-      <h2 id="alerts-title" className="flex items-center gap-2 text-lg font-bold text-ink">
+    <section id="alerts" aria-labelledby="alerts-title" className="scroll-mt-24 rounded-2xl border border-line bg-white p-6 shadow-card">
+      <h2 id="alerts-title" className="flex items-center gap-2 text-[17px] font-bold text-ink">
         <BellRing className="h-5 w-5" aria-hidden /> আমার job alert
       </h2>
       {alerts.length ? (
