@@ -277,7 +277,10 @@ export interface AccountPrivacy {
 }
 
 /** User without secrets — safe to send to the browser. */
-export type PublicUser = Omit<User, 'passwordHash'>;
+export type PublicUser = Omit<User, 'passwordHash'> & {
+  /** false = signed up with Google and has not chosen a password. Own account only. */
+  hasPassword?: boolean;
+};
 
 export interface ExperienceEntry {
   title: string;

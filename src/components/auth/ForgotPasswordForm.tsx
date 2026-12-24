@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { KeyRound, Phone, ShieldCheck } from 'lucide-react';
 import { Button, Input } from '@/components/ui';
-import { FormMessage } from './RoleToggle';
+import { FormMessage } from './shared';
 
 async function post(action: 'forgot' | 'reset', body: Record<string, string>) {
   const res = await fetch(`/api/auth/password/${action}`, {

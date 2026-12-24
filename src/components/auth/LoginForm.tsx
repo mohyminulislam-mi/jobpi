@@ -5,19 +5,37 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Phone, ShieldCheck } from 'lucide-react';
 import { Button, Checkbox, Input } from '@/components/ui';
-import { FormMessage, RoleToggle, type SignupRole } from './RoleToggle';
+import type { AuthProviders } from '@/lib/authProviders';
+import { GoogleButton } from './GoogleButton';
+import { OtpLoginForm } from './OtpLoginForm';
+import { FormMessage, postJson, type SignupRole } from './shared';
 
-const SOON = 'শীঘ্রই আসছে';
+/** ?error= from the Google callback. */
+const GOOGLE_ERRORS: Record<string, string> = {
+  google_off: 'Google login এখনো চালু হয়নি। Mobile বা email দিয়ে login করো।',
+  google_cancelled: 'Google login বাতিল করা হয়েছে।',
+  google_expired: 'সময় শেষ হয়ে গেছে — Google দিয়ে আবার চেষ্টা করো।',
+  google_blocked: 'এই account-এ Google দিয়ে login করা যাবে না। Password দিয়ে login করো, না হলে support-এ যোগাযোগ করো।',
+  google_failed: 'Google login হয়নি — আবার চেষ্টা করো।',
+};
 
-/**
- * Design 19 right side. The account decides the role; the Job Seeker /
- * Employer toggle only picks which sign-up the "Create free account" link opens.
- */
-export function LoginForm({ next, initialRole }: { next: string | null; initialRole: SignupRole }) {
+/** One login for everyone: the account itself decides job seeker or employer. */
+export function LoginForm({
+  next,
+  role,
+  providers,
+  errorCode,
+}: {
+  next: string | null;
+  /** From ?role=, kept for the sign-up link. */
+  role: SignupRole;
+  providers: AuthProviders;
+  errorCode?: string;
+}) {
   const router = useRouter();
-  const [role, setRole] = useState<SignupRole>(initialRole);
+  const [mode, setMode] = useState<'password' | 'otp'>('password');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(errorCode ? (GOOGLE_ERRORS[errorCode] ?? null) : null);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -25,87 +43,84 @@ export function LoginForm({ next, initialRole }: { next: string | null; initialR
     setBusy(true);
     setError(null);
     try {
-      const res = await fetch('/api/auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          login: form.get('login'),
-          password: form.get('password'),
-          rememberMe: form.get('rememberMe') === 'on',
-        }),
+      await postJson('/api/auth/login', {
+        login: form.get('login'),
+        password: form.get('password'),
+        rememberMe: form.get('rememberMe') === 'on',
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.message || 'Login failed. Try again.');
       router.replace(next ?? '/');
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Login failed. Try again.');
+      setError((err as Error).message);
       setBusy(false);
     }
   }
 
-  const registerHref = `/register?role=${role}${next ? `&next=${encodeURIComponent(next)}` : ''}`;
+  const query = new URLSearchParams({ ...(role === 'employer' ? { role } : {}), ...(next ? { next } : {}) }).toString();
+  const registerHref = `/register${query ? `?${query}` : ''}`;
 
   return (
     <>
       <h1 className="text-[32px] font-bold leading-10 tracking-[-0.02em] text-ink">
         Welcome back <span aria-hidden>👋</span>
       </h1>
-      <p className="mt-1 text-base text-ink-muted">Login করো অথবা নতুন account খোলো</p>
+      <p className="mt-1 text-base text-ink-muted">
+        {mode === 'otp' ? 'Mobile code দিয়ে login — password লাগবে না' : 'Job seeker আর employer — সবার login এখানেই'}
+      </p>
 
-      <div className="mt-7">
-        <RoleToggle value={role} onChange={setRole} />
-      </div>
+      {mode === 'otp' ? (
+        <OtpLoginForm next={next} registerHref={registerHref} onUsePassword={() => setMode('password')} />
+      ) : (
+        <form onSubmit={onSubmit} className="mt-7 flex flex-col gap-[18px]" noValidate>
+          <Input
+            name="login"
+            label="Mobile number or email"
+            icon={Phone}
+            placeholder="01XXXXXXXXX"
+            autoComplete="username"
+            aria-required
+          />
+          <Input
+            name="password"
+            type="password"
+            label="Password"
+            icon={ShieldCheck}
+            placeholder="••••••••"
+            autoComplete="current-password"
+            aria-required
+          />
 
-      <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-[18px]" noValidate>
-        <Input
-          name="login"
-          label="Mobile number or email"
-          icon={Phone}
-          placeholder="01XXXXXXXXX"
-          autoComplete="username"
-          aria-required
-        />
-        <Input
-          name="password"
-          type="password"
-          label="Password"
-          icon={ShieldCheck}
-          placeholder="••••••••"
-          autoComplete="current-password"
-          aria-required
-        />
+          <div className="flex items-center justify-between">
+            <Checkbox name="rememberMe" label="Remember me" defaultChecked />
+            <Link href="/forgot-password" className="text-sm font-semibold text-brand-600 hover:text-brand-700">
+              Forgot password?
+            </Link>
+          </div>
 
-        <div className="flex items-center justify-between">
-          <Checkbox name="rememberMe" label="Remember me" defaultChecked />
-          <Link href="/forgot-password" className="text-sm font-semibold text-brand-600 hover:text-brand-700">
-            Forgot password?
-          </Link>
-        </div>
+          {error && <FormMessage tone="error">{error}</FormMessage>}
 
-        {error && <FormMessage tone="error">{error}</FormMessage>}
+          <Button type="submit" size="lg" fullWidth disabled={busy}>
+            {busy ? 'Logging in…' : 'Login'}
+          </Button>
+          {providers.otp && (
+            <Button
+              variant="mint"
+              size="lg"
+              icon={Phone}
+              fullWidth
+              className="-mt-2"
+              onClick={() => {
+                setError(null);
+                setMode('otp');
+              }}
+            >
+              Mobile code দিয়ে login
+            </Button>
+          )}
+        </form>
+      )}
 
-        <Button type="submit" size="lg" fullWidth disabled={busy}>
-          {busy ? 'Logging in…' : 'Login'}
-        </Button>
-        <Button type="button" variant="mint" size="lg" icon={Phone} fullWidth disabled title={SOON} className="-mt-2">
-          Login with OTP
-        </Button>
-      </form>
-
-      <div className="my-5 flex items-center gap-3.5 text-[13px] text-ink-muted">
-        <span className="h-px flex-1 bg-line" />
-        or continue with
-        <span className="h-px flex-1 bg-line" />
-      </div>
-      <div className="grid grid-cols-2 gap-3">
-        <Button type="button" variant="outline" className="!h-12" disabled title={SOON}>
-          <span className="font-bold text-blue-500" aria-hidden>G</span> Google
-        </Button>
-        <Button type="button" variant="outline" className="!h-12" disabled title={SOON}>
-          <span className="font-bold text-blue-600" aria-hidden>f</span> Facebook
-        </Button>
-      </div>
+      <GoogleButton enabled={providers.googleClientId !== null} next={next} role={role === 'employer' ? role : undefined} />
 
       <p className="mt-6 text-center text-[15px] text-ink-muted">
         New to jobpi?{' '}

@@ -128,8 +128,10 @@ function GeneralCard({ state, onState }: { state: AccountState; onState: (s: Acc
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ error: boolean; text: string } | null>(null);
-  const needsPassword = email.trim().toLowerCase() !== a.email || phone.trim() !== a.phone;
-  const changed = needsPassword || username.trim().toLowerCase() !== a.username;
+  const contactChanged = email.trim().toLowerCase() !== a.email || phone.trim() !== a.phone;
+  // Google-only accounts have no password: the server asks for a fresh login instead
+  const needsPassword = contactChanged && a.hasPassword !== false;
+  const changed = contactChanged || username.trim().toLowerCase() !== a.username;
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -213,7 +215,7 @@ function GeneralCard({ state, onState }: { state: AccountState; onState: (s: Acc
 
 /* ------------------------------------------------------------ Password */
 
-function PasswordCard({ onChanged }: { onChanged: () => void }) {
+function PasswordCard({ hasPassword, onChanged }: { hasPassword: boolean; onChanged: () => void }) {
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -230,7 +232,7 @@ function PasswordCard({ onChanged }: { onChanged: () => void }) {
     setStatus(null);
     try {
       // The proxy puts the fresh token in the cookie; other devices are logged out.
-      await meRequest('account/password', { method: 'PUT', body: { currentPassword: current, newPassword: next } });
+      await meRequest('account/password', { method: 'PUT', body: { ...(hasPassword ? { currentPassword: current } : {}), newPassword: next } });
       setCurrent('');
       setNext('');
       setConfirm('');
@@ -244,11 +246,17 @@ function PasswordCard({ onChanged }: { onChanged: () => void }) {
   }
 
   return (
-    <Card id="password" title="Change Password" subtitle="নিরাপত্তার জন্য প্রতি ৬ মাসে password বদলাও।">
+    <Card
+      id="password"
+      title={hasPassword ? 'Change Password' : 'Set a Password'}
+      subtitle={hasPassword ? 'নিরাপত্তার জন্য প্রতি ৬ মাসে password বদলাও।' : 'তুমি Google দিয়ে login করো। Password দিলে mobile / email দিয়েও login করতে পারবে।'}
+    >
       <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate>
-        <Row label="Current password" htmlFor="pw-current">
-          <Input id="pw-current" type="password" icon={ShieldCheck} value={current} onChange={(e) => setCurrent(e.target.value)} autoComplete="current-password" required />
-        </Row>
+        {hasPassword && (
+          <Row label="Current password" htmlFor="pw-current">
+            <Input id="pw-current" type="password" icon={ShieldCheck} value={current} onChange={(e) => setCurrent(e.target.value)} autoComplete="current-password" required />
+          </Row>
+        )}
         <Row label="New password" htmlFor="pw-new">
           <Input id="pw-new" type="password" icon={ShieldCheck} value={next} onChange={(e) => setNext(e.target.value)} autoComplete="new-password" maxLength={128} required />
           <div className="mt-2 grid grid-cols-4 gap-1.5" aria-hidden>
@@ -274,13 +282,15 @@ function PasswordCard({ onChanged }: { onChanged: () => void }) {
           />
         </Row>
         <div className="flex flex-wrap items-center gap-4 sm:pl-[15rem]">
-          <Button type="submit" disabled={busy || !current || !next || !confirm}>
+          <Button type="submit" disabled={busy || (hasPassword && !current) || !next || !confirm}>
             {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
             Save New Password
           </Button>
-          <Link href="/forgot-password" className="text-sm font-semibold text-brand-600 hover:underline">
-            Forgot password?
-          </Link>
+          {hasPassword && (
+            <Link href="/forgot-password" className="text-sm font-semibold text-brand-600 hover:underline">
+              Forgot password?
+            </Link>
+          )}
         </div>
         <Status status={status} />
       </form>
@@ -363,7 +373,7 @@ function SessionsCard({ state, onState }: { state: AccountState; onState: (s: Ac
 
 /* -------------------------------------------------------------- Delete */
 
-function DeleteAccountModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+function DeleteAccountModal({ open, hasPassword, onClose }: { open: boolean; hasPassword: boolean; onClose: () => void }) {
   const router = useRouter();
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -394,7 +404,9 @@ function DeleteAccountModal({ open, onClose }: { open: boolean; onClose: () => v
           <li>Company-র কাছে থাকা application-এ নাম &quot;Deleted user&quot; দেখাবে।</li>
           <li>এই email / mobile দিয়ে আবার নতুন account খোলা যাবে।</li>
         </ul>
-        <Input label="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+        {hasPassword && (
+          <Input label="Password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" required />
+        )}
         <Input label='Confirm করতে "DELETE" লেখো' value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="off" required />
         {error && (
           <p role="alert" className="text-sm text-danger">
@@ -405,7 +417,7 @@ function DeleteAccountModal({ open, onClose }: { open: boolean; onClose: () => v
           <Button variant="outline" onClick={onClose} disabled={busy}>
             Cancel
           </Button>
-          <Button type="submit" variant="danger" disabled={busy || !password || confirm !== 'DELETE'}>
+          <Button type="submit" variant="danger" disabled={busy || (hasPassword && !password) || confirm !== 'DELETE'}>
             {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
             Delete my account
           </Button>
@@ -491,7 +503,7 @@ export function AccountSettingsApp({
 
       <div className="flex min-w-0 flex-col gap-6">
         <GeneralCard state={state} onState={setState} />
-        <PasswordCard onChanged={refresh} />
+        <PasswordCard hasPassword={state.account.hasPassword !== false} onChanged={refresh} />
         <section id="two-factor" aria-labelledby="two-factor-title" className="flex scroll-mt-24 items-center justify-between gap-6 rounded-2xl border border-line bg-white p-6 shadow-card sm:px-[30px]">
           <div>
             <h2 id="two-factor-title" className="flex flex-wrap items-center gap-2.5 text-[19px] font-bold leading-7 tracking-[-0.01em] text-ink">
@@ -522,7 +534,7 @@ export function AccountSettingsApp({
         </button>
       </div>
 
-      <DeleteAccountModal open={deleting} onClose={() => setDeleting(false)} />
+      <DeleteAccountModal open={deleting} hasPassword={state.account.hasPassword !== false} onClose={() => setDeleting(false)} />
     </div>
   );
 }

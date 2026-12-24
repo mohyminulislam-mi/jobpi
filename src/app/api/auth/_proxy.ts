@@ -15,7 +15,7 @@ interface AuthResult {
  * Sends login / register to jobfy-server and keeps the returned token in the
  * httpOnly cookie. The token itself never goes to the browser.
  */
-export async function authProxy(path: '/auth/login' | '/auth/register', body: unknown, request: Request): Promise<NextResponse> {
+export async function authProxy(path: '/auth/login' | '/auth/register' | '/auth/otp/verify' | '/auth/google/finish', body: unknown, request: Request): Promise<NextResponse> {
   // Login CSRF: another site must not sign the visitor in to an account it chose.
   if (!isSameOrigin(request)) {
     return NextResponse.json({ success: false, message: 'Cross-site request blocked' }, { status: 403 });

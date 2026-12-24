@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { ArrowDown, ArrowUp, BarChart3, Building2, Eye, GripVertical, ListTree, ShieldCheck } from 'lucide-react';
+import { ArrowDown, ArrowUp, BarChart3, Building2, Eye, GripVertical, ListTree, Send, ShieldCheck } from 'lucide-react';
 
 import { apiRequest } from '@/lib/api';
 import { cn } from '@/lib/cn';
@@ -256,6 +256,7 @@ export default function SiteSettingsAdmin() {
           ))}
           {(
             [
+              ['/dashboard/settings/telegram', 'Telegram auto-post', Send],
               ['/dashboard/menu-management', 'Dashboard menus', ListTree],
               ['/dashboard/roles', 'Admins & roles', ShieldCheck],
             ] as const
